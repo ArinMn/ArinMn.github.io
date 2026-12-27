@@ -7,7 +7,9 @@
 <meta name="description" content="Agent Vahagn: a futuristic personal AI agent with a living talking avatar, local and cloud AI models, real permissions and secure storage. By Arin, senior IT professional.">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="page-home">
+<div class="bg-scene" aria-hidden="true"><div class="bg-img"></div><div class="bg-screens"><i></i><i></i><i></i><i></i></div><div class="bg-flicker"></div><div class="bg-overlay"></div></div>
+
 <header><div class="wrap"><nav aria-label="Main">
 <a class="brand" href="index.html"><span>Agent</span> Vahagn</a>
 <div class="links">
@@ -97,5 +99,39 @@
 </div>
 <p>© 2026 Arin Menasakanian. All rights reserved.</p>
 </div></footer>
+<div id="robot-dog" aria-hidden="true">
+<svg viewBox="0 0 124 92" width="100%" height="100%" role="img" aria-label="Animated robot dog">
+<defs>
+<linearGradient id="dogMetal" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#d7e6f5"/><stop offset=".45" stop-color="#7d93ad"/><stop offset="1" stop-color="#33465e"/>
+</linearGradient>
+<linearGradient id="dogGold" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ffd97a"/><stop offset="1" stop-color="#e8b34b"/>
+</linearGradient>
+</defs>
+<g class="tail"><path d="M22 42 Q6 34 8 20" fill="none" stroke="url(#dogMetal)" stroke-width="6" stroke-linecap="round"/><circle cx="8" cy="18" r="4.5" fill="#37e0ff"/></g>
+<g class="leg leg-b"><rect x="30" y="56" width="8" height="26" rx="4" fill="#4a6076"/><rect x="28" y="79" width="13" height="6" rx="3" fill="url(#dogGold)"/></g>
+<g class="leg leg-a"><rect x="46" y="56" width="8" height="26" rx="4" fill="url(#dogMetal)"/><rect x="44" y="79" width="13" height="6" rx="3" fill="url(#dogGold)"/></g>
+<g class="leg leg-a"><rect x="72" y="56" width="8" height="26" rx="4" fill="#4a6076"/><rect x="70" y="79" width="13" height="6" rx="3" fill="url(#dogGold)"/></g>
+<g class="leg leg-b"><rect x="86" y="56" width="8" height="26" rx="4" fill="url(#dogMetal)"/><rect x="84" y="79" width="13" height="6" rx="3" fill="url(#dogGold)"/></g>
+<rect x="20" y="32" width="70" height="32" rx="16" fill="url(#dogMetal)" stroke="#37e0ff" stroke-opacity=".45"/>
+<path d="M30 40 h44 M30 56 h44" stroke="#22344a" stroke-width="2" opacity=".55"/>
+<circle cx="52" cy="48" r="6" fill="#37e0ff" opacity=".9"><animate attributeName="opacity" values=".9;.35;.9" dur="1.6s" repeatCount="indefinite"/></circle>
+<rect x="80" y="34" width="9" height="26" rx="4" fill="url(#dogGold)"/>
+<g class="head">
+<path d="M88 22 L82 6 L96 14 Z" fill="url(#dogMetal)" stroke="#37e0ff" stroke-opacity=".5"/>
+<circle cx="96" cy="34" r="18" fill="url(#dogMetal)" stroke="#37e0ff" stroke-opacity=".5"/>
+<rect x="104" y="38" width="18" height="12" rx="6" fill="#8fa9c2"/>
+<circle cx="121" cy="43" r="3.6" fill="#101826"/>
+<circle class="eye" cx="100" cy="30" r="4" fill="#37e0ff"/>
+<circle cx="101.4" cy="28.6" r="1.3" fill="#ffffff"/>
+<path d="M92 50 q8 5 16 1" fill="none" stroke="#22344a" stroke-width="2"/>
+<line x1="90" y1="18" x2="86" y2="6" stroke="#e8b34b" stroke-width="2.5"/><circle cx="86" cy="5" r="3" fill="#ffd97a"/>
+</g>
+</svg>
+<div id="dog-bubble" role="status"></div>
+</div>
+<button id="dog-sound" type="button" title="Robot dog bark sound (starts after your first click)">🔊 Robot dog sound: on</button>
+<script src="anim.js" defer></script>
 </body>
 </html>
