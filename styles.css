@@ -413,3 +413,15 @@ body:not(.page-home) .matrix-side{display:block!important}
 @keyframes dog-bark{from{transform:scale(1)}to{transform:scale(1.07) rotate(-2deg)}}
 .bg-poster{object-fit:cover!important;width:100%!important;height:100%!important}
 .matrix-side,.side-panel{display:none!important}
+#robot-dog{width:112px!important;height:91px!important}
+#robot-dog .dog-svg{width:100%;height:100%;overflow:visible}
+#robot-dog .leg{transform-box:fill-box;transform-origin:50% 0%}
+#robot-dog.walking .leg-a{animation:leg-swing .3s ease-in-out infinite alternate}
+#robot-dog.walking .leg-b{animation:leg-swing .3s ease-in-out infinite alternate-reverse}
+#robot-dog .head{transform-box:fill-box;transform-origin:18% 78%}
+#robot-dog.sniffing .head{animation:sniff .38s ease-in-out infinite alternate}
+#robot-dog.barking .head{animation:bark-head .2s ease-in-out 4 alternate}
+#robot-dog .jaw{transform-box:fill-box;transform-origin:50% 0%}
+#robot-dog.barking .jaw{animation:jaw-bark .2s ease-in-out 4 alternate}
+#robot-dog .tail{transform-box:fill-box;transform-origin:92% 88%;animation:tail-wag .45s ease-in-out infinite alternate}
+@keyframes jaw-bark{from{transform:scaleY(.65)}to{transform:scaleY(1.25)}}
