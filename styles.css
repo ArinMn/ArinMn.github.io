@@ -346,3 +346,13 @@ body,body *:not(.logo){text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 18px rgba(0,0,0
 .bg-video{object-fit:contain!important;object-position:center!important;opacity:1!important}
 .page-home .bg-video,.page-home .bg-poster{background-position:center!important;object-position:center!important}
 
+
+/* Arin 18:47: banner at very top, content from top */
+html,body{margin:0!important;padding:0!important}
+header{position:sticky!important;top:0!important;left:0;right:0;z-index:50!important;margin:0!important}
+main{margin-top:0!important;padding-top:0!important}
+.hero{padding:28px 22px 34px!important;min-height:0!important}
+@media(max-width:640px){.hero{padding-top:20px!important}}
+.matrix-side{position:fixed;top:0;height:100vh;width:calc((100vw - 100vh)/2);z-index:0;pointer-events:none;opacity:.85}
+#matrix-left{left:0}#matrix-right{right:0}
+@media (max-aspect-ratio:1/1){.matrix-side{display:none}}
