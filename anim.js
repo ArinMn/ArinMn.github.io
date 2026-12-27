@@ -13,7 +13,8 @@
      the static poster image behind it — no second video, no resync seek,
      so the full 8-10s loop plays smoothly and naturally. */
   var bgVideo = document.querySelector(".bg-video");
-  if (bgVideo && window.BG_VIDEO) {
+  function startBg() {
+    if (!bgVideo || !window.BG_VIDEO) return false;
     bgVideo.addEventListener("playing", function () { bgVideo.classList.add("playing"); });
     bgVideo.src = window.BG_VIDEO;
     var pp = bgVideo.play(); if (pp && pp.catch) pp.catch(function () {});
@@ -21,7 +22,9 @@
       if (document.hidden) bgVideo.pause();
       else { var p = bgVideo.play(); if (p && p.catch) p.catch(function () {}); }
     });
+    return true;
   }
+  if (!startBg()) { var bgWait = setInterval(function () { if (startBg()) clearInterval(bgWait); }, 300); }
   // poster fill mirrors poster image
   var poster = document.querySelector(".bg-poster"), posterFill = document.querySelector(".bg-poster-fill");
   if (poster && posterFill) posterFill.style.backgroundImage = getComputedStyle(poster).backgroundImage;
