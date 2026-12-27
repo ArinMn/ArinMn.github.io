@@ -10,7 +10,7 @@
 
   /* ---------- Real video background (poster still shows instantly) ---------- */
   var bgVideo = document.querySelector(".bg-video");
-  if (bgVideo && window.BG_VIDEO && !reduced) {
+  if (bgVideo && window.BG_VIDEO) {
     bgVideo.addEventListener("playing", function () { bgVideo.classList.add("playing"); });
     bgVideo.src = window.BG_VIDEO;
     var playPromise = bgVideo.play();

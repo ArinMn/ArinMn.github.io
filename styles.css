@@ -112,10 +112,7 @@ section h2,section>.wrap>p{text-shadow:0 2px 14px rgba(0,0,0,.92)}
 .contact-form input:focus,.contact-form textarea:focus{outline:2px solid var(--cyan);border-color:var(--cyan)}
 .contact-form button{justify-self:center;border:0;cursor:pointer;font:inherit}
 .form-note{text-align:center;color:var(--muted)}
-@media(prefers-reduced-motion:reduce){
-  .bg-video{display:none} /* poster still shows; anim.js also withholds the source */
-  #robot-dog,#eye-glow{display:none}
-}
+/* Arin: animations always play, desktop and phone */
 
 /* ===== Contrast fixes (live inspection 2026-12-26): hero text over bright
    video faces/screens. Glass pills behind hero lines only — video stays
@@ -281,4 +278,4 @@ footer{background:var(--gloss-soft);border-left:0;border-right:0;border-bottom:0
 #dog2-bubble.flip{left:auto;right:74px}
 @media(max-width:640px){#robot-dog-2{width:96px;height:72px}
   #dog2-bubble{left:54px}#dog2-bubble.flip{left:auto;right:54px}}
-@media(prefers-reduced-motion:reduce){#robot-dog-2{display:none}}
+
