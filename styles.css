@@ -398,3 +398,5 @@ body:not(.page-home) .matrix-side{width:calc((100vw - 177.78vh)/2)!important}
 body:not(.page-home) .matrix-side,body:not(.page-home) .side-panel{display:none!important}
 .side-panel{display:none!important}
 body:not(.page-home) .matrix-side{display:block!important}
+#robot-dog{width:88px!important;height:66px!important}
+@media(max-width:640px){#robot-dog{width:64px!important;height:48px!important}}
