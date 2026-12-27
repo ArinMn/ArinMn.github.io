@@ -36,6 +36,18 @@
     })();
   }
 
+  /* ---------- Contact form: opens visitor's own email app (no backend) ---------- */
+  var form = document.getElementById("contact-form");
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = form.elements.name.value.trim();
+    var subject = form.elements.subject.value.trim() || "Agent Vahagn";
+    var message = form.elements.message.value.trim();
+    var body = message + (name ? "\n\n— " + name : "");
+    window.location.href = "mailto:arinmenachkanian@yahoo.com?subject=" +
+      encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  });
+
   /* ---------- Robot dog (home page) ---------- */
   var dog = document.getElementById("robot-dog");
   if (!dog || reduced) return;
