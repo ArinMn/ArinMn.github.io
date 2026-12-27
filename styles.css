@@ -254,28 +254,43 @@ footer{background:var(--gloss-soft);border-left:0;border-right:0;border-bottom:0
 .brand,.links a,h3,summary,.footbrand{color:#ffffff;
   text-shadow:0 1px 9px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.7)}
 
-/* Second robot dog: the one from the picture, roaming the home page on
-   its own (gold accent, slightly larger than the mouse-following dog).
-   Reuses leg-swing / sniff / bark-head / tail-wag / eye-blink keyframes. */
-#robot-dog-2{position:fixed;left:0;top:0;width:132px;height:99px;z-index:14;pointer-events:none;
-  filter:drop-shadow(0 12px 18px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(232,179,75,.4));
-  will-change:transform;transform-origin:50% 50%}
-#robot-dog-2 .leg{transform-origin:50% 8%;animation:none}
-#robot-dog-2.walking .leg-a{animation:leg-swing .36s ease-in-out infinite alternate}
-#robot-dog-2.walking .leg-b{animation:leg-swing .36s ease-in-out infinite alternate-reverse}
-#robot-dog-2 .head{transform-origin:72% 62%;transition:transform .25s}
-#robot-dog-2.sniffing .head{animation:sniff .42s ease-in-out infinite alternate}
-#robot-dog-2.barking .head{animation:bark-head .22s ease-in-out 4 alternate}
-#robot-dog-2.looking .head{animation:dog2-look 1.1s ease-in-out infinite alternate}
-@keyframes dog2-look{from{transform:rotate(-7deg) translate(-1px,-2px)}to{transform:rotate(6deg) translate(2px,-1px)}}
-#robot-dog-2 .tail{transform-origin:14% 44%;animation:tail-wag .55s ease-in-out infinite alternate}
-#robot-dog-2 .eye{animation:eye-blink 5.1s infinite}
-#dog2-bubble{position:absolute;left:74px;top:-32px;white-space:nowrap;background:var(--gloss);
-  border:1px solid rgba(255,225,160,.65);color:#ffffff;text-shadow:0 1px 7px rgba(0,0,0,.95);
-  border-radius:999px;padding:3px 12px;font-size:.82rem;font-weight:700;opacity:0;
-  transform:translateY(5px) scale(.9) scaleX(var(--face,1));transition:opacity .18s,transform .18s}
-#dog2-bubble.show{opacity:1;transform:translateY(0) scale(1) scaleX(var(--face,1))}
-#dog2-bubble.flip{left:auto;right:74px}
-@media(max-width:640px){#robot-dog-2{width:96px;height:72px}
-  #dog2-bubble{left:54px}#dog2-bubble.flip{left:auto;right:54px}}
 
+/* ===== Arin 2026-12-26 17:52: glass OFF — completely see-through =====
+   No fills, no blur, anywhere. Only text, very subtle borders, and
+   strong text-shadow over the bright animated video. */
+body{background:#05070f}
+body::before,body::after{display:none}
+header,footer,.hero .eyebrow,.hero .tag,.hero .lead,.card,.step,details,
+.contact,.directory>div,.prose,.tip,#dog-bubble,#dog-sound,.badge,.phase,
+.btn,.btn.ghost,.contact-form input,.contact-form textarea{
+  background:transparent!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important}
+header,footer{border:0!important}
+.hero .eyebrow,.hero .tag,.hero .lead{border:0!important}
+.card,.step,details,.contact,.directory>div,.prose,.tip{
+  border:1px solid rgba(210,240,255,.28)!important}
+.card:hover{border-color:rgba(230,250,255,.6)!important;box-shadow:none!important}
+.btn,.btn.ghost{color:#ffffff!important;border:1.5px solid rgba(190,245,255,.85)!important;
+  text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.75)}
+.btn:hover,.btn:focus-visible,.btn.ghost:hover,.btn.ghost:focus-visible{
+  color:#ffd97a!important;border-color:#ffd97a!important}
+.badge,.phase{border:1px solid rgba(210,240,255,.45)!important}
+.step::before{background:transparent!important;color:#ffffff;
+  border:1.5px solid rgba(190,245,255,.85);box-shadow:none;
+  text-shadow:0 1px 8px rgba(0,0,0,.95)}
+.contact-form input,.contact-form textarea{border:1px solid rgba(210,240,255,.5)!important;
+  color:#ffffff;text-shadow:0 1px 7px rgba(0,0,0,.9)}
+.contact-form input:focus,.contact-form textarea:focus{border-color:#ffffff!important;
+  outline:2px solid rgba(55,224,255,.8)}
+#dog-bubble,#dog-sound,.tip{border:1px solid rgba(210,240,255,.5)!important;
+  color:#ffffff;text-shadow:0 1px 8px rgba(0,0,0,.95)}
+/* Background robot dog (left side of square robot-lab video) stays in
+   frame: desktop cover shows full width; portrait phone cover crops
+   horizontally, so anchor toward the left where the dog walks. */
+.page-home .bg-video{object-position:center center}
+.page-home .bg-poster{background-position:center center}
+@media(max-aspect-ratio:1/1){
+  .page-home .bg-video{object-position:14% center}
+  .page-home .bg-poster{background-position:14% center}
+}
