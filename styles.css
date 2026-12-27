@@ -395,3 +395,4 @@ body:not(.page-home) .matrix-side{width:calc((100vw - 177.78vh)/2)!important}
 #robot-dog .head{transform-box:fill-box;transform-origin:20% 70%}
 .matrix-side{background:#020610!important}
 .bg-poster-fill{display:none!important}
+body:not(.page-home) .matrix-side,body:not(.page-home) .side-panel{display:none!important}
