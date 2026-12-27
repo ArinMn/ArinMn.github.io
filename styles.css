@@ -418,3 +418,63 @@ body,body *:not(.logo){text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 18px rgba(0,0,0
   .hud-left{left:auto;right:10px;bottom:64px;width:min(62vw,250px)}
   .hud-title{font-size:.8rem;letter-spacing:.09em}
   .hud-line{font-size:.7rem}}
+
+/* ===== Arin 2026-12-26 18:32: holographic text INSIDE robot screens =====
+   Panels are anchored to the contain-fit picture rectangle (--pic-*), not
+   viewport corners, so they stay on the screens at 4K, windowed, and phone.
+   No bottom-corner placement anywhere. */
+body{--pic-w:min(100vw,177.78vh);--pic-h:min(100vh,56.25vw);
+  --pic-x:calc((100vw - var(--pic-w))/2);--pic-y:calc((100vh - var(--pic-h))/2)}
+body.page-home{--pic-w:min(100vw,100vh);--pic-h:min(100vw,100vh);
+  --pic-x:calc((100vw - var(--pic-w))/2);--pic-y:calc((100vh - var(--pic-h))/2)}
+.hud{bottom:auto!important;right:auto!important;
+  width:calc(var(--pic-w)*.24);
+  padding:calc(var(--pic-w)*.011) calc(var(--pic-w)*.013) calc(var(--pic-w)*.009);
+  transform:perspective(950px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));
+  transform-origin:center center}
+.hud-title{font-size:clamp(9px,calc(var(--pic-w)*.0135),22px);
+  margin-bottom:calc(var(--pic-w)*.007)}
+.hud-line{font-size:clamp(8px,calc(var(--pic-w)*.0112),18px);
+  margin-bottom:calc(var(--pic-w)*.0045);line-height:1.4}
+.hud-stream{margin-top:calc(var(--pic-w)*.008)}
+/* Home robot lab (square): left wall screen + big right screen by her hands */
+.page-home .hud-left{left:calc(var(--pic-x) + var(--pic-w)*.016);
+  top:calc(var(--pic-y) + var(--pic-h)*.262);width:calc(var(--pic-w)*.238);
+  --ry:15deg;--rx:-2deg}
+.page-home .hud-right{left:calc(var(--pic-x) + var(--pic-w)*.614);
+  top:calc(var(--pic-y) + var(--pic-h)*.150);width:calc(var(--pic-w)*.262);
+  --ry:-11deg;--rx:-2deg}
+/* Cyborg woman: circuitry side + top-right data area, clear of her eyes */
+.page-cyborg .hud-left{left:calc(var(--pic-x) + var(--pic-w)*.040);
+  top:calc(var(--pic-y) + var(--pic-h)*.150);width:calc(var(--pic-w)*.252);
+  --ry:11deg;--rx:-1deg}
+.page-cyborg .hud-right{left:calc(var(--pic-x) + var(--pic-w)*.742);
+  top:calc(var(--pic-y) + var(--pic-h)*.048);width:calc(var(--pic-w)*.238);
+  --ry:-9deg;--rx:-1deg}
+/* Male robot (downloads/contact/privacy): stacked inside his screen wall */
+.page-contact .hud-left{left:calc(var(--pic-x) + var(--pic-w)*.028);
+  top:calc(var(--pic-y) + var(--pic-h)*.058);width:calc(var(--pic-w)*.315);
+  --ry:17deg;--rx:-2deg}
+.page-contact .hud-right{left:calc(var(--pic-x) + var(--pic-w)*.342);
+  top:calc(var(--pic-y) + var(--pic-h)*.292);width:calc(var(--pic-w)*.258);
+  --ry:8deg;--rx:-2deg}
+/* Phone portrait: picture is width-bound; scale panels up relative to the
+   small picture so text stays readable, still inside the screen areas. */
+@media(max-width:860px){
+  .hud{padding:7px 8px 6px}
+  .hud-title{font-size:8.5px;letter-spacing:.08em;margin-bottom:4px}
+  .hud-line{font-size:7.2px;margin-bottom:3px}
+  .hud-stream{display:none}
+  .page-home .hud-left{left:calc(var(--pic-x) + var(--pic-w)*.008);
+    top:calc(var(--pic-y) + var(--pic-h)*.238);width:calc(var(--pic-w)*.415)}
+  .page-home .hud-right{display:block;left:calc(var(--pic-x) + var(--pic-w)*.572);
+    top:calc(var(--pic-y) + var(--pic-h)*.128);width:calc(var(--pic-w)*.415)}
+  .page-cyborg .hud-left{left:calc(var(--pic-x) + var(--pic-w)*.018);
+    top:calc(var(--pic-y) + var(--pic-h)*.110);width:calc(var(--pic-w)*.430)}
+  .page-cyborg .hud-right{display:block;left:calc(var(--pic-x) + var(--pic-w)*.585);
+    top:calc(var(--pic-y) + var(--pic-h)*.600);width:calc(var(--pic-w)*.395)}
+  .page-contact .hud-left{left:calc(var(--pic-x) + var(--pic-w)*.016);
+    top:calc(var(--pic-y) + var(--pic-h)*.036);width:calc(var(--pic-w)*.520)}
+  .page-contact .hud-right{display:block;left:calc(var(--pic-x) + var(--pic-w)*.352);
+    top:calc(var(--pic-y) + var(--pic-h)*.330);width:calc(var(--pic-w)*.405)}
+}
