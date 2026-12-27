@@ -341,8 +341,80 @@ body,body *:not(.logo){text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 18px rgba(0,0,0
    blurred enlarged cover fill behind fills empty space. */
 .bg-poster-fill{position:absolute;inset:-6%;background-size:cover;background-position:center;
   filter:blur(38px) saturate(1.35) brightness(.92);transform:scale(1.12)}
-.bg-video-fill{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;object-position:center;
-  filter:blur(38px) saturate(1.35) brightness(.92);opacity:1!important}
+.bg-video-fill{display:none!important} /* removed: single video layer only */
 .bg-poster{background-size:contain!important;background-repeat:no-repeat;background-position:center!important}
 .bg-video{object-fit:contain!important;object-position:center!important;opacity:1!important}
 .page-home .bg-video,.page-home .bg-poster{background-position:center!important;object-position:center!important}
+
+/* ===== Arin 2026-12-26 18:27: real holographic text panels =====
+   Real text about the page / Arin, floating over the background screens
+   instead of AI gibberish. Completely see-through: no glass fill, only
+   glowing cyan/gold border, corner brackets, scanlines, crisp mono text. */
+.hud{position:fixed;top:24vh;z-index:3;width:clamp(215px,17vw,305px);
+  padding:16px 18px 12px;pointer-events:none;overflow:hidden;
+  font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+  color:#bffcff;background:transparent!important;
+  border:1px solid rgba(55,224,255,.55)!important;
+  box-shadow:0 0 18px rgba(55,224,255,.28),inset 0 0 22px rgba(55,224,255,.10)!important;
+  animation:hudFlicker 4.6s linear infinite}
+.hud-left{left:1.6vw}
+.hud-right{right:1.6vw;top:31vh}
+.hud-gold{color:#ffe9b0;border-color:rgba(255,217,122,.6)!important;
+  box-shadow:0 0 18px rgba(232,179,75,.30),inset 0 0 22px rgba(232,179,75,.10)!important;
+  animation-delay:1.7s}
+/* scanlines + travelling scan bar */
+.hud::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(0deg,rgba(140,245,255,.07) 0 1px,transparent 1px 4px)!important;
+  background-color:transparent!important;border:0!important;box-shadow:none!important}
+.hud::before{content:"";position:absolute;left:0;right:0;height:26px;top:-26px;pointer-events:none;
+  background-image:linear-gradient(180deg,transparent,rgba(120,240,255,.20),transparent)!important;
+  background-color:transparent!important;border:0!important;box-shadow:none!important;
+  animation:hudScan 3.8s linear infinite}
+.hud-gold::before{background-image:linear-gradient(180deg,transparent,rgba(255,217,122,.22),transparent)!important}
+/* corner brackets */
+.hud .hc{position:absolute;width:16px;height:16px;pointer-events:none;
+  background:transparent!important;box-shadow:none!important}
+.hud .hc-tl{top:0;left:0;border-top:3px solid #37e0ff!important;border-left:3px solid #37e0ff!important}
+.hud .hc-tr{top:0;right:0;border-top:3px solid #37e0ff!important;border-right:3px solid #37e0ff!important}
+.hud .hc-bl{bottom:0;left:0;border-bottom:3px solid #37e0ff!important;border-left:3px solid #37e0ff!important}
+.hud .hc-br{bottom:0;right:0;border-bottom:3px solid #37e0ff!important;border-right:3px solid #37e0ff!important}
+.hud-gold .hc-tl{border-color:#ffd97a!important}.hud-gold .hc-tr{border-color:#ffd97a!important}
+.hud-gold .hc-bl{border-color:#ffd97a!important}.hud-gold .hc-br{border-color:#ffd97a!important}
+.hud-title{margin:0 0 9px;font-size:clamp(.92rem,1.15vw,1.12rem);font-weight:800;
+  letter-spacing:.14em;color:#eaffff;white-space:nowrap;
+  text-shadow:0 0 8px rgba(55,224,255,.95),0 1px 6px rgba(0,0,0,.95)}
+.hud-gold .hud-title{color:#fff6d8;text-shadow:0 0 8px rgba(255,217,122,.95),0 1px 6px rgba(0,0,0,.95)}
+.hud-cursor{margin-left:6px;color:#37e0ff;animation:hudBlink 1s steps(1) infinite}
+.hud-gold .hud-cursor{color:#ffd97a}
+.hud-line{margin:0 0 6px;font-size:clamp(.78rem,.95vw,.94rem);font-weight:600;
+  letter-spacing:.05em;line-height:1.45;color:#d9fbff;white-space:nowrap;overflow:hidden;
+  width:0;animation:hudType .85s steps(30,end) forwards;animation-delay:var(--d,0s);
+  text-shadow:0 0 7px rgba(55,224,255,.85),0 1px 6px rgba(0,0,0,.95)}
+.hud-gold .hud-line{color:#fff0c4;text-shadow:0 0 7px rgba(255,217,122,.85),0 1px 6px rgba(0,0,0,.95)}
+.hud-line::before{content:"▸ ";color:#37e0ff}
+.hud-gold .hud-line::before{color:#ffd97a}
+/* data-stream bar */
+.hud-stream{position:relative;height:5px;margin:11px 0 2px;overflow:hidden;
+  background:transparent!important;border:1px solid rgba(55,224,255,.35)!important;box-shadow:none!important}
+.hud-gold .hud-stream{border-color:rgba(255,217,122,.4)!important}
+.hud-stream span{position:absolute;top:0;bottom:0;width:38%;left:-40%;
+  background-image:linear-gradient(90deg,transparent,rgba(55,224,255,.9),transparent)!important;
+  background-color:transparent!important;border:0!important;box-shadow:none!important;
+  animation:hudStream 2.2s linear infinite}
+.hud-gold .hud-stream span{background-image:linear-gradient(90deg,transparent,rgba(255,217,122,.95),transparent)!important}
+@keyframes hudFlicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.72}94%{opacity:1}96%{opacity:.85}97%{opacity:1}}
+@keyframes hudScan{from{transform:translateY(0)}to{transform:translateY(calc(100% + 240px))}}
+@keyframes hudBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes hudType{from{width:0}to{width:100%}}
+@keyframes hudStream{from{left:-40%}to{left:105%}}
+/* narrower windows: shrink + drop toward bottom corners, off the title */
+@media(max-width:1380px){
+  .hud{width:225px;top:auto;bottom:12vh;padding:12px 14px 9px}
+  .hud-right{top:auto;bottom:12vh}
+  .hud-title{font-size:.86rem}.hud-line{font-size:.74rem}}
+/* phone: one panel only, small, bottom-right; secondary hidden */
+@media(max-width:860px){
+  .hud-right{display:none}
+  .hud-left{left:auto;right:10px;bottom:64px;width:min(62vw,250px)}
+  .hud-title{font-size:.8rem;letter-spacing:.09em}
+  .hud-line{font-size:.7rem}}

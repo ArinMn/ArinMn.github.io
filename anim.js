@@ -9,23 +9,17 @@
   var lastMove = Date.now();
 
   /* ---------- Real video background (poster still shows instantly) ---------- */
-  var bgVideos = document.querySelectorAll(".bg-video,.bg-video-fill");
-  if (bgVideos.length && window.BG_VIDEO) {
-    bgVideos.forEach(function (v) {
-      v.addEventListener("playing", function () { v.classList.add("playing"); });
-      v.src = window.BG_VIDEO;
-      var pp = v.play(); if (pp && pp.catch) pp.catch(function () {});
-    });
-    // keep fill layer synced to sharp layer
-    var main = document.querySelector(".bg-video"), fill = document.querySelector(".bg-video-fill");
-    if (main && fill) setInterval(function () {
-      if (Math.abs(fill.currentTime - main.currentTime) > 0.35) fill.currentTime = main.currentTime;
-    }, 2000);
+  /* SINGLE sharp video layer only (object-fit:contain). Blurred fill is
+     the static poster image behind it — no second video, no resync seek,
+     so the full 8-10s loop plays smoothly and naturally. */
+  var bgVideo = document.querySelector(".bg-video");
+  if (bgVideo && window.BG_VIDEO) {
+    bgVideo.addEventListener("playing", function () { bgVideo.classList.add("playing"); });
+    bgVideo.src = window.BG_VIDEO;
+    var pp = bgVideo.play(); if (pp && pp.catch) pp.catch(function () {});
     document.addEventListener("visibilitychange", function () {
-      bgVideos.forEach(function (v) {
-        if (document.hidden) v.pause();
-        else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-      });
+      if (document.hidden) bgVideo.pause();
+      else { var p = bgVideo.play(); if (p && p.catch) p.catch(function () {}); }
     });
   }
   // poster fill mirrors poster image
