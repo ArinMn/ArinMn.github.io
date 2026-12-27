@@ -3,52 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Vahagn — Features & Download</title>
-<meta name="description" content="Agent Vahagn features: talking avatar, call, local AI models, system prompt, permissions, secure storage. Free downloads coming soon.">
+<title>Agent Vahagn — Features, Downloads, Roadmap, FAQ</title>
+<meta name="description" content="Agent Vahagn features: living talking avatar with lip-sync, voice and video call, local GGUF/Hugging Face models, system prompt, permissions, secure storage. Free downloads coming soon.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header><div class="wrap"><nav>
+<header><div class="wrap"><nav aria-label="Main">
 <a class="brand" href="index.html"><span>Agent</span> Vahagn</a>
-<div class="links"><a href="index.html">Home</a><a href="agent-vahagn.html">The App</a><a href="agent-vahagn.html#download">Download</a><a href="privacy.html">Privacy</a></div>
+<div class="links">
+<a href="index.html">Home</a><a href="agent-vahagn.html">Agent Vahagn</a><a href="#features">Features</a><a href="#download">Downloads</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a><a href="index.html#contact">Contact</a><a href="https://github.com/ArinMn">GitHub</a>
+</div>
 </nav></div></header>
 
 <main>
 <div class="wrap hero">
-<p class="eyebrow">The App</p>
-<h1 class="logo" tabindex="0" aria-label="Agent Vahagn — hover for name meaning"><span class="agent">Agent</span> Vahagn<span class="tip"><span class="arm">Վահագն</span>pronounced <i>vah-HAHGN</i><br>Armenian god of fire, thunder, and war — the dragon-slayer.</span></h1>
+<p class="eyebrow">The App · Desktop First · Android Next</p>
+<h1 class="logo" tabindex="0" aria-label="Agent Vahagn — hover or focus for name meaning"><span class="agent">Agent</span> Vahagn<span class="tip"><span class="arm">Վահագն</span>pronounced <i>vah-HAHGN</i><br>Armenian god of fire, thunder, and war — the dragon-slayer.</span></h1>
 <p class="tag">The Dragon-Slayer. AI Agent by Arin.</p>
-<p><a class="btn" href="#download">Download</a><a class="btn ghost" href="#features">Features</a></p>
+<p class="lead">A futuristic personal AI agent: a living avatar that talks and calls, local or cloud models you control, and settings that are gathered, plain, and actually work.</p>
+<p><a class="btn" href="#download">Download</a><a class="btn ghost" href="#features">Features</a><a class="btn ghost" href="#faq">FAQ</a></p>
 </div>
-<section id="features"><div class="wrap">
-<h2>A living avatar, not a picture</h2>
-<p class="lead">The avatar is created by the app itself — upload a picture, clip, or GIF, describe what each phase should do, and watch it change live. Seven phases, always in sync with the work:</p>
+
+<section id="avatar"><div class="wrap">
+<h2>A living avatar, <span class="glow">not a picture</span></h2>
+<p class="lead">The app creates the avatar itself. Upload a picture, clip, or GIF, describe what each phase should do — “happy excited”, “dance”, “typing fast” — and watch it change live. Fix, change, or reload any phase. Seven phases, always in sync with the work:</p>
 <div class="phases"><span class="phase">Connecting</span><span class="phase">Idle / Talking</span><span class="phase">Working</span><span class="phase">Waiting</span><span class="phase">Making something</span><span class="phase">Milestone</span><span class="phase">Waking</span></div>
 <div class="grid">
-<div class="card"><h3>Talking &amp; lip-sync</h3><p>Lips and expressions sync with what the agent types and says. Muted by default in chat, one click to unmute and hear it read aloud live. Selectable voices, tone, excitement, and pitch.</p></div>
-<div class="card"><h3>Voice &amp; video call</h3><p>A resizable call window over your chat: volume, microphone mute, hang up, and two-way video. With your permission, the camera reads your expressions so the agent understands your mood. Nothing is stored or sent by default.</p></div>
-<div class="card"><h3>Local AI models</h3><p>Download your own models from Hugging Face — GGUF and more, censored or uncensored — with quantization, parameters, context, vision/tool support, VRAM/RAM fit, hash and size checks, engines &amp; frameworks, and a tok/s test. Or connect any cloud model with your own API key.</p></div>
-<div class="card"><h3>System Prompt</h3><p>One global system prompt for everything, plus an editable prompt and rules page for each individual model. Preset samples included; save and apply instantly.</p></div>
-<div class="card"><h3>Permissions, gathered</h3><p>Folders, drives, desktop, applications, microphone, camera, mouse, and keyboard — every permission in one place, each with its own options, green for allowed, red for denied. No menu-inside-menu bouncing.</p></div>
-<div class="card"><h3>Secure storage</h3><p>Passwords, cards, and API keys saved through secure cards — never typed into chat. System keychain support and optional encrypted conversations.</p></div>
-<div class="card"><h3>Spaces, Feed &amp; Library</h3><p>Spaces in the sidebar with names and controls, a Feed that fills itself from your memory and interests, and a real Library — not a list of personality files.</p></div>
-<div class="card"><h3>Every menu works</h3><p>No show-only menus, no dead arrows, no duplicate controls, no star-begging. Hover anything for an explanation. Plain, correct titles everywhere.</p></div>
-</div></div></section>
-<section id="download"><div class="wrap">
-<h2>Download — coming soon</h2>
-<p class="lead">Desktop app first, tested, then Android. Agent Vahagn will be free on free app stores worldwide. Buttons go live at release.</p>
+<div class="card"><span class="badge">Voice</span><h3>Talking &amp; lip-sync</h3><p>Lips and expressions sync with what the agent types and says — never sitting idle while conversation happens. Muted by default in chat; one click unmutes and it reads aloud live. Selectable men's and women's voices, tone, excitement, and pitch.</p></div>
+<div class="card"><span class="badge">Call</span><h3>Voice &amp; two-way video call</h3><p>A resizable call window floating over your chat: volume, microphone mute, hang up, and a video button. Your camera shows your face to your agent; with your permission it reads expressions locally to understand your mood. Frames are not stored or sent by default.</p></div>
+<div class="card"><span class="badge cy">Dictation</span><h3>Voice selection &amp; dictation</h3><p>Built-in local speech recognition, system dictation, and every installed voice service listed as a real selection — with tone and pitch controls where they belong.</p></div>
+</div>
+</div></section>
+
+<section id="models"><div class="wrap">
+<h2>Local AI models, <span class="glow">your choice</span></h2>
+<p class="lead">Download your own models from Hugging Face — regular or uncensored — or connect any cloud provider with your own API key. A full model-search page with pictures, README, capabilities, and hover explanations.</p>
 <div class="grid">
-<div class="card soon"><span class="badge">Coming soon</span><h3>Windows</h3><p>Microsoft Store and direct download from GitHub Releases.</p></div>
-<div class="card soon"><span class="badge">Coming soon</span><h3>Android</h3><p>Samsung Galaxy Store, Huawei AppGallery, Xiaomi GetApps, and more free stores worldwide.</p></div>
-<div class="card soon"><span class="badge">Coming soon</span><h3>macOS</h3><p>Direct download. First launch: right-click → Open.</p></div>
-<div class="card soon"><span class="badge">Coming soon</span><h3>Linux</h3><p>Flathub, Snap Store, and AppImage.</p></div>
-<div class="card soon"><span class="badge">Evaluating</span><h3>Google Play &amp; Apple</h3><p>Google Play ($25 one-time) and Apple App Store ($99/year) will be evaluated after launch. iPhone users can use the web version meanwhile.</p></div>
-</div></div></section>
+<div class="card"><h3>Model search &amp; download</h3><p>Search Hugging Face inside the app. Sort by name, size, quantization, parameters, context window, tools, vision, reasoning, license, downloads, and VRAM/RAM fit on your device. One button takes you to the exact Hugging Face page.</p></div>
+<div class="card"><h3>Integrity &amp; fit checks</h3><p>Hash check, byte-to-byte size check, update check, quantization, parameters, context length, vision/tool support, source and license, last used, move and delete — for GGUF and other formats.</p></div>
+<div class="card"><h3>Defaults, runtime &amp; hardware</h3><p>Model defaults with context and image-input limits and loading guardrails. Engines &amp; frameworks with update checks and per-engine options. A hardware page showing CPU, RAM, GPU, VRAM, and offload controls.</p></div>
+<div class="card"><h3>Parameters &amp; presets</h3><p>Selecting a model opens its full configuration: preset, reasoning budget, temperature, response length, context overflow, stop strings, sampling, speculative decoding, and integration toggles for MCPs and plugins.</p></div>
+</div>
+</div></section>
+
+<section id="features"><div class="wrap">
+<h2>Features, <span class="glow">gathered properly</span></h2>
+<div class="grid">
+<div class="card"><h3>System Prompt</h3><p>One global system prompt applying to every API and downloaded model, censored or uncensored — plus an editable prompt and rules page for each individual model, with preset samples. Save and apply instantly.</p></div>
+<div class="card"><h3>Permissions in one place</h3><p>Folders, drives, desktop, applications, microphone, camera, mouse, and keyboard. Each permission with its own options, green for allowed, red for denied, per-device remote-control revoke. No bouncing between menus.</p></div>
+<div class="card"><h3>Secure storage</h3><p>Passwords, cards, and API keys entered through secure cards — never typed into chat. System keychain support, encrypted conversations toggle, and every stored item clickable with its own options.</p></div>
+<div class="card"><h3>Spaces, Feed &amp; Library</h3><p>Spaces down the sidebar with names and controls, a Feed that fills itself from your memory and interests, and a real Library of your documents and media.</p></div>
+<div class="card"><h3>Skills &amp; connectors</h3><p>Add, upload, or install skills by file or PowerShell. Messaging connectors listed as Messenger apps with per-app permissions and revoke controls.</p></div>
+<div class="card"><h3>Devices that actually work</h3><p>Message and command your agent from your other devices — phone to desktop and back — with each device listed once, clearly, with its own controls.</p></div>
+<div class="card"><h3>Chat, done right</h3><p>Token counts, rename shortcuts, trash or force-delete, sidebar sorting, AI chat names you can turn off, and hover explanations across the whole app.</p></div>
+<div class="card"><h3>Every menu works</h3><p>No show-only menus, no dead arrows, no grayed-out mysteries, no star-begging. Plain, correct titles: “Check for updates now”, “Remote control”, “Messenger apps”.</p></div>
+</div>
+</div></section>
+
+<section id="download"><div class="wrap">
+<h2>Download — <span class="glow">coming soon</span></h2>
+<p class="lead">Desktop app first, tested. Then Android, tested. Free on free app stores worldwide; buttons go live at release. No payment, no card, no nagware.</p>
+<div class="grid">
+<div class="card"><span class="badge">Coming soon</span><h3>Windows</h3><p>Microsoft Store and direct download from GitHub Releases. Also itch.io and SourceForge listings.</p></div>
+<div class="card"><span class="badge">Coming soon</span><h3>Android</h3><p>Samsung Galaxy Store, Huawei AppGallery, Xiaomi GetApps, OPPO, vivo, Honor, Transsion Palm Store, ONE Store, RuStore, Café Bazaar, Indus Appstore, Aptoide, Uptodown, and more.</p></div>
+<div class="card"><span class="badge">Coming soon</span><h3>macOS</h3><p>Direct download from this site and GitHub Releases, plus Homebrew Cask. First launch: right-click → Open.</p></div>
+<div class="card"><span class="badge">Coming soon</span><h3>Linux</h3><p>Flathub, Snap Store, AppImage, and AUR.</p></div>
+<div class="card"><span class="badge cy">Evaluating</span><h3>Google Play &amp; Apple</h3><p>Google Play ($25 one-time) and Apple App Store ($99/year) will be evaluated after launch, based on real download numbers. iPhone users can use the web version meanwhile: Safari → Add to Home Screen.</p></div>
+</div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+<h2>Roadmap</h2>
+<div class="steps">
+<div class="step"><h3>Desktop app</h3><p>Build Agent Vahagn for Windows first: avatar, voice, call, local models, system prompt, permissions, secure storage. Test on real hardware.</p></div>
+<div class="step"><h3>Free stores</h3><p>Publish to Microsoft Store, Samsung, Huawei, Xiaomi, and GitHub Releases. This site becomes the download directory.</p></div>
+<div class="step"><h3>Android app</h3><p>Build and test the Android app, then post it to free stores worldwide.</p></div>
+<div class="step"><h3>Evaluate paid stores</h3><p>Decide on Google Play ($25 once) and Apple ($99/year) with real numbers in hand.</p></div>
+</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>FAQ</h2>
+<details><summary>What does Vahagn mean?</summary><p>Վահագն, pronounced vah-HAHGN — the Armenian god of fire, thunder, and war, the dragon-slayer. Hover the logo at the top of any page to see it.</p></details>
+<details><summary>Is Agent Vahagn free?</summary><p>Yes. It will be posted to free app stores worldwide with no payment and no card. Cloud models, if you use them, run on your own API keys; local models run on your own hardware.</p></details>
+<details><summary>Can it run local models?</summary><p>Yes — download GGUF and other models from Hugging Face inside the app, censored or uncensored, with fit, hash, and speed checks. Local conversations never leave your device.</p></details>
+<details><summary>Can Apple users download it?</summary><p>Mac users: direct download, free. iPhone and iPad: a web version via Safari Add to Home Screen for now; the $99/year Apple App Store option will be evaluated after launch.</p></details>
+<details><summary>Is my data private?</summary><p>Local-first by design: chats, memory, models, and settings stay on your device. Passwords and keys live in secure storage. Camera mood reading is opt-in and local. Read the <a href="privacy.html">privacy policy</a>.</p></details>
+<details><summary>How do I contact Arin?</summary><p>Email <a href="mailto:arinmenachkanian@yahoo.com">arinmenachkanian@yahoo.com</a> or visit <a href="https://github.com/ArinMn">github.com/ArinMn</a>.</p></details>
+</div></section>
+
+<section id="contact"><div class="wrap">
+<div class="contact">
+<h2>Contact <span class="glow">Arin</span></h2>
+<p class="mail"><a href="mailto:arinmenachkanian@yahoo.com">arinmenachkanian@yahoo.com</a></p>
+<p><a class="btn" href="mailto:arinmenachkanian@yahoo.com?subject=Agent%20Vahagn">Send email</a><a class="btn ghost" href="https://github.com/ArinMn">GitHub profile</a></p>
+</div>
+</div></section>
 </main>
-<footer><div class="wrap">
-<p><strong>Agent Vahagn</strong> — The Dragon-Slayer. AI Agent by Arin.</p>
-<p>Վահագն · vah-HAHGN · Armenian god of fire, thunder, and war.</p>
-<p><a href="privacy.html">Privacy Policy</a></p>
+
+<footer><div class="wrap"><div class="cols">
+<div><p class="footbrand"><strong>Agent Vahagn</strong></p><p>The Dragon-Slayer. AI Agent by Arin.</p><p>Վահագն · vah-HAHGN · Armenian god of fire, thunder, and war.</p></div>
+<div><h3>Directory</h3><ul><li><a href="index.html">Home</a></li><li><a href="#features">Features</a></li><li><a href="#download">Downloads</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#faq">FAQ</a></li><li><a href="privacy.html">Privacy Policy</a></li></ul></div>
+<div><h3>Contact</h3><ul><li><a href="mailto:arinmenachkanian@yahoo.com">arinmenachkanian@yahoo.com</a></li><li><a href="https://github.com/ArinMn">github.com/ArinMn</a></li><li><a href="index.html#about">About Arin</a></li></ul></div>
+</div>
+<p>© 2026 Arin Menasakanian. All rights reserved.</p>
 </div></footer>
 </body>
 </html>
