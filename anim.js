@@ -1,5 +1,5 @@
-/* Agent Vahagn — animated backgrounds, robot dog, cyborg face.
-   Pure JS, no dependencies. Animation is a CSS/JS simulation over still images. */
+/* Agent Vahagn — real animated video backgrounds, robot dog, cyborg eye-glow.
+   Pure JS, no dependencies. The background motion is the video itself. */
 (function () {
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7,6 +7,19 @@
   var mx = window.innerWidth / 2, my = window.innerHeight / 2; // cursor
   var tx = mx, ty = my; // dog target
   var lastMove = Date.now();
+
+  /* ---------- Real video background (poster still shows instantly) ---------- */
+  var bgVideo = document.querySelector(".bg-video");
+  if (bgVideo && window.BG_VIDEO && !reduced) {
+    bgVideo.addEventListener("playing", function () { bgVideo.classList.add("playing"); });
+    bgVideo.src = window.BG_VIDEO;
+    var playPromise = bgVideo.play();
+    if (playPromise && playPromise.catch) playPromise.catch(function () { /* poster remains */ });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) bgVideo.pause();
+      else { var p = bgVideo.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
 
   function onMove(x, y) {
     mx = x; my = y; lastMove = Date.now();
@@ -19,22 +32,6 @@
   window.addEventListener("touchmove", function (e) {
     if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
-
-  /* ---------- Cyborg blink (inner pages) ---------- */
-  var eyelid = document.getElementById("eyelid");
-  if (eyelid && !reduced) {
-    (function blink() {
-      eyelid.classList.add("blink");
-      setTimeout(function () { eyelid.classList.remove("blink"); }, 240);
-      if (Math.random() < 0.25) { // occasional double blink
-        setTimeout(function () {
-          eyelid.classList.add("blink");
-          setTimeout(function () { eyelid.classList.remove("blink"); }, 240);
-        }, 380);
-      }
-      setTimeout(blink, 2600 + Math.random() * 3200);
-    })();
-  }
 
   /* ---------- Contact form: opens visitor's own email app (no backend) ---------- */
   var form = document.getElementById("contact-form");
