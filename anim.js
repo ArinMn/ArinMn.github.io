@@ -9,17 +9,28 @@
   var lastMove = Date.now();
 
   /* ---------- Real video background (poster still shows instantly) ---------- */
-  var bgVideo = document.querySelector(".bg-video");
-  if (bgVideo && window.BG_VIDEO) {
-    bgVideo.addEventListener("playing", function () { bgVideo.classList.add("playing"); });
-    bgVideo.src = window.BG_VIDEO;
-    var playPromise = bgVideo.play();
-    if (playPromise && playPromise.catch) playPromise.catch(function () { /* poster remains */ });
+  var bgVideos = document.querySelectorAll(".bg-video,.bg-video-fill");
+  if (bgVideos.length && window.BG_VIDEO) {
+    bgVideos.forEach(function (v) {
+      v.addEventListener("playing", function () { v.classList.add("playing"); });
+      v.src = window.BG_VIDEO;
+      var pp = v.play(); if (pp && pp.catch) pp.catch(function () {});
+    });
+    // keep fill layer synced to sharp layer
+    var main = document.querySelector(".bg-video"), fill = document.querySelector(".bg-video-fill");
+    if (main && fill) setInterval(function () {
+      if (Math.abs(fill.currentTime - main.currentTime) > 0.35) fill.currentTime = main.currentTime;
+    }, 2000);
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden) bgVideo.pause();
-      else { var p = bgVideo.play(); if (p && p.catch) p.catch(function () {}); }
+      bgVideos.forEach(function (v) {
+        if (document.hidden) v.pause();
+        else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      });
     });
   }
+  // poster fill mirrors poster image
+  var poster = document.querySelector(".bg-poster"), posterFill = document.querySelector(".bg-poster-fill");
+  if (poster && posterFill) posterFill.style.backgroundImage = getComputedStyle(poster).backgroundImage;
 
   function onMove(x, y) {
     mx = x; my = y; lastMove = Date.now();

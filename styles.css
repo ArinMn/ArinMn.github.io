@@ -335,3 +335,14 @@ header,footer,main,section,nav,.wrap,.links,.hero,.grid,.steps,.phases,
 /* Strong text-shadow everywhere so text reads over bright video */
 body,body *:not(.logo){text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.75)}
 .logo{text-shadow:none}
+
+/* ===== Arin 2026-12-26 18:08: never crop heads/dog, any aspect =====
+   Sharp layer object-fit:contain (whole picture always visible);
+   blurred enlarged cover fill behind fills empty space. */
+.bg-poster-fill{position:absolute;inset:-6%;background-size:cover;background-position:center;
+  filter:blur(38px) saturate(1.35) brightness(.92);transform:scale(1.12)}
+.bg-video-fill{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;object-position:center;
+  filter:blur(38px) saturate(1.35) brightness(.92);opacity:1!important}
+.bg-poster{background-size:contain!important;background-repeat:no-repeat;background-position:center!important}
+.bg-video{object-fit:contain!important;object-position:center!important;opacity:1!important}
+.page-home .bg-video,.page-home .bg-poster{background-position:center!important;object-position:center!important}
