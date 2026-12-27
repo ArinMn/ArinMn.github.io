@@ -401,3 +401,4 @@ body:not(.page-home) .matrix-side{display:block!important}
 #robot-dog{width:88px!important;height:66px!important}
 @media(max-width:640px){#robot-dog{width:64px!important;height:48px!important}}
 #robot-dog{filter:drop-shadow(0 0 5px rgba(55,224,255,.85)) drop-shadow(0 2px 6px rgba(0,0,0,.95)) contrast(1.15)}
+#robot-dog,#dog-bubble,#dog-sound{z-index:60!important}
