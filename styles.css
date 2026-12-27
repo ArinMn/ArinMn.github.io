@@ -375,3 +375,5 @@ main{margin-top:0!important;padding-top:0!important}
 .graph{stroke-dasharray:10 7;animation:dashmove 2.4s linear infinite}
 @media(min-aspect-ratio:4/3){.side-panel{display:block}}
 @media(max-width:900px){.side-panel{display:none!important}}
+.matrix-side{z-index:3!important}
+@media (min-aspect-ratio:1/1){.page-home .wrap{max-width:min(1180px,calc(100vh - 44px))!important}}
