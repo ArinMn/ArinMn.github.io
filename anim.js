@@ -12,10 +12,17 @@
   /* SINGLE sharp video layer only (object-fit:contain). Blurred fill is
      the static poster image behind it — no second video, no resync seek,
      so the full 8-10s loop plays smoothly and naturally. */
+  // poster fill mirrors poster image
+  var poster = document.querySelector(".bg-poster"), posterFill = document.querySelector(".bg-poster-fill");
+  if (poster && posterFill) posterFill.style.backgroundImage = getComputedStyle(poster).backgroundImage;
   var bgVideo = document.querySelector(".bg-video");
   function startBg() {
-    if (!bgVideo || !window.BG_VIDEO) return false;
-    bgVideo.addEventListener("playing", function () { bgVideo.classList.add("playing"); });
+    if (!bgVideo) return true;
+    if (!window.BG_VIDEO) return false;
+    bgVideo.addEventListener("playing", function () {
+      bgVideo.classList.add("playing");
+      if (poster) poster.style.setProperty("opacity", "0", "important");
+    });
     bgVideo.src = window.BG_VIDEO;
     var pp = bgVideo.play(); if (pp && pp.catch) pp.catch(function () {});
     document.addEventListener("visibilitychange", function () {
@@ -24,10 +31,11 @@
     });
     return true;
   }
-  if (!startBg()) { var bgWait = setInterval(function () { if (startBg()) clearInterval(bgWait); }, 300); }
-  // poster fill mirrors poster image
-  var poster = document.querySelector(".bg-poster"), posterFill = document.querySelector(".bg-poster-fill");
-  if (poster && posterFill) posterFill.style.backgroundImage = getComputedStyle(poster).backgroundImage;
+  function initBg() {
+    if (!startBg()) { var bgWait = setInterval(function () { if (startBg()) clearInterval(bgWait); }, 300); }
+  }
+  if (document.readyState === "complete") initBg();
+  else document.addEventListener("DOMContentLoaded", initBg, { once: true });
 
   function onMove(x, y) {
     mx = x; my = y; lastMove = Date.now();
