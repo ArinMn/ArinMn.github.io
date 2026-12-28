@@ -425,3 +425,22 @@ body:not(.page-home) .matrix-side{display:block!important}
 #robot-dog.barking .jaw{animation:jaw-bark .2s ease-in-out 4 alternate}
 #robot-dog .tail{transform-box:fill-box;transform-origin:92% 88%;animation:tail-wag .45s ease-in-out infinite alternate}
 @keyframes jaw-bark{from{transform:scaleY(.65)}to{transform:scaleY(1.25)}}
+
+/* Vahagn: Agent Vahagn logo hover/focus popup.
+   The no-glass purge above strips background, border and shadow from .tip,
+   which left the bubble as unreadable text on the dark page. This re-adds a
+   solid opaque card so the popup is actually visible, and keeps it above the
+   background layers and never clipped. */
+.logo .tip{
+  background:#0b1430!important;background-image:none!important;
+  border:1px solid rgba(232,179,75,.7)!important;border-radius:14px!important;
+  box-shadow:0 24px 64px rgba(0,0,0,.7),0 0 30px rgba(232,179,75,.22)!important;
+  color:#EEF2FF!important;-webkit-text-fill-color:#EEF2FF!important;
+  text-shadow:0 1px 6px rgba(0,0,0,.9)!important;
+  opacity:0;visibility:hidden;transform:translate(-50%,6px);
+  position:absolute;left:50%;top:calc(100% + 16px);
+  width:min(92vw,540px);padding:20px 22px;z-index:2147483000;
+  pointer-events:none;font-weight:400;line-height:1.6}
+.logo .tip .arm{color:#FFD97A!important;-webkit-text-fill-color:#FFD97A!important}
+.logo:hover .tip,.logo:focus .tip,.logo:focus-visible .tip{
+  opacity:1!important;visibility:visible!important;transform:translate(-50%,0)}
