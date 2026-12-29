@@ -7,6 +7,11 @@
   var mx = window.innerWidth / 2, my = window.innerHeight / 2; // cursor
   var tx = mx, ty = my; // dog target
   var lastMove = Date.now();
+  /* Pause-background preference (shared; "bg-paused" in localStorage). */
+  window.bgPauseRequested = function () {
+    try { return !!(window.localStorage && window.localStorage.getItem("bg-paused") === "1"); }
+    catch (e) { return false; }
+  };
 
   /* ---------- Real video background (poster still shows instantly) ---------- */
   /* SINGLE sharp video layer only (object-fit:contain). Blurred fill is
@@ -27,7 +32,7 @@
     var pp = bgVideo.play(); if (pp && pp.catch) pp.catch(function () {});
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) bgVideo.pause();
-      else { var p = bgVideo.play(); if (p && p.catch) p.catch(function () {}); }
+      else if (!window.bgPauseRequested()) { var p = bgVideo.play(); if (p && p.catch) p.catch(function () {}); }
     });
     return true;
   }
@@ -182,3 +187,90 @@
 
 })();
 (function(){['left','right'].forEach(function(s){var c=document.createElement('canvas');c.className='matrix-side';c.id='matrix-'+s;document.body.appendChild(c);var x=c.getContext('2d'),cols,drops;function size(){c.width=c.offsetWidth;c.height=c.offsetHeight;cols=Math.max(1,Math.floor(c.width/18));drops=Array.from({length:cols},function(){return Math.random()*c.height/18})}size();addEventListener('resize',size);addEventListener('load',size);setTimeout(size,300);setTimeout(size,1200);var chars='01アイウエオカキクケコサシスセソタチツテトABCDEF<>[]{}#$%&';var hue=s==='left'?180:40;setInterval(function(){hue=(hue+2)%360;x.fillStyle='rgba(2,6,16,0.18)';x.fillRect(0,0,c.width,c.height);x.font='16px monospace';for(var i=0;i<cols;i++){x.fillStyle='hsl('+((hue+i*7)%360)+',100%,65%)';var ch=chars[Math.floor(Math.random()*chars.length)];x.fillText(ch,i*18,drops[i]*18);if(drops[i]*18>c.height&&Math.random()>.976)drops[i]=0;drops[i]++}},50)})})();
+
+/* ---------- Eve audit order 1-3 (shared by all pages) ---------- */
+(function () {
+  "use strict";
+  var LS_BG = "bg-paused";
+  var LS_FS = "font-size";
+  function loadLS(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function saveLS(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+  /* 1) active tab: aria-current="page" on the nav link for this page
+     (gold styling via styles.css: nav a[aria-current="page"]) */
+  var nav = document.querySelector('nav[aria-label="Main"]');
+  if (nav) {
+    var here = (location.pathname.split("/").pop() || "index.html");
+    var links = nav.querySelectorAll("a[href]");
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var href = a.getAttribute("href") || "";
+      var target = href.split("#")[0].split("?")[0];
+      if (target === here) a.setAttribute("aria-current", "page");
+      else if (a.hasAttribute("aria-current")) a.removeAttribute("aria-current");
+    }
+  }
+
+  /* 2) pause-background button, remembered in localStorage */
+  var vid = document.querySelector(".bg-video");
+  if (vid) {
+    if (window.bgPauseRequested() && !vid.paused) { try { vid.pause(); } catch (e) {} }
+    var bgBtn = document.createElement("button");
+    bgBtn.id = "bg-toggle";
+    bgBtn.type = "button";
+    bgBtn.className = "site-ctrl";
+    bgBtn.textContent = window.bgPauseRequested() ? "Resume background" : "Pause background";
+    document.body.appendChild(bgBtn);
+    bgBtn.addEventListener("click", function () {
+      if (vid.paused) {
+        var p = vid.play(); if (p && p.catch) p.catch(function () {});
+        bgBtn.textContent = "Pause background";
+        saveLS(LS_BG, "0");
+      } else {
+        vid.pause();
+        bgBtn.textContent = "Resume background";
+        saveLS(LS_BG, "1");
+      }
+    });
+  }
+
+  /* 3) back-to-top + font-size control */
+  var btt = document.createElement("button");
+  btt.id = "back-to-top";
+  btt.type = "button";
+  btt.className = "site-ctrl";
+  btt.setAttribute("aria-label", "Back to top");
+  btt.textContent = "Top";
+  document.body.appendChild(btt);
+  btt.style.display = "none";
+  window.addEventListener("scroll", function () {
+    btt.style.display = (window.scrollY > 300 ? "block" : "none");
+  }, { passive: true });
+  btt.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  var fsCtl = document.createElement("div");
+  fsCtl.id = "font-size-control";
+  fsCtl.className = "site-ctrl";
+  fsCtl.title = "Font size";
+  var fsVal = parseFloat(loadLS(LS_FS)) || 16;
+  function applyFs(n) {
+    fsVal = n;
+    document.documentElement.style.fontSize = n + "px";
+    saveLS(LS_FS, String(n));
+  }
+  if (fsVal !== 16) applyFs(fsVal);
+  var fsd1 = document.createElement("button");
+  fsd1.type = "button"; fsd1.className = "fs-btn"; fsd1.textContent = "A-"; fsd1.title = "Smaller text";
+  fsd1.addEventListener("click", function () { applyFs(Math.max(8, fsVal - 1)); });
+  var fsd2 = document.createElement("button");
+  fsd2.type = "button"; fsd2.className = "fs-btn"; fsd2.textContent = "A"; fsd2.title = "Reset font size to 16px";
+  fsd2.addEventListener("click", function () { applyFs(16); });
+  var fsd3 = document.createElement("button");
+  fsd3.type = "button"; fsd3.className = "fs-btn"; fsd3.textContent = "A+"; fsd3.title = "Larger text";
+  fsd3.addEventListener("click", function () { applyFs(Math.min(32, fsVal + 1)); });
+  fsCtl.appendChild(fsd1); fsCtl.appendChild(fsd2); fsCtl.appendChild(fsd3);
+  document.body.appendChild(fsCtl);
+})();
+
