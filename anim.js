@@ -70,6 +70,25 @@
   var dog = document.getElementById("robot-dog");
   if (!dog) return;
   var bubble = document.getElementById("dog-bubble");
+  /* Christin approved transparent globe dog (Arin approved 2026-12-29):
+     replaces old SVG dog on every page. Container transform below keeps
+     slight offset from cursor (mx-70, my+26) and flips left/right via
+     scaleX(facing); video itself is never stretched (object-fit:contain).
+     Pause: hidden tab or prefers-reduced-motion pauses the clip. */
+  var oldSvg = dog.querySelector(".dog-svg");
+  if (oldSvg) oldSvg.style.display = "none";
+  var dogVid = document.createElement("video");
+  dogVid.src = "globe-dog.webm?v=20261229dog";
+  dogVid.muted = true; dogVid.loop = true; dogVid.playsInline = true;
+  dogVid.setAttribute("aria-hidden", "true");
+  dogVid.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;pointer-events:none";
+  dog.insertBefore(dogVid, bubble || null);
+  function playDog() { if (!reduced && !document.hidden) { var pp2 = dogVid.play(); if (pp2 && pp2.catch) pp2.catch(function () {}); } }
+  if (reduced) { dogVid.autoplay = false; dogVid.pause(); }
+  else { dogVid.autoplay = true; playDog(); }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || reduced) dogVid.pause(); else playDog();
+  });
   var muteBtn = document.getElementById("dog-sound");
   var dx = 80, dy = window.innerHeight - 140; // dog position
   var facing = 1, state = "idle", stateUntil = 0, nextBark = Date.now() + 7000;
@@ -177,7 +196,7 @@
     dy = Math.max(42, Math.min(window.innerHeight - dogH - 8, dy));
     if (bubble && bubble.classList.contains("show")) placeBubble();
 
-    var bob = moving ? Math.abs(Math.sin(now / 90)) * 4 : Math.sin(now / 700) * 1.5;
+    var bob = 0; // Christin clip carries the motion; no bob/stretch added
     dog.style.setProperty("--face", facing);
     dog.style.transform =
       "translate(" + dx + "px," + (dy - bob) + "px) scaleX(" + facing + ")";
