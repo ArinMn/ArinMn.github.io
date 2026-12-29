@@ -77,18 +77,12 @@
      Pause: hidden tab or prefers-reduced-motion pauses the clip. */
   var oldSvg = dog.querySelector(".dog-svg");
   if (oldSvg) oldSvg.style.display = "none";
-  var dogVid = document.createElement("video");
-  dogVid.src = "globe-dog.webm?v=20261229dog";
-  dogVid.muted = true; dogVid.loop = true; dogVid.playsInline = true;
-  dogVid.setAttribute("aria-hidden", "true");
-  dogVid.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;pointer-events:none";
-  dog.insertBefore(dogVid, bubble || null);
-  function playDog() { if (!reduced && !document.hidden) { var pp2 = dogVid.play(); if (pp2 && pp2.catch) pp2.catch(function () {}); } }
-  if (reduced) { dogVid.autoplay = false; dogVid.pause(); }
-  else { dogVid.autoplay = true; playDog(); }
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden || reduced) dogVid.pause(); else playDog();
-  });
+  dog.style.filter = "none";
+  var dogImg = document.createElement("img");
+  dogImg.src = "globe-dog.webp?v=20261229dog2";
+  dogImg.alt = ""; dogImg.setAttribute("aria-hidden", "true");
+  dogImg.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;background:transparent";
+  dog.insertBefore(dogImg, bubble || null);
   var muteBtn = document.getElementById("dog-sound");
   var dx = 80, dy = window.innerHeight - 140; // dog position
   var facing = 1, state = "idle", stateUntil = 0, nextBark = Date.now() + 7000;
