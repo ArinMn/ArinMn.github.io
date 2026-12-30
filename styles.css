@@ -457,3 +457,15 @@ nav a[aria-current="page"]{color:#FFD700}
 .bg-poster{position:absolute!important;inset:0!important;background-size:cover!important;background-position:center!important}
 .bg-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;opacity:1!important}
 #bg-toggle{bottom:14px!important}#back-to-top{bottom:58px!important}#font-size-control{bottom:102px!important}
+
+/* 2026-12-30 text-size control: visible, labeled, readable.
+   Fixed px (not rem) so the control itself does not shrink/grow
+   when it changes the page text size. */
+#bg-toggle,#back-to-top{font-size:15px!important;font-weight:700!important;padding:10px 16px!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important}
+#bg-toggle{bottom:14px!important}
+#back-to-top{bottom:62px!important}
+#font-size-control{bottom:110px!important;gap:8px!important;padding:8px 10px!important;background:#0b1430!important;border:2px solid rgba(232,179,75,.9)!important;box-shadow:0 8px 28px rgba(0,0,0,.65)!important;opacity:1!important}
+#font-size-control .fs-label{font-size:15px!important;font-weight:700!important;line-height:1!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;padding:0 2px 0 6px;white-space:nowrap}
+#font-size-control .fs-btn{font-size:17px!important;font-weight:800!important;line-height:1!important;min-width:44px;min-height:40px;padding:9px 12px!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;background:#1b2a52!important;border:1px solid rgba(255,255,255,.6)!important;opacity:1!important}
+#font-size-control .fs-btn:hover{background:#27396b!important}
+#font-size-control .fs-btn:focus-visible{outline:3px solid #FFD700!important;outline-offset:2px}
