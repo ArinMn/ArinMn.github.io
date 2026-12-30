@@ -451,3 +451,9 @@ nav a[aria-current="page"]{color:#FFD700}
 #bg-toggle,#back-to-top{display:block;padding:8px 14px;border-radius:999px;border:1px solid rgba(232,179,75,.6);background:#0b1430;color:#dfe8ff}
 #font-size-control{display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;border:1px solid rgba(55,224,255,.45);background:#0b1430}
 #font-size-control .fs-btn{margin:0;padding:4px 10px;border-radius:999px;border:1px solid rgba(55,224,255,.4);background:rgba(55,224,255,.08);color:#dff8ff;font-family:var(--font,system-ui,sans-serif);font-size:.78rem;line-height:1;cursor:pointer}
+/* 2026-12-30 full-screen backgrounds + text cleanup */
+.bg-scene{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;overflow:hidden!important}
+.bg-poster-fill,.side-panel,.matrix-side{display:none!important}
+.bg-poster{position:absolute!important;inset:0!important;background-size:cover!important;background-position:center!important}
+.bg-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;opacity:1!important}
+#bg-toggle{bottom:14px!important}#back-to-top{bottom:58px!important}#font-size-control{bottom:102px!important}

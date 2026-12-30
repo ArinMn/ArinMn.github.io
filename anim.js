@@ -157,8 +157,9 @@
   function frame() {
     var now = Date.now();
     // Dog stops a little short of the cursor, below-left of it, sniffing at it.
-    tx = Math.max(50, Math.min(window.innerWidth - 90, mx - 70));
-    ty = Math.max(90, Math.min(window.innerHeight - 80, my + 26));
+    var dw0 = dog.offsetWidth || 88, dh0 = dog.offsetHeight || 66;
+    tx = Math.max(0, Math.min(window.innerWidth - dw0, mx - dw0 / 2));
+    ty = Math.max(0, Math.min(window.innerHeight - dh0, my - dh0 / 2));
     var vx = tx - dx, vy = ty - dy;
     var dist = Math.hypot(vx, vy);
     var moving = dist > 14 && state !== "bark";
@@ -186,8 +187,8 @@
     // Hard clamp: dog (and its bubble headroom) never clips off screen,
     // even when the cursor is at an edge or the window shrinks.
     var dogW = dog.offsetWidth || 104, dogH = dog.offsetHeight || 78;
-    dx = Math.max(8, Math.min(window.innerWidth - dogW - 8, dx));
-    dy = Math.max(42, Math.min(window.innerHeight - dogH - 8, dy));
+    dx = Math.max(0, Math.min(window.innerWidth - dogW, dx));
+    dy = Math.max(0, Math.min(window.innerHeight - dogH, dy));
     if (bubble && bubble.classList.contains("show")) placeBubble();
 
     var bob = 0; // Christin clip carries the motion; no bob/stretch added
