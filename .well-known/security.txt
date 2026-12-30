@@ -1,0 +1,3 @@
+Contact: https://arinmn.github.io/contact.html
+Preferred-Languages: en, hy, fa
+Canonical: https://arinmn.github.io/.well-known/security.txt
