@@ -1,14 +1,13 @@
 /* Agent Vahagn PWA service worker.
-   Caches only the small app shell. The large animated-background chunk
-   files (bg-*.js) and music are deliberately NOT cached: they are tens of
-   MB and would blow the storage quota / slow install. */
+   Caches only the small app shell. Background videos and music load
+   from GitHub Releases and are deliberately NOT cached. */
 "use strict";
-var CACHE = "agent-vahagn-shell-v4";
+var CACHE = "agent-vahagn-shell-v5";
 var SHELL = [
   "/", "/index.html", "/agent-vahagn.html", "/features.html",
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",
   "/changelog.html", "/404.html", "/styles.css", "/anim.js",
-  "/site-extras.js", "/checker.js", "/manifest.webmanifest"
+  "/site-extras.js", "/manifest.webmanifest"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
@@ -28,7 +27,6 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; /* translate etc: network */
-  if (/^\/bg-.*\.js$/.test(url.pathname)) return;    /* huge chunks: network */
   if (req.mode === "navigate") {
     /* Network-first for pages so visitors always get the newest build. */
     e.respondWith(fetch(req).then(function (res) {
