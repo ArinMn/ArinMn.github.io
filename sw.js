@@ -8,7 +8,7 @@ var SHELL = [
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",
   "/changelog.html", "/404.html", "/styles.css", "/anim.js",
   "/site-extras.js", "/agent-chat.js", "/manifest.webmanifest",
-  "/assets/icon-192.png", "/assets/icon-512.png"
+  "/assets/icon.svg", "/globe-dog.webp"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
