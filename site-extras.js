@@ -354,3 +354,7 @@
     p2.appendChild(a); foot.appendChild(p2);
   }
 })();
+
+/* Checker C circle tap toggle (touch has no hover) */
+(function(){var b=document.getElementById("checker-toggle"),c=document.getElementById("compat-checker");
+if(b&&c){b.addEventListener("click",function(){c.style.display=(c.style.display==="block")?"none":"block";});}})();
