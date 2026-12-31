@@ -172,8 +172,8 @@
   var audio = null;
   var musicState = null;
   try { musicState = JSON.parse(localStorage.getItem("music-state") || "null"); } catch (e) {}
-  var wantPaused = !!(musicState && musicState.paused);
-  var wantMuted = !!(musicState && musicState.muted);
+  var wantPaused = false; /* autoplay every load, Arin 2026-12-30 */
+  var wantMuted = false; /* autoplay unmuted, Arin rule */
   var currentTrack = (musicState && musicState.track >= 1 && musicState.track <= 16) ? musicState.track : 1;
   function saveMusicState() {
     try {
@@ -296,6 +296,17 @@
     return true;
   }
   startMusic();
+  ["pointerdown","touchstart","keydown","click"].forEach(function(ev){
+    document.addEventListener(ev, function once(){
+      document.removeEventListener(ev, once, true);
+      if (audio && audio.paused && !wantPaused) {
+        audio.muted = false;
+        var p = audio.play(); if (p && p.catch) p.catch(function(){});
+      } else if (audio && audio.muted && !wantMuted) {
+        audio.muted = false;
+      }
+    }, true);
+  });
   pauseBtn.addEventListener("click", function () {
     ensureAudio();
     wantPaused = !wantPaused;
