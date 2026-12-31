@@ -26,7 +26,12 @@
     if (!window.BG_VIDEO) return false;
     bgVideo.addEventListener("playing", function () {
       bgVideo.classList.add("playing");
-      if (poster) poster.style.setProperty("opacity", "0", "important");
+      if (poster) {
+        var portrait = window.matchMedia && window.matchMedia("(max-width:640px) and (orientation:portrait)").matches;
+        poster.style.setProperty("opacity", portrait ? "0.9" : "0", "important");
+        poster.style.setProperty("filter", portrait ? "blur(18px) brightness(0.85)" : "none", "important");
+        poster.style.setProperty("background-size", "cover", "important");
+      }
     });
     bgVideo.src = window.BG_VIDEO;
     var pp = bgVideo.play(); if (pp && pp.catch) pp.catch(function () {});
