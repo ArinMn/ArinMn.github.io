@@ -113,6 +113,10 @@
     "#av-thinking-menu button:hover{background:"+TAB_BG_HOVER+";color:#2fd8e8}",
     "#av-thinking-menu button[aria-checked=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#fff}",
     "#av-stop{display:none}#av-stop.on{display:inline-block;background:#b3261e!important;color:#fff}",
+    /* Generate polling progress (Arin 2026-12-31): navy/gold tab theme */
+    "#av-log .av-gen-progress{margin-top:8px;border:1px solid rgba(232,185,62,.8);border-radius:999px;background:#0a1433;height:12px;overflow:hidden}",
+    "#av-log .av-gen-progress i{display:block;height:100%;width:8%;border-radius:999px;background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);transition:width .6s ease}",
+    "#av-log .av-gen-note{margin-top:6px;font-size:12.5px;color:#ffd97a}",
     "#av-voice-status{flex:1 1 100%;font-size:12.5px;color:#b9c6ee;padding:2px 2px 0}",
     "#av-dict-status{display:none;flex:0 0 auto;padding:5px 12px 0;font-size:12.5px;line-height:1.35;color:#ffd97a;max-height:54px;overflow:hidden}",
     "#av-dict-status.on{display:block}",
@@ -618,10 +622,19 @@
     var orig = el.dataset.avOrig;
     if (orig == null) return;
     var lang = siteLang();
-    if (lang === "en") { el.innerHTML = renderMarkdown(orig); el.removeAttribute("title"); return; }
+    /* Preserve generated media / progress / tool children across
+       translation re-renders (they are not part of the text). */
+    function setText(html) {
+      var keep = [];
+      el.querySelectorAll("video,audio,img,.av-gen-progress,.av-gen-note,.av-tools")
+        .forEach(function (n) { keep.push(n); });
+      el.innerHTML = html;
+      keep.forEach(function (n) { el.appendChild(n); });
+    }
+    if (lang === "en") { setText(renderMarkdown(orig)); el.removeAttribute("title"); return; }
     translateText(orig, lang).then(function (out) {
       if (siteLang() !== lang) return;
-      el.innerHTML = renderMarkdown(out);
+      setText(renderMarkdown(out));
       if (out !== orig) el.title = orig; /* hover = preserved original */
     });
   }
@@ -1483,9 +1496,12 @@
     if(btn.dataset.avAct==="run"||btn.dataset.avAct==="canvas") openCanvas(code,lang);
   });
 
-  var aborter=null, lastUserText="";
+  var aborter=null, lastUserText="", genPoll=null;
   var stopBtn=panel.querySelector("#av-stop");
-  stopBtn.addEventListener("click",function(){ if(aborter) aborter.abort(); });
+  stopBtn.addEventListener("click",function(){
+    if(genPoll){ genPoll.cancelled=true; if(genPoll._wake) genPoll._wake(); }
+    if(aborter) aborter.abort();
+  });
   panel.querySelector("#av-regen").addEventListener("click",function(){
     if(!lastUserText){ setStatus("Nothing to regenerate yet."); return; }
     sendMessage(lastUserText,true);
@@ -1500,16 +1516,116 @@
     });
     say("Sources:\n"+lines.join("\n"));
   }
-  function renderMedia(j){
-    var url=j.media_url||j.image_url||j.video_url||j.audio_url||j.url||
-      (j.data&&j.data[0]&&(j.data[0].url||(j.data[0].b64_json?"data:image/png;base64,"+j.data[0].b64_json:"")));
-    if(!url) return false;
-    var kind=panel.querySelector("#av-gen-kind").value;
-    var d=say("Generated "+kind+": "+url);
+  function mediaUrl(j){
+    return j.media_url||j.image_url||j.video_url||j.audio_url||j.url||j.image_data_url||
+      (j.data&&j.data[0]&&(j.data[0].url||(j.data[0].b64_json?"data:image/png;base64,"+j.data[0].b64_json:"")))||"";
+  }
+  function mediaKind(j){
+    var k=String((j&&j.kind)||panel.querySelector("#av-gen-kind").value||"image").toLowerCase();
+    return k==="picture"||k==="photo"?"image":k;
+  }
+  function appendMedia(d,j){
+    var url=mediaUrl(j); if(!url) return false;
+    var kind=mediaKind(j);
     var el=document.createElement(kind==="video"?"video":kind==="audio"?"audio":"img");
-    el.src=url; if(kind!=="image") el.controls=true;
-    el.style.maxWidth="100%"; el.style.borderRadius="10px"; d.appendChild(el);
+    el.src=url; if(kind!=="image"){ el.controls=true; el.preload="metadata"; }
+    if(kind==="image") el.alt="Generated picture";
+    el.style.maxWidth="100%"; el.style.borderRadius="10px"; el.style.display="block"; el.style.marginTop="6px";
+    d.appendChild(el); refreshPanelSize(); log.scrollTop=log.scrollHeight;
     return true;
+  }
+  function renderMedia(j){
+    var url=mediaUrl(j); if(!url) return false;
+    var d=say("Generated "+mediaKind(j)+": "+url);
+    return appendMedia(d,j);
+  }
+  /* Generate polling (Arin 2026-12-31): Worker /generate audio/video
+     may return 202 {pending:true, job_id}. Poll /generate-status with
+     themed progress in the placeholder bubble until audio_url/
+     video_url arrives; honest busy/error; Stop cancels checking. */
+  function genProgressPct(j, elapsedMs){
+    var p=j?Number(j.progress):NaN;
+    if(isFinite(p)&&p>0) return Math.max(4,Math.min(98,p<=1?p*100:p));
+    /* No upstream %: creep toward 92% over ~4 minutes, never fake 100. */
+    return Math.min(92, 8 + (elapsedMs/240000)*84);
+  }
+  function showGenProgress(out,kind,j,elapsedMs,note){
+    var secs=Math.round(elapsedMs/1000);
+    var pct=Math.round(genProgressPct(j,elapsedMs));
+    var label="Generating "+kind+"… "+pct+"% · "+secs+"s — free queue, please wait. Stop cancels checking.";
+    out.dataset.avOrig=label;
+    out.innerHTML="";
+    var t=document.createElement("div"); t.textContent=label; out.appendChild(t);
+    var bar=document.createElement("div"); bar.className="av-gen-progress";
+    bar.setAttribute("role","progressbar"); bar.setAttribute("aria-valuemin","0");
+    bar.setAttribute("aria-valuemax","100"); bar.setAttribute("aria-valuenow",String(pct));
+    bar.setAttribute("aria-label","Generating "+kind);
+    var fill=document.createElement("i"); fill.style.width=pct+"%"; bar.appendChild(fill);
+    out.appendChild(bar);
+    if(note){ var n=document.createElement("div"); n.className="av-gen-note"; n.textContent=note; out.appendChild(n); }
+    setStatus(label);
+    refreshPanelSize(); log.scrollTop=log.scrollHeight;
+  }
+  function pollGenerate(initial,kind,statusUrl,out){
+    var jobId=String(initial.job_id||initial.id||"");
+    var started=Date.now(), failures=0;
+    var state={cancelled:false}; genPoll=state;
+    showGenProgress(out,kind,initial,0,initial.limits||"");
+    function wait(ms){
+      return new Promise(function(res){
+        var t=setTimeout(res,ms);
+        state._wake=function(){ clearTimeout(t); res(); };
+      });
+    }
+    function step(){
+      if(state.cancelled) throw {name:"AbortError",message:"cancelled"};
+      if(Date.now()-started>12*60*1000){
+        throw new Error("Still generating after 12 minutes (free queue). Job "+jobId+
+          " may still finish upstream — try Generate again later. Nothing was faked.");
+      }
+      return wait(4000).then(function(){
+        if(state.cancelled) throw {name:"AbortError",message:"cancelled"};
+        showGenProgress(out,kind,initial,Date.now()-started,initial.limits||"");
+        aborter=("AbortController" in window)?new AbortController():null;
+        return fetch(statusUrl,{method:"POST",
+          headers:{"Content-Type":"application/json","Accept":"application/json"},
+          body:JSON.stringify({kind:kind,job_id:jobId}),
+          signal:aborter?aborter.signal:undefined});
+      }).then(function(r){
+        return r.text().then(function(t){
+          var j=null; try{ j=JSON.parse(t); }catch(e){}
+          if(state.cancelled) throw {name:"AbortError",message:"cancelled"};
+          if(!r.ok){
+            var m=(j&&j.error&&j.error.message)||(j&&j.message)||("HTTP "+r.status);
+            var busy=r.status===429||r.status===503;
+            if(!busy&&r.status>=500&&++failures<3){
+              showGenProgress(out,kind,initial,Date.now()-started,
+                "Status check hiccup ("+m+") — retrying…");
+              return step();
+            }
+            throw new Error(busy?("Generate is busy: "+m):m);
+          }
+          failures=0;
+          if(j&&(j.pending||(!mediaUrl(j)&&j.ok!==false))){
+            initial=j; showGenProgress(out,kind,j,Date.now()-started,j.limits||"");
+            return step();
+          }
+          if(j&&mediaUrl(j)) return j;
+          throw new Error((j&&j.error&&j.error.message)||"Generation finished without a media file. Nothing was generated.");
+        });
+      }).catch(function(err){
+        if(state.cancelled||(err&&err.name==="AbortError")) throw {name:"AbortError",message:"cancelled"};
+        if(err&&/Still generating|Generate is busy|without a media/.test(err.message)) throw err;
+        if(++failures<3){
+          showGenProgress(out,kind,initial,Date.now()-started,
+            "Connection hiccup — retrying status check…");
+          return step();
+        }
+        throw new Error("Generate status check failed: "+(err&&err.message||err));
+      });
+    }
+    return step().then(function(j){ if(genPoll===state) genPoll=null; return j; },
+      function(err){ if(genPoll===state) genPoll=null; throw err; });
   }
   function extractReply(j){
     return j.reply||j.output||j.message||j.text||
@@ -1517,6 +1633,7 @@
   }
 
   function sendMessage(text,isRegen,actApproved,opts){ opts=opts||{}; var replyLang=opts.lang||siteLang();
+    if(genPoll){ genPoll.cancelled=true; if(genPoll._wake) genPoll._wake(); }
     if(text&&!isRegen) lastUserText=text;
     var localId=modelSel.value;
     if(window.__avLocalModels&&window.__avLocalModels.isLoaded(localId)&&
@@ -1605,19 +1722,44 @@
       });
     })
     .then(function(){
+      /* 202 pending audio/video: poll /generate-status (themed
+         progress, Stop cancels) instead of showing the poll
+         instruction as the final reply. */
+      if(mode==="Generate"&&finalJson&&finalJson.pending&&(finalJson.job_id||finalJson.id)){
+        var gkind=mediaKind(finalJson);
+        if(gkind==="audio"||gkind==="video"){
+          var statusUrl=/\/generate\/?$/.test(url)?url.replace(/\/generate\/?$/,"/generate-status")
+            :(VOICE_ENDPOINT+"/generate-status");
+          acc="";
+          return pollGenerate(finalJson,gkind,statusUrl,out).then(function(done){
+            finalJson=done;
+            acc=String(extractReply(done)||("Generated "+gkind+": "+mediaUrl(done)));
+          });
+        }
+      }
+    })
+    .then(function(){
       stopBtn.classList.remove("on"); aborter=null;
       if(!acc) acc="(empty reply from endpoint)";
       updateMsg(out,acc);
       history.push({t:acc,me:false}); saveHistory(); translateEl(out);
-      if(finalJson){ renderCitations(finalJson.citations||finalJson.sources); renderMedia(finalJson); }
-      return speak(acc.slice(0,600), !!opts.voiceLoop, replyLang);
+      var hadMedia=false;
+      if(finalJson){ renderCitations(finalJson.citations||finalJson.sources);
+        hadMedia=appendMedia(out,finalJson)||renderMedia(finalJson); }
+      if(hadMedia) setStatus("Generated "+mediaKind(finalJson)+" ready.");
+      return speak(hadMedia?("Generated "+mediaKind(finalJson)+" ready."):acc.slice(0,600),
+        !!opts.voiceLoop, replyLang);
     })
     .catch(function(err){
       stopBtn.classList.remove("on"); aborter=null;
-      var msg=(err&&err.name==="AbortError")?("Stopped."+(acc?" Partial reply kept above.":"")):("Send failed: "+err.message);
-      if(acc){ updateMsg(out,acc); history.push({t:acc,me:false}); saveHistory(); }
-      else updateMsg(out,msg);
-      if(acc) setStatus(msg);
+      var wasGen=mode==="Generate"&&finalJson&&finalJson.pending;
+      var msg=(err&&err.name==="AbortError")
+        ?(wasGen?"Generation checking cancelled by you. The upstream job may still finish, but this page stopped checking."
+                 :("Stopped."+(acc?" Partial reply kept above.":"")))
+        :("Send failed: "+err.message);
+      if(acc&&!wasGen){ updateMsg(out,acc); history.push({t:acc,me:false}); saveHistory(); }
+      else { updateMsg(out,msg); history.push({t:msg,me:false}); saveHistory(); }
+      setStatus(msg);
     });
   }
 
