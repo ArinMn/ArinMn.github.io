@@ -633,3 +633,9 @@ nav a[aria-current="page"]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 5
 #lang-menu{min-width:128px!important;padding:8px!important}
 #lang-menu button{padding:6px 14px!important;font-size:14px!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
 nav a[aria-current="page"],nav a.active{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+
+/* Text size: T only inside collapsed circle; label only expanded */
+#font-size-control .fs-label{opacity:1!important}
+#font-size-control:not(:hover):not(:focus-within) .fs-label{font-size:0!important}
+#font-size-control:not(:hover):not(:focus-within) .fs-label::before{content:"T"!important;font-size:19px!important}
+#font-size-control:hover .fs-label::before,#font-size-control:focus-within .fs-label::before{content:""!important}
