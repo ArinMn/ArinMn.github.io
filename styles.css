@@ -822,3 +822,45 @@ footer *{color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important;text-
   .bg-video{animation:portraitPan 24s ease-in-out infinite alternate!important}
 }
 @keyframes portraitPan{0%{object-position:30% center}50%{object-position:55% center}100%{object-position:75% center}}
+
+/* Agent Vahagn chat + language menu orientation fix (Arin 2026-12-31):
+   nuclear see-through rule above stripped chat panel/launcher/buttons;
+   restore tab-matching dark-blue glossy gold/cyan. Language menu and
+   chat scroll by mouse/finger with NO visible scroll bar. */
+#lang-menu{max-height:calc(100dvh - 160px)!important;overflow-y:auto!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+#lang-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media (max-height:500px) and (orientation:landscape){
+  #lang-menu{top:140px!important;max-height:calc(100dvh - 152px)!important}
+}
+#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher{background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;border:2px solid rgba(232,185,62,.9)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(47,216,232,.30),0 8px 22px rgba(0,0,0,.55)!important;color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher:hover,#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher#av-chat-launcher:focus-visible{background:linear-gradient(180deg,#2a4490 0%,#16295e 50%,#0d1a42 100%)!important;color:#2fd8e8!important;-webkit-text-fill-color:#2fd8e8!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;border:2px solid rgba(232,185,62,.9)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.65)!important;overflow-y:auto!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:0!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat header{position:sticky!important;top:0!important;z-index:3!important;background:linear-gradient(180deg,#1c2f63,#101f49)!important;border-bottom:1px solid rgba(232,185,62,.45)!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat form{position:sticky!important;bottom:0!important;z-index:3!important;background:linear-gradient(180deg,#101f49,#0a1433)!important;border-top:1px solid rgba(232,185,62,.45)!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat button{background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;border:2px solid rgba(232,185,62,.9)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 10px rgba(47,216,232,.25)!important;color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat button:hover{background:linear-gradient(180deg,#2a4490 0%,#16295e 50%,#0d1a42 100%)!important;color:#2fd8e8!important;-webkit-text-fill-color:#2fd8e8!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat .av-modes button[aria-pressed="true"],#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu button[aria-checked="true"]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat select,#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat input,#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat textarea{background:#0a1433!important;border:2px solid rgba(232,185,62,.75)!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;box-shadow:none!important}
+#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log .av-msg{background:rgba(255,255,255,.07)!important;border:1px solid rgba(232,185,62,.35)!important}
+#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log .av-msg.me{background:rgba(64,110,255,.25)!important}
+#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu#av-thinking-menu{background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;border:2px solid rgba(232,185,62,.9)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(47,216,232,.30),0 8px 22px rgba(0,0,0,.55)!important}
+#av-canvas#av-canvas#av-canvas#av-canvas#av-canvas#av-canvas#av-canvas#av-canvas{background:#0a1433!important;border:2px solid rgba(232,185,62,.9)!important}
+@media (max-height:500px) and (orientation:landscape){
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:66px!important;max-height:calc(100dvh - 76px)!important}
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat header{padding:7px 12px!important}
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat .av-modes{padding-top:6px!important}
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat .av-row,.av-toolbar{padding-top:5px!important}
+  #av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{min-height:40px!important;padding:8px 12px!important}
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat form{padding:8px 12px!important}
+}
+
+@media (max-width:640px){
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat form{gap:4px!important;padding:8px!important;align-items:center!important}
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat form button{padding:8px 7px!important;font-size:12px!important;white-space:nowrap!important}
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat textarea{padding:7px!important;font-size:13px!important;min-width:56px!important}
+}
+@media (max-width:640px) and (orientation:portrait){
+  #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;max-height:calc(100dvh - 78px)!important}
+}
