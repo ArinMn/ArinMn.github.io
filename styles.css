@@ -836,3 +836,8 @@ footer *{color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important;text-
   #lang-select{top:150px!important;right:12px!important}
   #lang-menu{top:196px!important;right:12px!important}
 }
+
+/* Portrait final: background video fills whole screen, no empty top/bottom */
+@media (max-width:640px) and (orientation:portrait){
+  .bg-video{position:fixed!important;inset:0!important;left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;object-fit:cover!important;object-position:center!important;z-index:1!important}
+}
