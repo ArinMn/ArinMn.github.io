@@ -821,3 +821,11 @@ footer .cols>div{flex:0 1 auto!important}
 main h2,main h3,main p,main li,main .card,main .step,main .badge{opacity:0!important;transition:opacity .35s ease!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
 main h2:hover,main h3:hover,main p:hover,main li:hover,main .card:hover,main .step:hover{opacity:1!important;color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important;text-shadow:0 0 14px rgba(232,185,62,.95),0 0 34px rgba(232,185,62,.65),0 2px 8px rgba(0,0,0,.7)!important}
 main .card:hover *,main .step:hover *{opacity:1!important;color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important}
+
+/* Footer bottom grouped inline, invisible hover like title */
+footer{opacity:0!important;transition:opacity .35s ease!important;background:transparent!important;border:0!important}
+footer:hover{opacity:1!important}
+footer .cols{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:flex-start!important;gap:14px 34px!important}
+footer ul{display:flex!important;flex-wrap:wrap!important;gap:6px 14px!important;list-style:none!important;padding:0!important;margin:0!important}
+footer li{display:inline-block!important}
+footer *{color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important;text-shadow:0 0 12px rgba(232,185,62,.9),0 2px 8px rgba(0,0,0,.7)!important;background:transparent!important;border:0!important;box-shadow:none!important}
