@@ -27,7 +27,7 @@
   sel.textContent = langName(saved) + " \u25be";
   var langMenu = document.createElement("div");
   langMenu.id = "lang-menu";
-  langMenu.style.cssText = "position:fixed;top:118px;right:14px;z-index:2147483001;display:none;flex-direction:column;gap:4px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:20px;padding:10px;box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7);min-width:170px";
+  langMenu.style.cssText = "position:fixed;top:118px;right:14px;left:auto;z-index:2147483001;display:none;flex-direction:column;gap:4px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:20px;padding:10px;box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7);min-width:170px";
   LANGS.forEach(function (o) {
     var b = document.createElement("button");
     b.type = "button"; b.textContent = o[1];
@@ -47,6 +47,8 @@
   sel.addEventListener("click", function () {
     langMenu.style.display = (langMenu.style.display === "flex") ? "none" : "flex";
   });
+  sel.addEventListener("mouseenter", function () { langMenu.style.display = "flex"; });
+  langMenu.addEventListener("mouseleave", function () { langMenu.style.display = "none"; });
   document.addEventListener("pointerdown", function (e) {
     if (langMenu.style.display === "flex" && !langMenu.contains(e.target) && e.target !== sel) {
       langMenu.style.display = "none";
