@@ -829,3 +829,10 @@ footer .cols{display:flex!important;flex-wrap:wrap!important;justify-content:cen
 footer ul{display:flex!important;flex-wrap:wrap!important;gap:6px 14px!important;list-style:none!important;padding:0!important;margin:0!important}
 footer li{display:inline-block!important}
 footer *{color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important;text-shadow:0 0 12px rgba(232,185,62,.9),0 2px 8px rgba(0,0,0,.7)!important;background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* Portrait tabs centered, language clear below right */
+@media (max-width:640px) and (orientation:portrait){
+  header nav{justify-content:center!important;margin:0 auto!important;width:100%!important}
+  #lang-select{top:150px!important;right:12px!important}
+  #lang-menu{top:196px!important;right:12px!important}
+}
