@@ -742,3 +742,10 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
 .cc-row{padding:5px 0!important;font-size:.88rem!important}
 .cc-model{padding:10px 12px!important;margin:8px 0!important}
 .cc-reason,.cc-need,.cc-foot{font-size:.8rem!important;line-height:1.35!important}
+
+/* Portrait final: video band only, blurred fill shows top/bottom */
+@media (max-width:640px) and (orientation:portrait){
+  .bg-poster-fill{display:block!important;position:fixed!important;inset:-10%!important;z-index:0!important;opacity:1!important;filter:blur(24px) brightness(.8)!important;background-size:cover!important;background-position:center!important}
+  .bg-video{position:fixed!important;left:0!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;width:100vw!important;height:56.25vw!important;object-fit:cover!important;z-index:1!important;background:transparent!important}
+  .bg-poster{z-index:0!important}
+}
