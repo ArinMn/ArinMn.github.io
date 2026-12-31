@@ -330,34 +330,6 @@
       if (savedVol > 0 && wantMuted) { wantMuted = false; audio.muted = false; paintButtons(); }
     }
   });
-  /* Preview artwork gallery (Agent Vahagn page only). Honest label: page
-     artworks, not app screenshots; real screenshots at desktop release. */
-  if (/agent-vahagn\.html$/.test(location.pathname)) {
-    var shotScript = document.createElement("script");
-    shotScript.src = "preview-shots.js?v=20261230bg";
-    shotScript.onload = buildGallery;
-    document.body.appendChild(shotScript);
-  }
-  function buildGallery() {
-    if (!window.PREVIEW_SHOTS) return;
-    var main = document.querySelector("main") || document.body;
-    var sec = document.createElement("section");
-    sec.id = "preview-gallery";
-    var shots = [["home", "Home"], ["agent-vahagn", "Agent Vahagn"],
-      ["features", "Features"], ["downloads", "Downloads"],
-      ["directory", "Directory"], ["privacy", "Privacy"], ["contact", "Contact"]];
-    var html = "<h2>Preview</h2><p>Preview artwork for each page. " +
-      "Real app screenshots will appear here when the Windows desktop app is ready.</p>" +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">';
-    shots.forEach(function (s) {
-      html += '<figure style="margin:0"><img src="' + window.PREVIEW_SHOTS[s[0]] +
-        '" alt="' + s[1] + ' preview artwork" loading="lazy" ' +
-        'style="width:100%;height:auto;border-radius:14px;border:1px solid rgba(120,150,255,.35)">' +
-        "<figcaption>" + s[1] + "</figcaption></figure>";
-    });
-    sec.innerHTML = html + "</div>";
-    main.appendChild(sec);
-  }
   var foot = document.querySelector("footer .wrap") || document.querySelector("footer");
   if (foot && !foot.querySelector('a[href="changelog.html"]')) {
     var p2 = document.createElement("p");
