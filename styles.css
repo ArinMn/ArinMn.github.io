@@ -912,3 +912,22 @@ header nav a{font-size:clamp(8px,2.3vw,14px)!important;padding:4px 1px!important
   max-height:calc(100dvh - 176px)!important;overflow-y:auto!important;
   scrollbar-width:none!important;-ms-overflow-style:none!important}
 #lang-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* 2026-12-31 bottom squeeze (Arin): all bottom keys/toggles/chat bar
+   squeezed together, minimal gaps to each other and page edges,
+   safe-area respected, background maximized. */
+#music-player{left:calc(6px + env(safe-area-inset-left,0px))!important;
+  bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}
+#music-track-menu{left:calc(6px + env(safe-area-inset-left,0px))!important;
+  bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+#lang-select{left:calc(6px + env(safe-area-inset-left,0px))!important;right:auto!important;
+  top:auto!important;bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+#lang-menu{left:calc(6px + env(safe-area-inset-left,0px))!important;right:auto!important;
+  top:auto!important;bottom:calc(98px + env(safe-area-inset-bottom,0px))!important;
+  max-height:calc(100dvh - 112px)!important}
+#bg-toggle{right:calc(6px + env(safe-area-inset-right,0px))!important;
+  bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}
+#font-size-control{right:calc(6px + env(safe-area-inset-right,0px))!important;
+  bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+#back-to-top{right:calc(6px + env(safe-area-inset-right,0px))!important;
+  bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}

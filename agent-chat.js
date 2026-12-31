@@ -2,10 +2,9 @@
    Dictation, voice + gender selectors, talk-back, file upload with
    picture/audio/video previews, attachments, API/MCP/HF endpoint wiring.
    HONEST STATE: no model weights bundled/downloaded; no secrets in page.
-   Chat/Generate/Upload only send when visitor/owner configures an HTTPS
-   endpoint in Connections (session-only). Otherwise nothing is sent and
-   no answer is faked. Browser model loading would download weights to
-   visitor cache, conflicting with cookies-only rule — pending Arin choice.
+   Chat answers via Agent Vahagn Cloud Worker /chat (Groq server-side,
+   visitors download nothing). Generate/Upload still need configured
+   HTTPS endpoints; otherwise nothing is sent and no answer is faked.
    Chat translation (Arin 2026-12-31): UI labels + messages follow the
    top language selector; originals preserved (hover shows original,
    English restores it; history/draft survive selector reload).
@@ -24,11 +23,13 @@
   "use strict";
   if (document.getElementById("av-chat-launcher")) return;
   var MODELS = [
-    { id: "smollm2-360m", name: "SmolLM2-360M", role: "Chat", mb: 260 },
-    { id: "qwen25-coder-05b", name: "Qwen2.5-Coder-0.5B", role: "Code / math", mb: 350 },
-    { id: "smollm2-135m", name: "SmolLM2-135M", role: "Fast chat", mb: 112 },
-    { id: "whisper-tiny", name: "Whisper tiny", role: "Dictation", mb: 75 },
-    { id: "kokoro", name: "Kokoro", role: "Voice talk-back", mb: 90 }
+    { id: "cloud-chat", name: "Agent Vahagn Cloud (Groq Qwen3.8-27B)", role: "Chat", cloud: true },
+    { id: "cloud-code", name: "Agent Vahagn Cloud Code (GPT-OSS-120B)", role: "Code / Plan", cloud: true },
+    { id: "smollm2-360m", name: "SmolLM2-360M", role: "Chat", mb: 260, local: true },
+    { id: "qwen25-coder-05b", name: "Qwen2.5-Coder-0.5B", role: "Code / math", mb: 350, local: true },
+    { id: "smollm2-135m", name: "SmolLM2-135M", role: "Fast chat", mb: 112, local: true },
+    { id: "whisper-tiny", name: "Whisper tiny", role: "Dictation", mb: 75, local: true },
+    { id: "kokoro", name: "Kokoro", role: "Voice talk-back", mb: 90, local: true }
   ]; /* 887/900 MB budget, 93 MB reserve untouched */
   var MODES = ["Plan", "Act", "Chat", "Code", "Generate"];
   /* Browser voices carry no gender metadata, and Android/Google/Samsung
@@ -45,9 +46,9 @@
   var TAB_BG_HOVER = "linear-gradient(180deg,#2a4490 0%,#16295e 50%,#0d1a42 100%)";
   var css = document.createElement("style");
   css.textContent = [
-    "#av-chat-launcher{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483001;width:min(calc(100vw - 150px),720px);min-height:48px;padding:10px 16px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;border-radius:999px;border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;font:800 clamp(12.5px,4.2vw,15px) system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(47,216,232,.30),0 8px 22px rgba(0,0,0,.55);text-align:center}",
+    "#av-chat-launcher{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:2147483001;width:min(calc(100vw - 128px),720px);min-height:48px;padding:10px 16px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;border-radius:999px;border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;font:800 clamp(12.5px,4.2vw,15px) system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(47,216,232,.30),0 8px 22px rgba(0,0,0,.55);text-align:center}",
     "#av-chat-launcher:hover,#av-chat-launcher:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8}",
-    "#av-chat{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:2147483001;width:min(calc(100vw - 40px),720px);height:auto;max-height:min(72dvh,680px);transition:height .28s ease,max-height .28s ease;display:none;flex-direction:column;overflow:hidden;background:" + TAB_BG + ";border:2px solid rgba(232,185,62,.9);border-radius:20px;color:#eaf0ff;font:14px/1.45 system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.65)}",
+    "#av-chat{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:2147483001;width:min(calc(100vw - 40px),720px);height:auto;max-height:min(72dvh,680px);transition:height .28s ease,max-height .28s ease;display:none;flex-direction:column;overflow:hidden;background:" + TAB_BG + ";border:2px solid rgba(232,185,62,.9);border-radius:20px;color:#eaf0ff;font:14px/1.45 system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.65)}",
     "#av-chat .av-topbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid rgba(232,185,62,.45);flex-wrap:wrap;flex:0 0 auto}",
     "#av-chat .av-topbar .av-title{font-size:15px;white-space:nowrap}",
     "#av-chat .av-topbar select{padding:5px 6px;border-radius:999px;font-weight:700;font-size:12.5px;min-width:0}",
@@ -115,15 +116,15 @@
     "#av-voice-status{flex:1 1 100%;font-size:12.5px;color:#b9c6ee;padding:2px 2px 0}",
     "#av-dict-status{display:none;flex:0 0 auto;padding:5px 12px 0;font-size:12.5px;line-height:1.35;color:#ffd97a;max-height:54px;overflow:hidden}",
     "#av-dict-status.on{display:block}",
-    "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:10px;width:calc(100vw - 136px);padding:9px 10px}#av-chat{bottom:66px;width:calc(100vw - 20px);height:auto;max-height:62dvh}#av-chat.av-expanded{height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:66px;width:min(calc(100vw - 24px),720px);height:auto;max-height:calc(100dvh - 96px)}#av-chat.av-expanded{height:min(calc(100dvh - 96px),520px)}#av-settings{top:48px;bottom:66px}}",
+    "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:calc(6px + env(safe-area-inset-bottom,0px));width:calc(100vw - 136px);padding:9px 10px}#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);height:auto;max-height:62dvh}#av-chat.av-expanded{height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 24px),720px);height:auto;max-height:calc(100dvh - 96px)}#av-chat.av-expanded{height:min(calc(100dvh - 96px),520px)}#av-settings{top:48px;bottom:66px}}",
     "/* Beat styles.css repeated-ID overrides (chat-first sizing) */",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;height:auto!important;max-height:min(72dvh,680px)!important}",
     "#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(72dvh,680px)!important}",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:1!important}",
     "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:1 1 auto!important;min-height:0!important}",
-    "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:auto!important;max-height:62dvh!important;bottom:66px!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:62dvh!important}}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:66px!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
+    "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:auto!important;max-height:62dvh!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:62dvh!important}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -229,7 +230,9 @@
 
   MODELS.forEach(function (m) {
     var o = document.createElement("option"); o.value = m.id;
-    o.textContent = m.name + " — " + m.role + " (" + m.mb + " MB)"; modelSel.appendChild(o);
+    o.textContent = m.cloud ? m.name : m.name + " — " + m.role + " (" + m.mb + " MB, local — not loaded yet)";
+    if (m.local) o.disabled = true;
+    modelSel.appendChild(o);
   });
   var modeSel = panel.querySelector("#av-mode");
   MODES.forEach(function (name) {
@@ -239,8 +242,8 @@
   modeSel.value = mode;
   modeSel.addEventListener("change", function () {
     mode = modeSel.value;
-    if (mode === "Code") modelSel.value = "qwen25-coder-05b";
-    if (mode === "Chat" || mode === "Plan" || mode === "Act") modelSel.value = "smollm2-360m";
+    if (mode === "Code" || mode === "Plan") modelSel.value = "cloud-code";
+    if (mode === "Chat" || mode === "Act" || mode === "Generate") modelSel.value = "cloud-chat";
     setStatus("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via HF endpoint in Settings." :
       mode === "Act" ? " — you will be asked to approve before anything is sent to MCP/API." : ""));
   });
@@ -607,7 +610,8 @@
   panel.querySelector("#av-close").addEventListener("click", function () { panel.classList.remove("open"); });
   panel.querySelector("#av-load").addEventListener("click", function () {
     var m = MODELS.filter(function (x) { return x.id === modelSel.value; })[0];
-    setStatus(m.name + " (" + m.mb + " MB) selected, not loaded. No weights downloaded.");
+    setStatus(m.cloud ? m.name + " ready — runs server-side, nothing downloaded."
+      : m.name + " (" + m.mb + " MB) local model not loaded yet. No weights downloaded.");
   });
 
   /* Attachments + file upload */
@@ -948,23 +952,20 @@
     if(text&&!isRegen) lastUserText=text;
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
-    var url=mode==="Generate"?endpoint("#av-hf"):endpoint("#av-api");
-    if(mode==="Act"&&!endpoint("#av-mcp")&&!url){ setStatus("Act mode: no MCP/API endpoint set in Settings, so nothing ran."); return; }
+    var url=mode==="Generate"?endpoint("#av-hf"):(endpoint("#av-api")||(VOICE_ENDPOINT+"/chat"));
     if(!url){
-      var reply=mode==="Generate"
-        ? "Generate ("+panel.querySelector("#av-gen-kind").value+"): set an HF endpoint in Settings. Nothing was sent, no fake media."
-        : "Received in "+mode+" mode with "+attachments.length+" attachment(s)"+
-          (searchOn?", online search on":"")+(deep?", deep research on":"")+
-          (thinking!=="off"?", thinking "+thinking:"")+
-          ". Model/endpoint not connected yet, so no fake answer. Set a Chat API endpoint in Settings.";
+      var reply="Generate ("+panel.querySelector("#av-gen-kind").value+"): set an HF endpoint in Settings. Nothing was sent, no fake media.";
       setStatus(reply); speak(reply); return;
     }
     if(mode==="Act"&&!window.confirm("Approve sending this Act request to the configured endpoint?")){
       setStatus("Act cancelled by you. Nothing sent."); return;
     }
+    var msgs=history.slice(-20).map(function(h){return {role:h.me?"user":"assistant",content:h.t};});
+    if(text&&(!msgs.length||msgs[msgs.length-1].content!==text||msgs[msgs.length-1].role!=="user"))
+      msgs.push({role:"user",content:text});
     var payload={
-      mode:mode, model:modelSel.value, message:text, stream:true,
-      thinking:thinking==="off"?undefined:{level:thinking},
+      mode:mode, model:modelSel.value, message:text, messages:msgs, stream:true,
+      language:siteLang(), thinking:thinking,
       web_search:searchOn||undefined,
       search_endpoint:endpoint("#av-search-url")||undefined,
       deep_research:deep||undefined,
@@ -986,7 +987,11 @@
     fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Accept":"text/event-stream, application/json"},
       body:JSON.stringify(payload),signal:aborter?aborter.signal:undefined})
     .then(function(r){
-      if(!r.ok) return r.text().then(function(t){throw new Error("HTTP "+r.status+": "+t.slice(0,500));});
+      if(!r.ok) return r.text().then(function(t){
+        var m="HTTP "+r.status;
+        try{var j=JSON.parse(t); m=(j.error&&j.error.message)||j.message||m;}catch(e){ if(t) m+=": "+t.slice(0,300); }
+        throw new Error(m);
+      });
       var ct=r.headers.get("content-type")||"";
       if(r.body&&r.body.getReader&&(/event-stream|text\/plain/.test(ct))){
         var reader=r.body.getReader(), dec=new TextDecoder(), buf="";
