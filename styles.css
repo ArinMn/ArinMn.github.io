@@ -729,3 +729,8 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
 .cc-model{background:rgba(255,255,255,.06)!important;border:1px solid rgba(232,185,62,.45)!important;border-radius:14px!important;padding:14px 16px!important;margin:10px 0!important}
 .cc-reason,.cc-need,.cc-foot,.cc-hint{color:#dbe7ff!important}
 @media (max-width:640px){.cc-row{flex-direction:column!important;gap:2px!important}.cc-v{text-align:left}}
+
+/* Checker: small C circle above music, hover/tap opens panel */
+#checker-toggle{position:fixed;left:14px;bottom:132px;z-index:2147483000;width:54px;height:54px;border-radius:50%;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);color:#ffd97a;-webkit-text-fill-color:#ffd97a;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#compat-checker{position:fixed;left:14px;bottom:196px;z-index:2147483001;width:min(560px,calc(100vw - 28px));max-height:62vh;overflow:auto;margin:0!important;padding:0!important}
+#checker-toggle:hover + #compat-checker,#compat-checker:hover{display:block!important}

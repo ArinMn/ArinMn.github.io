@@ -20,7 +20,7 @@
   var MODELS = [
     {
       id: "qwen4",
-      name: "Qwen4-35B-A3B Compact",
+      name: "Large local model preset",
       minVramMB: 6000,
       recommendedVramMB: 8192,
       minRamGB: 16,
@@ -29,7 +29,7 @@
     },
     {
       id: "gemma4",
-      name: "Gemma 4 26B-A4B",
+      name: "Medium local model preset",
       minVramMB: 4500,
       recommendedVramMB: 6000,
       minRamGB: 12,
