@@ -628,3 +628,8 @@ nav a[aria-current="page"]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 5
   background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;
   color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
 #bg-toggle:hover::before,#bg-toggle:focus::before{content:""!important}
+
+/* Language menu smaller; current tab text white, readable */
+#lang-menu{min-width:128px!important;padding:8px!important}
+#lang-menu button{padding:6px 14px!important;font-size:14px!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+nav a[aria-current="page"],nav a.active{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}

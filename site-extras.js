@@ -27,11 +27,11 @@
   sel.textContent = langName(saved) + " \u25be";
   var langMenu = document.createElement("div");
   langMenu.id = "lang-menu";
-  langMenu.style.cssText = "position:fixed;top:118px;right:14px;left:auto;z-index:2147483001;display:none;flex-direction:column;gap:4px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:20px;padding:10px;box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7);min-width:170px";
+  langMenu.style.cssText = "position:fixed;top:118px;right:14px;left:auto;z-index:2147483001;display:none;flex-direction:column;gap:4px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:20px;padding:10px;box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7);min-width:128px";
   LANGS.forEach(function (o) {
     var b = document.createElement("button");
     b.type = "button"; b.textContent = o[1];
-    b.style.cssText = "background:" + (o[0] === saved ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.07)") + ";color:" + (o[0] === saved ? "#10131f" : "#ffd97a") + ";-webkit-text-fill-color:" + (o[0] === saved ? "#10131f" : "#ffd97a") + ";border:1px solid rgba(232,185,62,.55);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer;text-align:left";
+    b.style.cssText = "background:" + (o[0] === saved ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.07)") + ";color:#ffffff;-webkit-text-fill-color:#ffffff;border:1px solid rgba(232,185,62,.55);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;text-align:left";
     b.addEventListener("mouseenter", function () {
       if (o[0] !== saved) { b.style.color = "#2fd8e8"; b.style.webkitTextFillColor = "#2fd8e8"; }
     });
