@@ -668,3 +668,9 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
   box-shadow:0 0 22px rgba(47,216,232,.45),0 18px 44px rgba(0,0,0,.8)!important;
   padding:20px 24px!important;z-index:2147483002!important}
 .logo .tip .arm{color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+
+/* Phone: language selector below tab rows, never covering Privacy */
+@media (max-width:640px){
+  #lang-select{top:252px!important;right:14px!important}
+  #lang-menu{top:300px!important;right:14px!important}
+}
