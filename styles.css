@@ -681,3 +681,11 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
   #lang-menu{top:56px!important;right:12px!important}
   header nav{margin-top:52px!important}
 }
+
+/* Portrait phone: whole wide scene fits width, blurred poster fills
+   top/bottom, robots and dog visible (Arin 2026-12-30) */
+@media (max-width:640px) and (orientation:portrait){
+  .bg-video{object-fit:contain!important;background:transparent!important}
+  .bg-poster{opacity:.55!important;filter:blur(18px) brightness(.75)!important}
+  .bg-poster-fill{filter:blur(22px) brightness(.7)!important}
+}
