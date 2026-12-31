@@ -44,7 +44,19 @@
   css.textContent = [
     "#av-chat-launcher{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483001;width:min(calc(100vw - 150px),720px);min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;font:800 15px system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(47,216,232,.30),0 8px 22px rgba(0,0,0,.55);text-align:center}",
     "#av-chat-launcher:hover,#av-chat-launcher:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8}",
-    "#av-chat{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:2147483001;width:min(calc(100vw - 150px),720px);max-height:min(78vh,680px);display:none;flex-direction:column;background:" + TAB_BG + ";border:2px solid rgba(232,185,62,.9);border-radius:20px;color:#eaf0ff;font:14px/1.45 system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.65)}",
+    "#av-chat{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:2147483001;width:min(calc(100vw - 40px),720px);height:min(72dvh,680px);max-height:min(72dvh,680px);display:none;flex-direction:column;overflow:hidden;background:" + TAB_BG + ";border:2px solid rgba(232,185,62,.9);border-radius:20px;color:#eaf0ff;font:14px/1.45 system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.65)}",
+    "#av-chat .av-topbar{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(232,185,62,.45);flex-wrap:wrap;flex:0 0 auto}",
+    "#av-chat .av-topbar .av-title{font-size:15px;white-space:nowrap}",
+    "#av-chat .av-topbar select{padding:5px 6px;border-radius:999px;font-weight:700;font-size:12.5px;min-width:0}",
+    "#av-model{flex:1 1 150px;max-width:280px}#av-mode{flex:0 1 104px}",
+    "#av-chat .av-topbtn{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;border-radius:999px;padding:5px 10px;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
+    "#av-chat .av-topbtn:hover{background:" + TAB_BG_HOVER + ";color:#2fd8e8}",
+    "#av-settings{display:none;position:absolute;inset-inline:8px;top:52px;bottom:74px;z-index:6;overflow-y:auto;scrollbar-width:none;border:2px solid rgba(232,185,62,.9);border-radius:16px;background:" + TAB_BG + ";padding:4px 2px 12px;box-shadow:0 18px 44px rgba(0,0,0,.6)}",
+    "#av-settings.open{display:block}#av-settings::-webkit-scrollbar{display:none}",
+    "#av-settings .av-set-title{font-weight:800;color:#ffd97a;padding:8px 12px 0}",
+    "#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings{background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;border:2px solid rgba(232,185,62,.9)!important}",
+    "@media(max-width:640px) and (orientation:portrait){#av-settings{top:96px;bottom:70px}}",
+    "#av-chat #av-thinking-menu{bottom:auto;top:calc(100% + 6px)}",
     "#av-chat.open{display:flex}",
     "#av-chat header{position:static;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(232,185,62,.45);background:none}",
     "#av-chat .av-title{font-weight:800;color:#ffd97a}",
@@ -57,7 +69,11 @@
     "#av-chat select,#av-chat input[type=url]{background:#101f49;color:#fff;border:2px solid rgba(232,185,62,.75);border-radius:10px;padding:6px;max-width:100%}",
     "#av-chat details{padding:8px 12px 0;font-size:13px}",
     "#av-chat details input{width:100%;margin:4px 0;box-sizing:border-box}",
-    "#av-log{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:110px}",
+    "#av-log{overflow-y:auto;scrollbar-width:none;padding:12px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}",
+    "#av-log::-webkit-scrollbar{display:none}",
+    "#av-attach{flex:0 1 auto;max-height:110px;overflow-y:auto}",
+    "#av-chat form{flex:0 0 auto;align-items:center}",
+    "#av-chat form button{flex:0 0 auto}#av-input{flex:1 1 auto;height:40px}",
     "#av-log .av-msg{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}",
     "#av-log .av-msg.me{background:rgba(64,110,255,.25);align-self:flex-end}",
     "#av-attach{padding:0 12px;font-size:12px;color:#b9c6ee;display:flex;gap:8px;flex-wrap:wrap}",
@@ -89,7 +105,14 @@
     "#av-thinking-menu button:hover{background:"+TAB_BG_HOVER+";color:#2fd8e8}",
     "#av-thinking-menu button[aria-checked=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#fff}",
     "#av-stop{display:none}#av-stop.on{display:inline-block;background:#b3261e!important;color:#fff}",
-    "@media(max-width:640px){#av-chat-launcher{bottom:10px;width:calc(100vw - 136px)}#av-chat{bottom:68px;width:calc(100vw - 136px);max-height:76vh}}"
+    "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:10px;width:calc(100vw - 136px)}#av-chat{bottom:66px;width:calc(100vw - 20px);height:62dvh;max-height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:66px;width:min(calc(100vw - 24px),720px);height:min(calc(100dvh - 96px),520px);max-height:calc(100dvh - 96px)}#av-settings{top:48px;bottom:66px}}",
+    "/* Beat styles.css repeated-ID overrides (chat-first sizing) */",
+    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;height:min(72dvh,680px)!important;max-height:min(72dvh,680px)!important}",
+    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:1!important}",
+    "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:1 1 auto!important;min-height:0!important}",
+    "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:62dvh!important;max-height:62dvh!important;bottom:66px!important}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important;max-height:calc(100dvh - 96px)!important;bottom:66px!important}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -100,10 +123,18 @@
   var panel = document.createElement("section");
   panel.id = "av-chat"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Agent Vahagn chat");
   panel.innerHTML =
-    "<header><span class='av-title'>Agent Vahagn</span><button type='button' id='av-close' aria-label='Close chat'>✕</button></header>" +
-    "<div class='av-modes' role='group' aria-label='Mode'></div>" +
-    "<div class='av-row'><label>Model <select id='av-model'></select></label><button type='button' id='av-load'>Load model</button></div>" +
-    "<div class='av-toolbar'><button type='button' id='av-new'>＋ New chat</button><button type='button' id='av-history-btn'>History</button><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
+    "<header class='av-topbar'><span class='av-title'>Agent Vahagn</span>" +
+    "<select id='av-model' aria-label='Model'></select>" +
+    "<select id='av-mode' aria-label='Mode'></select>" +
+    "<button type='button' class='av-topbtn' id='av-new' title='New chat'>＋ New</button>" +
+    "<button type='button' class='av-topbtn' id='av-history-btn' title='History'>History</button>" +
+    "<button type='button' class='av-topbtn' id='av-settings-btn' title='Settings' aria-label='Settings' aria-expanded='false'>⚙</button>" +
+    "<button type='button' class='av-topbtn' id='av-close' aria-label='Close chat'>✕</button></header>" +
+    "<div id='av-log' aria-live='polite'></div><div id='av-attach'></div>" +
+    "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
+    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings</div>" +
+    "<div class='av-row'><button type='button' id='av-load'>Load model</button></div>" +
+    "<div class='av-toolbar'><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
     "<span id='av-thinking-menu' role='menu' aria-label='Thinking level'></span></span>" +
@@ -117,15 +148,13 @@
     "<label>MCP endpoint<input type='url' id='av-mcp' placeholder='https://…/mcp'></label>" +
     "<label>Web search endpoint<input type='url' id='av-search-url' placeholder='https://…/search'></label>" +
     "<label>File upload endpoint<input type='url' id='av-upload-url' placeholder='https://…/upload'></label>" +
-    "<div>HTTPS only. No API keys in this page — endpoints must hold secrets server-side, validate tools, rate-limit, and require approval for Act.</div></details>" +
-    "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
-    "<div id='av-log' aria-live='polite'></div><div id='av-attach'></div>" +
+    "<div>HTTPS only. No API keys in this page — endpoints must hold secrets server-side, validate tools, rate-limit, and require approval for Act.</div></details></div>" +
     "<form id='av-form'>" +
     "<button type='button' id='av-attach-btn' title='Attach picture, audio, video or file' aria-label='Attach picture, audio, video or file'>＋ 📎</button>" +
     "<input type='file' id='av-file' hidden multiple accept='image/*,audio/*,video/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.pdf,.doc,.docx,.zip'>" +
-    "<button type='button' id='av-upload-btn' title='Upload attached files'>⬆ Upload</button>" +
-    "<button type='button' id='av-mic' title='Dictation'>🎤</button>" +
-    "<textarea id='av-input' rows='2' placeholder='Message Agent Vahagn… (drop or paste files too)'></textarea>" +
+    "<button type='button' id='av-upload-btn' title='Upload attached files' aria-label='Upload attached files'>⬆</button>" +
+    "<button type='button' id='av-mic' title='Dictation' aria-label='Dictation'>🎤</button>" +
+    "<textarea id='av-input' rows='1' placeholder='Message Agent Vahagn…'></textarea>" +
     "<button type='submit'>Send</button></form>";
   document.body.appendChild(launcher); document.body.appendChild(panel);
   document.body.style.paddingBottom = "84px";
@@ -164,19 +193,24 @@
     var o = document.createElement("option"); o.value = m.id;
     o.textContent = m.name + " — " + m.role + " (" + m.mb + " MB)"; modelSel.appendChild(o);
   });
-  var modesBox = panel.querySelector(".av-modes");
+  var modeSel = panel.querySelector("#av-mode");
   MODES.forEach(function (name) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = name; b.dataset.mode = name;
-    b.setAttribute("aria-pressed", name === mode ? "true" : "false");
-    b.addEventListener("click", function () {
-      mode = name;
-      modesBox.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.mode === mode ? "true" : "false"); });
-      if (mode === "Code") modelSel.value = "qwen25-coder-05b";
-      if (mode === "Chat" || mode === "Plan" || mode === "Act") modelSel.value = "smollm2-360m";
-      say("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via HF endpoint in Connections." :
-        mode === "Act" ? " — you will be asked to approve before anything is sent to MCP/API." : ""));
-    });
-    modesBox.appendChild(b);
+    var o = document.createElement("option"); o.value = name; o.textContent = name;
+    modeSel.appendChild(o);
+  });
+  modeSel.value = mode;
+  modeSel.addEventListener("change", function () {
+    mode = modeSel.value;
+    if (mode === "Code") modelSel.value = "qwen25-coder-05b";
+    if (mode === "Chat" || mode === "Plan" || mode === "Act") modelSel.value = "smollm2-360m";
+    say("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via HF endpoint in Settings." :
+      mode === "Act" ? " — you will be asked to approve before anything is sent to MCP/API." : ""));
+  });
+  var settingsBox = panel.querySelector("#av-settings");
+  var settingsBtn = panel.querySelector("#av-settings-btn");
+  settingsBtn.addEventListener("click", function () {
+    var open = settingsBox.classList.toggle("open");
+    settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
   });
 
   var history = [];
@@ -276,7 +310,7 @@
         acceptNode: function (n) {
           if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
           var par = n.parentElement;
-          if (!par || par.closest("#av-log,#av-attach,#av-model,#av-voice,.av-title")) return NodeFilter.FILTER_REJECT;
+          if (!par || par.closest("#av-log,#av-attach,#av-model,#av-mode,#av-voice,.av-title")) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -424,7 +458,7 @@
     panel.classList.toggle("open");
     if (panel.classList.contains("open") && !log.children.length) {
       say("Agent Vahagn, Step 2: dictation, voice/gender selector, talk-back, and picture/audio/video/file upload are in this box. " +
-          "Models are not loaded yet and nothing is sent until an endpoint is set in Connections — no fake answers.");
+          "Models are not loaded yet and nothing is sent until an endpoint is set in Settings — no fake answers.");
     }
     input.focus();
   });
@@ -483,7 +517,7 @@
   panel.querySelector("#av-upload-btn").addEventListener("click", function () {
     if (!attachments.length) { say("Attach a picture, audio, video or file first, then Upload."); return; }
     var url = endpoint("#av-upload-url");
-    if (!url) { say(attachments.length + " file(s) attached locally only. Set an HTTPS upload endpoint in Connections to upload — nothing was sent."); return; }
+    if (!url) { say(attachments.length + " file(s) attached locally only. Set an HTTPS upload endpoint in Settings to upload — nothing was sent."); return; }
     var fd = new FormData();
     attachments.forEach(function (a) { fd.append("files", a.file, a.file.name); });
     fd.append("mode", mode); fd.append("model", modelSel.value);
@@ -665,14 +699,14 @@
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
     var url=mode==="Generate"?endpoint("#av-hf"):endpoint("#av-api");
-    if(mode==="Act"&&!endpoint("#av-mcp")&&!url){ say("Act mode: no MCP/API endpoint set in Connections, so nothing ran."); return; }
+    if(mode==="Act"&&!endpoint("#av-mcp")&&!url){ say("Act mode: no MCP/API endpoint set in Settings, so nothing ran."); return; }
     if(!url){
       var reply=mode==="Generate"
-        ? "Generate ("+panel.querySelector("#av-gen-kind").value+"): set an HF endpoint in Connections. Nothing was sent, no fake media."
+        ? "Generate ("+panel.querySelector("#av-gen-kind").value+"): set an HF endpoint in Settings. Nothing was sent, no fake media."
         : "Received in "+mode+" mode with "+attachments.length+" attachment(s)"+
           (searchOn?", online search on":"")+(deep?", deep research on":"")+
           (thinking!=="off"?", thinking "+thinking:"")+
-          ". Model/endpoint not connected yet, so no fake answer. Set a Chat API endpoint in Connections.";
+          ". Model/endpoint not connected yet, so no fake answer. Set a Chat API endpoint in Settings.";
       say(reply); speak(reply); return;
     }
     if(mode==="Act"&&!window.confirm("Approve sending this Act request to the configured endpoint?")){
