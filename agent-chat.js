@@ -31,8 +31,11 @@
     { id: "kokoro", name: "Kokoro", role: "Voice talk-back", mb: 90 }
   ]; /* 887/900 MB budget, 93 MB reserve untouched */
   var MODES = ["Plan", "Act", "Chat", "Code", "Generate"];
-  var FEMALE = /female|woman|zira|samantha|victoria|karen|moira|fiona|veena|aria|jenny|sara|elena|lucia|paulina|amelie|anna|katja|yuki|mei|priya|zira/i;
-  var MALE = /male|man|david|daniel|alex|fred|jorge|diego|thomas|yuri|kenji|ravi|george|ryan|christopher|eric/i;
+  /* Browser voices carry no gender metadata, and Android/Google/Samsung
+     names often omit it entirely — classify broadly by known voice
+     names, and fall back to pitch when no exact-gender voice exists. */
+  var FEMALE = /zira|samantha|victoria|karen|moira|fiona|veena|tessa|aria|jenny|michelle|sara|elena|lucia|paulina|amelie|anna|katja|yuki|kyoko|mei|priya|alice|alva|carmit|damayanti|ellen|ioana|joana|kanya|laura|lekha|luciana|mariska|melina|milena|monica|nora|satu|ximena|yelda|yuna|zosia|zuzana|allison|ava|catherine|joelle|kathy|nicky|shelley|susan|emma|joanna|salli|ivy|kendra|kimberly|amy|nicole|francisca|paloma|sabina|elvira|amala|salome|ekaterina|irina|natasha|sevim|filiz|aylin|dilara|hana|jiwoo|seoyeon|xiaoxiao|xiaoyi|yaoyao|hanhan|huihui|swara|kalpana|hemantika|ananya|aditi|raveena|lekha|heera|zira/i;
+  var MALE = /david|daniel|alex|fred|bruce|junior|ralph|jorge|diego|carlos|juan|thomas|yuri|pavel|kenji|ravi|rishi|george|ryan|christopher|eric|mark|guy|brian|matthew|justin|joey|russell|aaron|arthur|gordon|jamie|oliver|xander|stefan|conrad|dmitry|boris|ivan|ahmet|emre|mustafa|kenan|injoon|minjun|jihoon|yunyang|yunjian|kangkang|danny|hemant|prabhat|madhur|valluvar|gagan/i;
 
   /* Fixed bottom bar + panel, tab-matching style (Arin 2026-12-31):
      dark-blue glossy gradient, 2px gold outline, gold lettering,
@@ -105,6 +108,9 @@
     "#av-thinking-menu button:hover{background:"+TAB_BG_HOVER+";color:#2fd8e8}",
     "#av-thinking-menu button[aria-checked=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#fff}",
     "#av-stop{display:none}#av-stop.on{display:inline-block;background:#b3261e!important;color:#fff}",
+    "#av-voice-status{flex:1 1 100%;font-size:12.5px;color:#b9c6ee;padding:2px 2px 0}",
+    "#av-dict-status{display:none;flex:0 0 auto;padding:6px 14px 0;font-size:12.5px;color:#ffd97a}",
+    "#av-dict-status.on{display:block}",
     "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:10px;width:calc(100vw - 136px)}#av-chat{bottom:66px;width:calc(100vw - 20px);height:62dvh;max-height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
     "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:66px;width:min(calc(100vw - 24px),720px);height:min(calc(100dvh - 96px),520px);max-height:calc(100dvh - 96px)}#av-settings{top:48px;bottom:66px}}",
     "/* Beat styles.css repeated-ID overrides (chat-first sizing) */",
@@ -141,7 +147,8 @@
     "<label>Generate <select id='av-gen-kind'><option value='image'>Picture</option><option value='video'>Video</option><option value='audio'>Audio</option></select></label></div>" +
     "<div class='av-row'><label>Voice gender <select id='av-gender'><option value='any'>Any</option><option value='female'>Female</option><option value='male'>Male</option></select></label>" +
     "<label>Voice <select id='av-voice'></select></label><button type='button' id='av-test-voice'>Test voice</button>" +
-    "<label><input type='checkbox' id='av-talk' checked> Talk back</label></div>" +
+    "<label><input type='checkbox' id='av-talk' checked> Talk back</label>" +
+    "<div id='av-voice-status' role='status' aria-live='polite'></div></div>" +
     "<details><summary>Connections (API / MCP / Hugging Face)</summary>" +
     "<label>Chat API endpoint<input type='url' id='av-api' placeholder='https://…/chat'></label>" +
     "<label>HF Generate endpoint<input type='url' id='av-hf' placeholder='https://…/generate'></label>" +
@@ -149,6 +156,7 @@
     "<label>Web search endpoint<input type='url' id='av-search-url' placeholder='https://…/search'></label>" +
     "<label>File upload endpoint<input type='url' id='av-upload-url' placeholder='https://…/upload'></label>" +
     "<div>HTTPS only. No API keys in this page — endpoints must hold secrets server-side, validate tools, rate-limit, and require approval for Act.</div></details></div>" +
+    "<div id='av-dict-status' role='status' aria-live='polite'></div>" +
     "<form id='av-form'>" +
     "<button type='button' id='av-attach-btn' title='Attach picture, audio, video or file' aria-label='Attach picture, audio, video or file'>＋ 📎</button>" +
     "<input type='file' id='av-file' hidden multiple accept='image/*,audio/*,video/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.pdf,.doc,.docx,.zip'>" +
@@ -368,7 +376,16 @@
      browser has no voice for the language (e.g. Armenian on many
      systems), the gender-filtered list stays as fallback and the
      utterance language is still set to the selected language. */
-  function genderOf(v) { return FEMALE.test(v.name) ? "female" : MALE.test(v.name) ? "male" : "any"; }
+  var voiceStatus = panel.querySelector("#av-voice-status");
+  function setVoiceStatus(msg) { if (voiceStatus) voiceStatus.textContent = msg; }
+  function genderOf(v) {
+    var n = String((v && v.name) || "").toLowerCase();
+    if (/\bfemale\b|woman/.test(n)) return "female";
+    if (/\bmale\b|\bman\b/.test(n)) return "male";
+    if (FEMALE.test(n)) return "female";
+    if (MALE.test(n)) return "male";
+    return "any"; /* unknown — Android/Google/Samsung often give no gender */
+  }
   function baseLangCode(code) {
     return String(code || "").toLowerCase().replace(/_/g, "-").split("-")[0];
   }
@@ -379,8 +396,42 @@
     if (baseLangCode(s) === "zh") return /^(zh|cmn|yue)(-|$)/.test(v);
     return baseLangCode(v) === baseLangCode(s);
   }
-  function genderMatches(v, want) {
-    return want === "any" || genderOf(v) === want || genderOf(v) === "any";
+  function genderRank(v, want) {
+    if (want === "any") return 0;
+    var g = genderOf(v);
+    return g === want ? 0 : g === "any" ? 1 : 2;
+  }
+  function pitchFor(v, want) {
+    /* Exact-gender voice: natural pitch. Unknown/opposite-gender
+       fallback: shift pitch so Male/Female still sounds different. */
+    if (want === "any" || (v && genderOf(v) === want)) return 1;
+    return want === "male" ? 0.85 : 1.1;
+  }
+  function allVoices() {
+    try { return ("speechSynthesis" in window && speechSynthesis.getVoices()) || []; }
+    catch (e) { return []; }
+  }
+  /* Best usable voice: selected language first, exact gender first,
+     unknown-gender next, opposite-gender last — never empty when the
+     browser has any voice for the language. */
+  function sortedVoices(lang, want) {
+    var voices = allVoices();
+    var inLang = voices.filter(function (v) { return voiceLangMatches(v.lang, lang); });
+    var pool = inLang.length ? inLang : voices.slice();
+    return pool.sort(function (a, b) {
+      var d = genderRank(a, want) - genderRank(b, want);
+      if (d) return d;
+      return (b.default ? 1 : 0) - (a.default ? 1 : 0);
+    });
+  }
+  function describeVoice(v, lang, want) {
+    if (!("speechSynthesis" in window)) return "Voice is not available in this browser.";
+    if (!v) return "Loading voices… Test voice will use the default browser voice.";
+    var label = v.name + " (" + v.lang + ")";
+    if (want === "any") return "Voice: " + label + ".";
+    if (genderOf(v) === want) return (want === "male" ? "Male" : "Female") + " voice: " + label + ".";
+    return "No " + want + " voice for this language on this device — using " + label +
+      " with " + (want === "male" ? "lower" : "higher") + " pitch.";
   }
   /* Restore gender/voice/talk-back across selector reload. */
   try {
@@ -390,29 +441,24 @@
     if (savedTalk != null) talkBox.checked = savedTalk === "1";
   } catch (e) {}
   function fillVoices() {
-    var voices = [];
-    try { voices = speechSynthesis.getVoices() || []; } catch (e) {}
     var want = genderSel.value, keep = voiceSel.value;
     try { keep = keep || sessionStorage.getItem("av-voice") || ""; } catch (e) {}
     var lang = siteLang();
-    var byGender = voices.filter(function (v) { return genderMatches(v, want); });
-    var byLang = byGender.filter(function (v) { return voiceLangMatches(v.lang, lang); });
-    /* Prefer/filter to selected language; fall back to gender list
-       only when browser has no voice for that language+gender. */
-    var list = byLang.length ? byLang : byGender;
+    var list = sortedVoices(lang, want);
     voiceSel.innerHTML = "";
     list.forEach(function (v) {
       var o = document.createElement("option"); o.value = v.name;
-      o.textContent = v.name + " (" + v.lang + (genderOf(v) !== "any" ? ", " + genderOf(v) : "") + ")";
+      var g = genderOf(v);
+      o.textContent = v.name + " (" + v.lang + (g !== "any" ? ", " + g : "") + ")";
       voiceSel.appendChild(o);
     });
     if (!voiceSel.children.length) {
       var o = document.createElement("option"); o.value = ""; o.textContent = "Default browser voice"; voiceSel.appendChild(o);
     }
-    /* Keep prior voice only if it still matches language+gender;
-       otherwise auto-select first voice for the selected language. */
     var keepOk = list.some(function (v) { return v.name === keep; });
     voiceSel.value = keepOk ? keep : (list.length ? list[0].name : "");
+    var chosen = list.filter(function (v) { return v.name === voiceSel.value; })[0] || list[0] || null;
+    setVoiceStatus(describeVoice(chosen, lang, want));
     try {
       sessionStorage.setItem("av-gender", genderSel.value);
       sessionStorage.setItem("av-voice", voiceSel.value);
@@ -422,36 +468,91 @@
   genderSel.addEventListener("change", fillVoices);
   voiceSel.addEventListener("change", function () {
     try { sessionStorage.setItem("av-voice", voiceSel.value); } catch (e) {}
+    var lang = siteLang(), want = genderSel.value;
+    var v = allVoices().filter(function (x) { return x.name === voiceSel.value; })[0] || null;
+    setVoiceStatus(describeVoice(v, lang, want));
   });
   talkBox.addEventListener("change", function () {
     try { sessionStorage.setItem("av-talk", talkBox.checked ? "1" : "0"); } catch (e) {}
   });
-  if ("speechSynthesis" in window) { fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; }
-  function speak(text) {
-    if (!talkBox.checked) return;
-    var lang = siteLang();
-    /* Speak in the selected language: translate first (originals in
-       chat stay preserved), then use a voice for that language. */
-    translateText(text, lang).then(function (spoken) {
-      if (!talkBox.checked) return;
+  if ("speechSynthesis" in window) {
+    fillVoices();
+    /* Voices load async on Android/Chrome: refill when they arrive,
+       plus timed retries for browsers that never fire the event. */
+    if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", fillVoices);
+    else speechSynthesis.onvoiceschanged = fillVoices;
+    setTimeout(fillVoices, 300); setTimeout(fillVoices, 1200);
+  } else {
+    fillVoices();
+  }
+  function pickVoice(lang, want) {
+    var list = sortedVoices(lang, want);
+    return list.filter(function (v) { return v.name === voiceSel.value; })[0] || list[0] || null;
+  }
+  function speak(text, force) {
+    if (!force && !talkBox.checked) return;
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      setVoiceStatus("Voice is not available in this browser.");
+      if (force) say("Voice test: speech is not available in this browser.");
+      return;
+    }
+    var lang = siteLang(), want = genderSel.value;
+    /* Translate first, but never let a slow/blocked translator make
+       Test voice silently do nothing — fall back to the original. */
+    var translated = Promise.race([
+      translateText(text, lang),
+      new Promise(function (res) { setTimeout(function () { res(text); }, 2500); })
+    ]).catch(function () { return text; });
+    translated.then(function (spoken) {
+      if (!force && !talkBox.checked) return;
       try {
-        var u = new SpeechSynthesisUtterance(spoken);
-        var want = genderSel.value;
-        var voices = speechSynthesis.getVoices() || [];
-        var v = voices.filter(function (x) {
-          return x.name === voiceSel.value && voiceLangMatches(x.lang, lang) && genderMatches(x, want);
-        })[0] || voices.filter(function (x) {
-          return voiceLangMatches(x.lang, lang) && genderMatches(x, want);
-        })[0];
+        var v = pickVoice(lang, want);
+        var u = new SpeechSynthesisUtterance(spoken || text);
         if (v) { u.voice = v; u.lang = v.lang; }
         else u.lang = SPEECH_LANGS[lang] || lang || "en-US";
-        speechSynthesis.cancel(); speechSynthesis.speak(u);
-      } catch (e) {}
+        u.pitch = pitchFor(v, want); u.rate = 1;
+        var started = false;
+        u.onstart = function () {
+          started = true;
+          setVoiceStatus(describeVoice(v, lang, want).replace(/\.$/, "") + " — speaking…");
+        };
+        u.onend = function () { setVoiceStatus(describeVoice(v, lang, want)); };
+        u.onerror = function (ev) {
+          var err = (ev && ev.error) || "unknown";
+          if (err === "interrupted" || err === "canceled") return;
+          setVoiceStatus("Voice error: " + err + ". Check device volume and text-to-speech settings.");
+          if (force) say("Voice test failed: " + err + ". Check device volume and text-to-speech settings.");
+        };
+        setVoiceStatus(describeVoice(v, lang, want).replace(/\.$/, "") + " — starting…");
+        try { speechSynthesis.resume(); } catch (e) {}
+        var go = function () {
+          try { speechSynthesis.resume(); } catch (e) {}
+          speechSynthesis.speak(u);
+          /* Android Chrome/Brave sometimes drops the first utterance
+             after cancel(): retry once if nothing started. */
+          setTimeout(function () {
+            if (!started && !speechSynthesis.speaking && !speechSynthesis.pending) {
+              try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {}
+            }
+          }, 700);
+        };
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+          speechSynthesis.cancel();
+          setTimeout(go, 150); /* cancel()+speak() same tick drops speech on Android */
+        } else go();
+      } catch (e) {
+        setVoiceStatus("Voice error: " + (e && e.message ? e.message : e));
+        if (force) say("Voice test failed: " + (e && e.message ? e.message : e));
+      }
     });
   }
   panel.querySelector("#av-test-voice").addEventListener("click", function () {
-    var was = talkBox.checked; talkBox.checked = true;
-    speak("Agent Vahagn voice test."); talkBox.checked = was;
+    /* Force: test must work even when Talk back is unchecked. The old
+       code restored the checkbox before async translation finished,
+       so the test silently no-oped. */
+    var want = genderSel.value;
+    speak("Hello, I am Agent Vahagn. This is the " +
+      (want === "any" ? "" : want + " ") + "voice test.", true);
   });
 
   launcher.addEventListener("click", function () {
@@ -527,29 +628,137 @@
     }).catch(function (err) { say("Upload failed: " + err.message); });
   });
 
-  /* Dictation (browser now; Whisper tiny replaces in model step) */
-  var rec = null;
+  /* Dictation: MediaRecorder -> Agent Vahagn voice Worker /stt
+     (Whisper large-v3-turbo server-side, all 20 selector languages
+     incl. Armenian hy + Persian fa). Browser SpeechRecognition is
+     only a fallback where recording is unavailable — Chrome/Brave
+     do not support hy-AM recognition and fail silently/generically,
+     which is why Armenian/Persian dictation wrote nothing. Worker
+     returns honest 503 stt_not_configured until the GROQ_API_KEY
+     secret is set in Cloudflare; that exact status is shown, never
+     a fake transcript. Transcript goes to the composer for Send. */
+  var VOICE_ENDPOINT = "https://agent-vahagn-voice.arinmn.workers.dev";
+  var dictStatus = panel.querySelector("#av-dict-status");
+  function setDictStatus(msg) {
+    if (!dictStatus) return;
+    dictStatus.textContent = msg || "";
+    dictStatus.classList.toggle("on", !!msg);
+  }
+  var mediaRec = null, mediaStream = null, mediaChunks = [], mediaTimer = null, browserRec = null;
+  function stopStream() {
+    if (mediaTimer) { clearTimeout(mediaTimer); mediaTimer = null; }
+    if (mediaStream) { mediaStream.getTracks().forEach(function (t) { t.stop(); }); mediaStream = null; }
+  }
+  function insertTranscript(text, lang) {
+    var clean = String(text || "").trim();
+    if (!clean) { setDictStatus("Dictation heard no words (" + lang + "). Try again closer to the microphone."); return; }
+    input.value = (input.value ? input.value.replace(/\s+$/, "") + " " : "") + clean;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    setDictStatus("Dictation inserted (" + lang + "). Press Send.");
+    input.focus();
+  }
+  function sendAudioToWorker(blob, mime, lang, btn) {
+    var ext = mime.indexOf("mp4") >= 0 ? "m4a" : mime.indexOf("ogg") >= 0 ? "ogg" : "webm";
+    var fd = new FormData();
+    fd.append("file", blob, "dictation." + ext);
+    fd.append("language", lang === "zh-CN" ? "zh" : lang);
+    fd.append("task", "transcribe");
+    setDictStatus("Transcribing " + lang + " dictation…");
+    fetch(VOICE_ENDPOINT + "/stt", { method: "POST", body: fd }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (r.ok && data && data.ok) { insertTranscript(data.text, lang); return; }
+        var err = (data && data.error) || {};
+        var msg = err.message || ("Dictation failed: HTTP " + r.status + ". Nothing was transcribed.");
+        setDictStatus(msg);
+        say(msg);
+      });
+    }).catch(function (e) {
+      var msg = "Dictation service unreachable (" + (e && e.message ? e.message : e) + "). Nothing was transcribed.";
+      setDictStatus(msg); say(msg);
+    }).then(function () { btn.classList.remove("listening"); });
+  }
+  function startBrowserDictation(btn, lang) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      var msg = "Dictation unavailable: this browser cannot record audio and has no speech recognition.";
+      setDictStatus(msg); say(msg); return;
+    }
+    browserRec = new SR(); browserRec.interimResults = true; browserRec.continuous = false;
+    browserRec.lang = SPEECH_LANGS[lang] || lang || "en-US";
+    var base = input.value, heard = "";
+    browserRec.onresult = function (e) {
+      heard = ""; for (var i = 0; i < e.results.length; i++) heard += e.results[i][0].transcript;
+      input.value = base + heard;
+    };
+    browserRec.onend = function () {
+      browserRec = null; btn.classList.remove("listening");
+      if (heard.trim()) setDictStatus("Dictation inserted (" + lang + "). Press Send.");
+      else setDictStatus("Dictation heard no words (" + browserRecLang(lang) + "). Browser recognition may not support this language.");
+      input.focus();
+    };
+    browserRec.onerror = function (e) {
+      var code = (e && e.error) || "unknown";
+      var msg = code === "language-not-supported"
+        ? "Browser dictation does not support " + browserRec.lang + ". Recording dictation needs a browser with microphone recording."
+        : code === "not-allowed" || code === "service-not-allowed"
+          ? "Microphone permission was denied. Allow microphone access for this site, then tap 🎤 again."
+          : code === "no-speech"
+            ? "Dictation heard no speech. Try again closer to the microphone."
+            : "Dictation stopped: " + code + ".";
+      setDictStatus(msg); say(msg);
+    };
+    function browserRecLang(l) { return SPEECH_LANGS[l] || l; }
+    try {
+      btn.classList.add("listening"); browserRec.start();
+      setDictStatus("Listening (" + browserRec.lang + ", browser recognition)… tap 🎤 again to stop.");
+    } catch (e) {
+      browserRec = null; btn.classList.remove("listening");
+      setDictStatus("Dictation could not start: " + (e && e.message ? e.message : e));
+    }
+  }
   panel.querySelector("#av-mic").addEventListener("click", function () {
     var btn = this;
-    if (rec) { rec.stop(); return; }
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { say("Dictation unavailable in this browser. Whisper tiny is the planned model (not loaded yet)."); return; }
-    rec = new SR(); rec.interimResults = true; rec.continuous = false;
-    /* Dictation follows the top language selector too. */
-    var dictLang = applyChatDir();
-    rec.lang = SPEECH_LANGS[dictLang] || dictLang || "en-US";
-    var base = input.value;
-    rec.onresult = function (e) {
-      var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-      input.value = base + t;
-    };
-    rec.onend = function () { rec = null; btn.classList.remove("listening"); input.focus(); };
-    rec.onerror = function (e) {
-      say(e && e.error === "language-not-supported"
-        ? "Dictation language " + rec.lang + " is not supported by this browser. Whisper tiny is the planned model (not loaded yet)."
-        : "Dictation stopped (microphone permission or browser limit).");
-    };
-    btn.classList.add("listening"); rec.start(); say("Listening… tap 🎤 again to stop.");
+    if (mediaRec && mediaRec.state !== "inactive") { mediaRec.stop(); return; }
+    if (browserRec) { browserRec.stop(); return; }
+    var lang = applyChatDir();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+        typeof MediaRecorder === "undefined") {
+      startBrowserDictation(btn, lang); return;
+    }
+    setDictStatus("Asking for microphone permission…");
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      mediaStream = stream; mediaChunks = [];
+      var mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
+        .filter(function (m) { return !MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(m); })[0] || "";
+      try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { mediaRec = new MediaRecorder(stream); }
+      var usedMime = mediaRec.mimeType || mime || "audio/webm";
+      mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) mediaChunks.push(e.data); };
+      mediaRec.onerror = function (e) {
+        stopStream(); mediaRec = null; btn.classList.remove("listening");
+        setDictStatus("Recording failed: " + ((e && e.error && e.error.message) || "unknown error") + ".");
+      };
+      mediaRec.onstop = function () {
+        var blob = new Blob(mediaChunks, { type: usedMime });
+        mediaRec = null; stopStream(); btn.classList.remove("listening");
+        if (!blob.size) { setDictStatus("Recording was empty. Tap 🎤, speak, then tap 🎤 again."); return; }
+        sendAudioToWorker(blob, usedMime, lang, btn);
+      };
+      mediaRec.start();
+      btn.classList.add("listening");
+      setDictStatus("Listening (" + lang + ")… tap 🎤 again to stop and transcribe.");
+      mediaTimer = setTimeout(function () {
+        if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
+      }, 60000);
+    }).catch(function (e) {
+      var name = (e && e.name) || "";
+      var msg = name === "NotAllowedError" || name === "SecurityError"
+        ? "Microphone permission was denied. Allow microphone access for this site, then tap 🎤 again."
+        : name === "NotFoundError"
+          ? "No microphone was found on this device."
+          : "Microphone could not start: " + ((e && e.message) || name || e) + ".";
+      setDictStatus(msg); say(msg);
+    });
   });
 
   /* ---- Extras: thinking popup, history/memory, canvas, share/export,
