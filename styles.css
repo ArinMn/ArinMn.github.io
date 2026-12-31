@@ -555,3 +555,21 @@ nav a[aria-current="page"]{
   background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;
   color:#10131f!important;-webkit-text-fill-color:#10131f!important}
 #lang-select option{color:#000000!important;-webkit-text-fill-color:#000000!important;background:#eef3ff!important}
+
+/* 2026-12-30 tabs as selector boxes: every top tab (Home, Agent
+   Vahagn, Features, Downloads, Directory, Privacy, Contact, GitHub)
+   gets the same small rounded glossy box as music/text/language
+   selectors, same hover effect. */
+nav{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;background:none!important;border:0!important;box-shadow:none!important}
+nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:40px!important;padding:8px 18px!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;
+  border:2px solid rgba(232,185,62,.9)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(47,216,232,.30),0 8px 22px rgba(0,0,0,.55)!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important;
+  font-weight:800!important;text-decoration:none!important;opacity:1!important;visibility:visible!important}
+nav a:hover{background:linear-gradient(180deg,#2a4490 0%,#16295e 50%,#0d1a42 100%)!important;
+  color:#2fd8e8!important;-webkit-text-fill-color:#2fd8e8!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 20px rgba(47,216,232,.55),0 8px 22px rgba(0,0,0,.55)!important}
+nav a[aria-current="page"]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;
+  color:#10131f!important;-webkit-text-fill-color:#10131f!important}
