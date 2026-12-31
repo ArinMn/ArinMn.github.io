@@ -608,3 +608,10 @@ nav a[aria-current="page"]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 5
   border:2px solid rgba(232,185,62,.95)!important;border-radius:20px!important;
   box-shadow:0 0 22px rgba(47,216,232,.45),0 16px 40px rgba(0,0,0,.75)!important}
 #music-track-menu button{background:rgba(255,255,255,.10)!important}
+
+/* Text size toggle: TT symbol only when collapsed */
+#font-size-control{width:52px!important;height:52px!important;border-radius:999px!important}
+#font-size-control:hover,#font-size-control:focus-within{width:auto!important;height:auto!important}
+#font-size-control .fs-label{font-size:0!important}
+#font-size-control .fs-label::before{content:"TT"!important;font-size:17px!important;font-weight:900!important;color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+#font-size-control:hover .fs-label,#font-size-control:focus-within .fs-label{font-size:15px!important}
