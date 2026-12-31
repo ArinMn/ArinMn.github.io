@@ -302,7 +302,7 @@ header,footer{border:0!important}
    background video/poster itself. Readability = bright text + shadow. */
 html,body{background:#05070f!important}
 body::before,body::after{display:none!important;content:none!important}
-*:not(html):not(body):not(.logo):not(.bg-poster):not(.bg-poster-fill):not(.bg-scene):not(nav a):not(#lang-select):not(#lang-menu):not(#music-player):not(#music-track-menu):not(#font-size-control):not(#bg-toggle):not(#back-to-top),
+*:not(html):not(body):not(.logo):not(.bg-poster):not(.bg-poster-fill):not(.bg-scene):not(nav a):not(#lang-select):not(#lang-menu):not(#music-player):not(#music-track-menu):not(#font-size-control):not(#bg-toggle):not(#back-to-top):not(.tip):not(.logo .tip),
 *:not(.logo)::before,*:not(.logo)::after{
   background:transparent!important;background-image:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
@@ -659,3 +659,12 @@ header nav a:hover,nav[aria-label="Main"] a:hover{
 header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
   background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;
   color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+
+/* Vahagn meaning pop-up: own glossy box like language selector */
+.logo .tip,.tip{
+  background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;
+  border:2px solid rgba(232,185,62,.95)!important;border-radius:20px!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  box-shadow:0 0 22px rgba(47,216,232,.45),0 18px 44px rgba(0,0,0,.8)!important;
+  padding:20px 24px!important;z-index:2147483002!important}
+.logo .tip .arm{color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
