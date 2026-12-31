@@ -787,3 +787,12 @@ header nav a{flex:0 1 auto!important;white-space:nowrap!important;padding:8px 16
   #lang-select{top:92px!important;right:12px!important}
   #lang-menu{top:140px!important;right:12px!important}
 }
+
+/* Phone portrait final: tabs compact 2 rows, language clear below */
+@media (max-width:640px) and (orientation:portrait){
+  header .wrap{padding:8px 6px!important}
+  header nav{flex-wrap:wrap!important;justify-content:center!important;gap:5px!important;margin-top:0!important}
+  header nav a{padding:7px 10px!important;font-size:12px!important;min-height:34px!important}
+  #lang-select{top:104px!important;right:10px!important;padding:6px 12px!important;font-size:12px!important}
+  #lang-menu{top:148px!important;right:10px!important}
+}
