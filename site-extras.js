@@ -63,16 +63,54 @@
     document.documentElement.dir = (l === "fa" || l === "ar") ? "rtl" : "ltr";
   }
   applyDir(saved);
-  function applyLang(l, tries) {
-    var c = document.querySelector(".goog-te-combo");
-    if (c) { c.value = l; c.dispatchEvent(new Event("change")); return; }
-    if ((tries || 0) < 40) setTimeout(function () { applyLang(l, (tries || 0) + 1); }, 500);
+  /* Own page translator (Google widget never translated, Arin
+     2026-12-30): batch every visible text node through the free
+     Google translate endpoint and replace in place. */
+  function applyLang(l) {
+    if (!l || l === "en") return;
+    var nodes = [];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var par = n.parentElement;
+        if (!par || /^(SCRIPT|STYLE|TEXTAREA)$/.test(par.tagName)) return NodeFilter.FILTER_REJECT;
+        if (par.closest("#lang-menu,#lang-select,#music-player,#font-size-control,#bg-toggle")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var cache = {};
+    try { cache = JSON.parse(localStorage.getItem("tr-cache-" + l) || "{}"); } catch (e) {}
+    var todo = [];
+    nodes.forEach(function (n) {
+      var t = n.nodeValue.trim();
+      if (cache[t]) n.nodeValue = n.nodeValue.replace(t, cache[t]);
+      else todo.push(n);
+    });
+    var i = 0;
+    function batch() {
+      if (i >= todo.length) {
+        try { localStorage.setItem("tr-cache-" + l, JSON.stringify(cache)); } catch (e) {}
+        return;
+      }
+      var slice = todo.slice(i, i + 25); i += 25;
+      var q = slice.map(function (n) { return n.nodeValue.trim(); }).join("\n");
+      fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=" +
+            encodeURIComponent(l) + "&dt=t&q=" + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var out = (data[0] || []).map(function (seg) { return seg[0]; }).join("");
+          var lines = out.split("\n");
+          slice.forEach(function (n, idx) {
+            var src = n.nodeValue.trim();
+            var dst = (lines[idx] || "").trim();
+            if (dst) { cache[src] = dst; n.nodeValue = n.nodeValue.replace(src, dst); }
+          });
+          batch();
+        }).catch(function () { batch(); });
+    }
+    batch();
   }
-  window.googleTranslateElementInit = function () {
-    new google.translate.TranslateElement(
-      { pageLanguage: "en", includedLanguages: "en,hy,fa,es,fr,de,ru,ar,zh-CN,ja", autoDisplay: true }, "google_translate_element");
-    if (saved !== "en") applyLang(saved);
-  };
   function chooseLang(l) {
     saved = l;
     sel.textContent = langName(l) + " \u25be";
@@ -80,8 +118,10 @@
     document.cookie = "googtrans=/en/" + l + ";path=/";
     document.cookie = "googtrans=/en/" + l + ";path=/;domain=" + location.hostname;
     applyDir(l);
-    location.reload();
+    if (l === "en") { location.reload(); return; }
+    applyLang(l);
   }
+  if (saved !== "en") setTimeout(function () { applyLang(saved); }, 300);
   var gs = document.createElement("script");
   gs.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
   document.body.appendChild(gs);
