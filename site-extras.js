@@ -151,7 +151,7 @@
     var kids = trackMenu.children;
     for (var i = 0; i < kids.length; i++) {
       kids[i].style.background = (i + 1 === currentTrack) ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.08)";
-      kids[i].style.color = (i + 1 === currentTrack) ? "#10131f" : "#ffd97a";
+      kids[i].style.color = "#ffffff"; kids[i].style.webkitTextFillColor = "#ffffff";
       kids[i].style.webkitTextFillColor = kids[i].style.color;
     }
   }
