@@ -55,15 +55,6 @@
     if (glow) { glow.style.left = x + "px"; glow.style.top = y + "px"; }
   }
   window.addEventListener("mousemove", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
-  window.addEventListener("pointermove", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
-  document.addEventListener("mousemove", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
-  document.addEventListener("pointermove", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
-  ["click","pointerdown","mousedown","mouseup","pointerup"].forEach(function(ev){
-    document.addEventListener(ev, function (e) { if (e.clientX) onMove(e.clientX, e.clientY); }, true);
-    window.addEventListener(ev, function (e) { if (e.clientX) onMove(e.clientX, e.clientY); }, true);
-  });
-  document.addEventListener("focusin", function (e) { var r = e.target.getBoundingClientRect && e.target.getBoundingClientRect();
-    if (r) onMove(r.left + r.width / 2, r.top + r.height / 2); }, true);
   window.addEventListener("touchmove", function (e) {
     if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
