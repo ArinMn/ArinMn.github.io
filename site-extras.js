@@ -50,13 +50,16 @@
   var gs = document.createElement("script");
   gs.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
   document.body.appendChild(gs);
-  /* Music: cleared track "Powers Rising". Arin's rule 2026-12-30:
-     music starts automatically, NOT muted, volume in the middle;
-     only Mute and Pause options; it continues across tabs without
-     restarting. Browsers may block audible autoplay before the
-     visitor's first click/key press on a page; in that case the
-     track keeps playing at the right position and sound turns on
-     at that first interaction (the tab click itself counts). */
+  /* Music playlist: Arin's one-hour mix cut at bass-stop slowdowns
+     into 16 numbered tracks (2026-12-30). Drop-up selector shows
+     numbers only; selecting a number plays it from its beginning;
+     at track end the next number plays automatically, wrapping
+     from 16 back to 1. Continues across tabs at same track and
+     position. Autoplay unmuted, volume middle, Pause/Mute only. */
+  var TRACKS = [];
+  for (var ti = 1; ti <= 16; ti++) {
+    TRACKS.push("https://github.com/ArinMn/ArinMn.github.io/releases/download/backgrounds-v1/track-" + (ti < 10 ? "0" : "") + ti + ".mp3");
+  }
   var wrap = document.createElement("div");
   wrap.id = "music-player";
   wrap.style.cssText = "position:fixed;left:14px;bottom:58px;z-index:2147483000;display:flex;align-items:center;gap:8px;background:#0b1430;border:2px solid rgba(232,179,75,.8);border-radius:999px;padding:6px 12px;box-shadow:0 8px 28px rgba(0,0,0,.65)";
@@ -71,6 +74,13 @@
   muteBtn.textContent = "Mute";
   muteBtn.setAttribute("aria-label", "Mute or unmute background music");
   muteBtn.style.cssText = btnStyle;
+  var trackBtn = document.createElement("button");
+  trackBtn.id = "music-track"; trackBtn.type = "button";
+  trackBtn.setAttribute("aria-label", "Select music track number");
+  trackBtn.style.cssText = btnStyle;
+  var trackMenu = document.createElement("div");
+  trackMenu.id = "music-track-menu";
+  trackMenu.style.cssText = "position:fixed;left:14px;bottom:112px;z-index:2147483001;display:none;grid-template-columns:repeat(4,44px);gap:6px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:16px;padding:10px;box-shadow:0 12px 32px rgba(0,0,0,.7)";
   var vol = document.createElement("input");
   vol.type = "range"; vol.min = "0"; vol.max = "100"; vol.step = "1";
   vol.setAttribute("aria-label", "Music volume");
@@ -81,21 +91,19 @@
     if (!isNaN(v)) savedVol = Math.min(100, Math.max(0, v));
   } catch (e) {}
   vol.value = String(savedVol);
-  wrap.appendChild(pauseBtn); wrap.appendChild(muteBtn); wrap.appendChild(vol);
+  wrap.appendChild(pauseBtn); wrap.appendChild(trackBtn); wrap.appendChild(muteBtn); wrap.appendChild(vol);
   document.body.appendChild(wrap);
+  document.body.appendChild(trackMenu);
   var audio = null;
-  /* Continuity across tabs: paused/muted state and playback position
-     are saved in sessionStorage and restored on the next page, with
-     elapsed-time compensation so the track never restarts. */
   var musicState = null;
   try { musicState = JSON.parse(localStorage.getItem("music-state") || "null"); } catch (e) {}
   var wantPaused = !!(musicState && musicState.paused);
   var wantMuted = !!(musicState && musicState.muted);
+  var currentTrack = (musicState && musicState.track >= 1 && musicState.track <= 16) ? musicState.track : 1;
   function saveMusicState() {
     try {
       localStorage.setItem("music-state", JSON.stringify({
-        paused: wantPaused,
-        muted: wantMuted,
+        paused: wantPaused, muted: wantMuted, track: currentTrack,
         pos: (audio && audio.currentTime > 0) ? audio.currentTime : (musicState ? musicState.pos || 0 : 0),
         at: Date.now()
       }));
@@ -104,39 +112,53 @@
   function paintButtons() {
     pauseBtn.textContent = wantPaused ? "\u266a Play" : "\u266a Pause";
     muteBtn.textContent = wantMuted ? "Unmute" : "Mute";
+    trackBtn.textContent = "\u25b2 " + currentTrack;
+    var kids = trackMenu.children;
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].style.background = (i + 1 === currentTrack) ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.08)";
+      kids[i].style.color = (i + 1 === currentTrack) ? "#10131f" : "#ffd97a";
+      kids[i].style.webkitTextFillColor = kids[i].style.color;
+    }
   }
+  for (var n = 1; n <= 16; n++) {
+    (function (num) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = String(num);
+      b.setAttribute("aria-label", "Play track " + num);
+      b.style.cssText = "border:1px solid rgba(232,185,62,.7);border-radius:10px;font-size:16px;font-weight:800;padding:8px 0;cursor:pointer";
+      b.addEventListener("click", function () {
+        trackMenu.style.display = "none";
+        playTrack(num, 0);
+      });
+      trackMenu.appendChild(b);
+    })(n);
+  }
+  trackBtn.addEventListener("click", function () {
+    trackMenu.style.display = (trackMenu.style.display === "grid") ? "none" : "grid";
+    paintButtons();
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (trackMenu.style.display === "grid" && !trackMenu.contains(e.target) && e.target !== trackBtn) {
+      trackMenu.style.display = "none";
+    }
+  }, true);
   paintButtons();
   function ensureAudio() {
     if (audio) return true;
-    if (!window.BG_MUSIC) return false;
-    audio = new Audio(window.BG_MUSIC);
-    audio.loop = true;
+    audio = new Audio();
+    audio.loop = false;
     audio.volume = savedVol / 100;
     audio.muted = wantMuted;
-    audio._resumeReady = !(musicState && musicState.pos > 1);
-    if (!audio._resumeReady) {
-      var resumeAt = musicState.pos;
-      if (!wantPaused && musicState.at) {
-        resumeAt += Math.min(30, (Date.now() - musicState.at) / 1000);
-      }
-      /* Seek BEFORE first play so the track never audibly restarts
-         from zero on a tab switch (Arin 2026-12-30). */
-      audio.preload = "auto";
-      audio.addEventListener("loadedmetadata", function () {
-        if (audio.duration && isFinite(audio.duration)) {
-          try { audio.currentTime = resumeAt % audio.duration; } catch (e) {}
-        }
-        audio._resumeReady = true;
-        if (!wantPaused) startMusic();
-      });
-      audio.load();
-    }
+    audio.addEventListener("ended", function () {
+      playTrack(currentTrack % 16 + 1, 0);
+    });
     var lastSave = 0;
     audio.addEventListener("timeupdate", function () {
       var now = Date.now();
       if (now - lastSave > 1000) { lastSave = now; saveMusicState(); }
     });
-    window.addEventListener("pagehide", saveMusicState); window.addEventListener("beforeunload", saveMusicState);
+    window.addEventListener("pagehide", saveMusicState);
+    window.addEventListener("beforeunload", saveMusicState);
     return true;
   }
   function armFirstGestureSound() {
@@ -154,18 +176,23 @@
     document.addEventListener("pointerdown", soundOn, true);
     document.addEventListener("keydown", soundOn, true);
   }
-  function startMusic() {
-    if (!ensureAudio()) return false;
-    if (!audio._resumeReady) return true; /* loadedmetadata will start it at the saved position */
-    paintButtons();
-    if (wantPaused) { saveMusicState(); return true; }
-    /* Automatic start with sound, volume in the middle. */
+  function playTrack(num, pos) {
+    ensureAudio();
+    currentTrack = num;
+    wantPaused = false;
+    audio.src = TRACKS[num - 1];
     audio.muted = wantMuted;
     audio.volume = Number(vol.value) / 100;
+    if (pos > 1) {
+      audio.addEventListener("loadedmetadata", function once() {
+        audio.removeEventListener("loadedmetadata", once);
+        if (audio.duration && isFinite(audio.duration)) {
+          try { audio.currentTime = Math.min(pos, audio.duration - 1); } catch (e) {}
+        }
+      });
+    }
     var p = audio.play();
     if (p && p.catch) p.catch(function () {
-      /* Browser blocked audible autoplay: keep the track moving at
-         the right position; sound turns on at first interaction. */
       if (!wantMuted) {
         audio.muted = true;
         var p2 = audio.play();
@@ -173,20 +200,33 @@
         armFirstGestureSound();
       }
     });
+    paintButtons();
     saveMusicState();
+  }
+  var started = false;
+  function startMusic() {
+    if (started) return true;
+    started = true;
+    var pos = (musicState && musicState.pos > 1) ? musicState.pos : 0;
+    if (!wantPaused && musicState && musicState.at && pos > 0) {
+      pos += Math.min(30, (Date.now() - musicState.at) / 1000);
+    }
+    if (wantPaused) {
+      ensureAudio();
+      audio.src = TRACKS[currentTrack - 1];
+      paintButtons();
+      return true;
+    }
+    playTrack(currentTrack, pos);
     return true;
   }
-  var autoTries = 0;
-  var autoTimer = setInterval(function () {
-    autoTries++;
-    if (startMusic()) clearInterval(autoTimer);
-    else if (autoTries > 60) clearInterval(autoTimer);
-  }, 300);
+  startMusic();
   pauseBtn.addEventListener("click", function () {
-    if (!ensureAudio()) return;
+    ensureAudio();
     wantPaused = !wantPaused;
     if (wantPaused) audio.pause();
     else {
+      if (!audio.src) { playTrack(currentTrack, 0); paintButtons(); return; }
       audio.muted = wantMuted;
       audio.volume = Number(vol.value) / 100;
       var p = audio.play();
@@ -196,7 +236,7 @@
     saveMusicState();
   });
   muteBtn.addEventListener("click", function () {
-    if (!ensureAudio()) return;
+    ensureAudio();
     wantMuted = !wantMuted;
     audio.muted = wantMuted;
     if (!wantMuted && !wantPaused) {
