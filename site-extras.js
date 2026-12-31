@@ -96,7 +96,7 @@
       sessionStorage.setItem("music-state", JSON.stringify({
         paused: wantPaused,
         muted: wantMuted,
-        pos: audio ? (audio.currentTime || 0) : (musicState ? musicState.pos || 0 : 0),
+        pos: (audio && audio.currentTime > 0) ? audio.currentTime : (musicState ? musicState.pos || 0 : 0),
         at: Date.now()
       }));
     } catch (e) {}
@@ -113,16 +113,23 @@
     audio.loop = true;
     audio.volume = savedVol / 100;
     audio.muted = wantMuted;
-    if (musicState && musicState.pos > 0) {
+    audio._resumeReady = !(musicState && musicState.pos > 1);
+    if (!audio._resumeReady) {
       var resumeAt = musicState.pos;
       if (!wantPaused && musicState.at) {
         resumeAt += Math.min(30, (Date.now() - musicState.at) / 1000);
       }
+      /* Seek BEFORE first play so the track never audibly restarts
+         from zero on a tab switch (Arin 2026-12-30). */
+      audio.preload = "auto";
       audio.addEventListener("loadedmetadata", function () {
         if (audio.duration && isFinite(audio.duration)) {
           try { audio.currentTime = resumeAt % audio.duration; } catch (e) {}
         }
+        audio._resumeReady = true;
+        if (!wantPaused) startMusic();
       });
+      audio.load();
     }
     var lastSave = 0;
     audio.addEventListener("timeupdate", function () {
@@ -149,6 +156,7 @@
   }
   function startMusic() {
     if (!ensureAudio()) return false;
+    if (!audio._resumeReady) return true; /* loadedmetadata will start it at the saved position */
     paintButtons();
     if (wantPaused) { saveMusicState(); return true; }
     /* Automatic start with sound, volume in the middle. */
