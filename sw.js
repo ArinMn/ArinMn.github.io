@@ -3,7 +3,7 @@
    files (bg-*.js) and music are deliberately NOT cached: they are tens of
    MB and would blow the storage quota / slow install. */
 "use strict";
-var CACHE = "agent-vahagn-shell-v3";
+var CACHE = "agent-vahagn-shell-v4";
 var SHELL = [
   "/", "/index.html", "/agent-vahagn.html", "/features.html",
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",
@@ -42,14 +42,15 @@ self.addEventListener("fetch", function (e) {
     }));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    var net = fetch(req).then(function (res) {
-      if (res.ok) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      }
-      return res;
-    }).catch(function () { return hit; });
-    return hit || net;
+  /* Network-first for assets too: cache-first hid every fix on
+     Android Brave (Arin 2026-12-30). Cache is offline fallback only. */
+  e.respondWith(fetch(req).then(function (res) {
+    if (res.ok) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+    }
+    return res;
+  }).catch(function () {
+    return caches.match(req, { ignoreSearch: true });
   }));
 });
