@@ -120,8 +120,10 @@
     document.cookie = "googtrans=/en/" + l + ";path=/";
     document.cookie = "googtrans=/en/" + l + ";path=/;domain=" + location.hostname;
     applyDir(l);
-    if (l === "en") { location.reload(); return; }
-    applyLang(l);
+    /* Always reload: translating already-translated text mixes
+       languages (Arin 2026-12-30). Fresh page is English original,
+       saved language applies on load. */
+    location.reload();
   }
   if (saved !== "en") { setTimeout(function () { applyLang(saved); }, 300);
     setTimeout(function () { applyLang(saved); }, 1800); }
