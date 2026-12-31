@@ -3,7 +3,7 @@
    files (bg-*.js) and music are deliberately NOT cached: they are tens of
    MB and would blow the storage quota / slow install. */
 "use strict";
-var CACHE = "agent-vahagn-shell-v1";
+var CACHE = "agent-vahagn-shell-v2";
 var SHELL = [
   "/", "/index.html", "/agent-vahagn.html", "/features.html",
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",
