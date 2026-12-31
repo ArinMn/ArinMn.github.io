@@ -74,7 +74,7 @@
         if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         var par = n.parentElement;
         if (!par || /^(SCRIPT|STYLE|TEXTAREA)$/.test(par.tagName)) return NodeFilter.FILTER_REJECT;
-        if (par.closest("#lang-menu,#lang-select,#music-player,#font-size-control,#bg-toggle")) return NodeFilter.FILTER_REJECT;
+        if (par.closest("#lang-menu,#lang-select,#music-player,#font-size-control,#bg-toggle,#av-chat,#av-chat-launcher")) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -364,4 +364,4 @@
 
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231step1";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231extras";s.defer=true;document.body.appendChild(s);})();
