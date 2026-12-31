@@ -816,3 +816,8 @@ header nav a{flex:0 1 auto!important;white-space:nowrap!important;padding:8px 16
 footer .cols{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:28px!important;text-align:left!important}
 footer .cols>div{flex:0 1 auto!important}
 @media (max-width:640px){footer .cols{gap:16px!important;justify-content:space-around!important}}
+
+/* All page text invisible see-through, hover one by one blue gold glossy */
+main h2,main h3,main p,main li,main .card,main .step,main .badge{opacity:0!important;transition:opacity .35s ease!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+main h2:hover,main h3:hover,main p:hover,main li:hover,main .card:hover,main .step:hover{opacity:1!important;color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important;text-shadow:0 0 14px rgba(232,185,62,.95),0 0 34px rgba(232,185,62,.65),0 2px 8px rgba(0,0,0,.7)!important}
+main .card:hover *,main .step:hover *{opacity:1!important;color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important}
