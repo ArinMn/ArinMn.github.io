@@ -706,3 +706,14 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
 
 /* RTL translation: controls stay in place, B/T/music never vanish */
 #bg-toggle,#font-size-control,#music-player,#lang-select,#lang-menu{direction:ltr!important}
+
+/* Phone portrait fill must display (was display:none) */
+@media (max-width:640px) and (orientation:portrait){
+  .bg-poster-fill{display:block!important;position:fixed!important;inset:-8%!important;z-index:0!important;background-size:cover!important;background-position:center!important;opacity:1!important;filter:blur(20px) brightness(.72)!important}
+  .bg-video{z-index:1!important}
+}
+/* Landscape nav scroll row no visible scrollbar overlap */
+@media (max-height:500px) and (orientation:landscape){
+  header nav{scrollbar-width:none!important}
+  header nav::-webkit-scrollbar{display:none!important}
+}
