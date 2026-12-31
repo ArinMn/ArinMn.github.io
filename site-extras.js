@@ -74,12 +74,13 @@
     if (saved !== "en") applyLang(saved);
   };
   function chooseLang(l) {
+    saved = l;
+    sel.textContent = langName(l) + " \u25be";
     try { localStorage.setItem("site-lang", l); } catch (e) {}
     document.cookie = "googtrans=/en/" + l + ";path=/";
     document.cookie = "googtrans=/en/" + l + ";path=/;domain=" + location.hostname;
     applyDir(l);
-    if (l === "en") { location.reload(); return; }
-    applyLang(l);
+    location.reload();
   }
   var gs = document.createElement("script");
   gs.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
