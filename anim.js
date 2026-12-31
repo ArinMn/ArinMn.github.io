@@ -34,6 +34,16 @@
       }
     });
     bgVideo.src = window.BG_VIDEO;
+    /* Portrait phone: second blurred copy fills top/bottom animated */
+    if (window.matchMedia && window.matchMedia("(max-width:640px) and (orientation:portrait)").matches) {
+      var fillV = document.createElement("video");
+      fillV.src = window.BG_VIDEO; fillV.muted = true; fillV.loop = true;
+      fillV.setAttribute("playsinline",""); fillV.setAttribute("aria-hidden","true");
+      fillV.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:0;filter:blur(24px) brightness(0.8);pointer-events:none";
+      var scene = document.querySelector(".bg-scene");
+      if (scene) scene.insertBefore(fillV, scene.firstChild);
+      var fp = fillV.play(); if (fp && fp.catch) fp.catch(function(){});
+    }
     var pp = bgVideo.play(); if (pp && pp.catch) pp.catch(function () {});
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) bgVideo.pause();
