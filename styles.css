@@ -534,3 +534,24 @@ nav a[aria-current="page"]{
   -webkit-background-clip:text!important;background-clip:text!important;
   color:transparent!important;-webkit-text-fill-color:transparent!important}
 #lang-select option{color:#000000!important;-webkit-text-fill-color:#000000!important;background:#eef3ff!important}
+
+/* 2026-12-30 controls fix: gradient text made tabs invisible and
+   inconsistent. Solid readable lettering on dark glossy pills with
+   gold-to-cyan gradient border, same colors as the logo. */
+nav a,#lang-select,#bg-toggle,#back-to-top,#music-player,#font-size-control{
+  background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;
+  border:2px solid transparent!important;
+  background-clip:padding-box!important;
+  box-shadow:0 0 0 2px rgba(232,185,62,.85),0 0 14px rgba(47,216,232,.35),inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(0,0,0,.6)!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+nav a,#lang-select,#bg-toggle,#back-to-top{border-radius:999px!important;padding:8px 16px!important;font-weight:800!important}
+#music-player button,#font-size-control .fs-label,#font-size-control .fs-btn{
+  background:none!important;background-image:none!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important;font-weight:800!important}
+nav a:hover,#lang-select:hover,#bg-toggle:hover,#back-to-top:hover,
+#music-player button:hover,#font-size-control .fs-btn:hover{
+  color:#2fd8e8!important;-webkit-text-fill-color:#2fd8e8!important}
+nav a[aria-current="page"]{
+  background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;
+  color:#10131f!important;-webkit-text-fill-color:#10131f!important}
+#lang-select option{color:#000000!important;-webkit-text-fill-color:#000000!important;background:#eef3ff!important}
