@@ -4,7 +4,7 @@
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var root = document.documentElement;
-  var mx = window.innerWidth / 2, my = window.innerHeight / 2; // cursor
+  var mx = 80, my = window.innerHeight - 80; // cursor starts corner with dog
   var tx = mx, ty = my; // dog target
   var lastMove = Date.now();
   /* Pause-background preference (shared; "bg-paused" in localStorage). */
