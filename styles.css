@@ -639,3 +639,7 @@ nav a[aria-current="page"],nav a.active{color:#ffffff!important;-webkit-text-fil
 #font-size-control:not(:hover):not(:focus-within) .fs-label{font-size:0!important}
 #font-size-control:not(:hover):not(:focus-within) .fs-label::before{content:"T"!important;font-size:19px!important}
 #font-size-control:hover .fs-label::before,#font-size-control:focus-within .fs-label::before{content:""!important}
+
+/* Music player: music icon only collapsed, no P */
+#music-player:not(:hover):not(:focus-within) #music-pause{font-size:0!important}
+#music-player:not(:hover):not(:focus-within) #music-pause::before{content:"\266A"!important;font-size:22px!important;color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
