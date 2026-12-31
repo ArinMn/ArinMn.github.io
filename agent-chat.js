@@ -47,8 +47,8 @@
   css.textContent = [
     "#av-chat-launcher{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483001;width:min(calc(100vw - 150px),720px);min-height:48px;padding:10px 16px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;border-radius:999px;border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;font:800 clamp(12.5px,4.2vw,15px) system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(47,216,232,.30),0 8px 22px rgba(0,0,0,.55);text-align:center}",
     "#av-chat-launcher:hover,#av-chat-launcher:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8}",
-    "#av-chat{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:2147483001;width:min(calc(100vw - 40px),720px);height:min(72dvh,680px);max-height:min(72dvh,680px);display:none;flex-direction:column;overflow:hidden;background:" + TAB_BG + ";border:2px solid rgba(232,185,62,.9);border-radius:20px;color:#eaf0ff;font:14px/1.45 system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.65)}",
-    "#av-chat .av-topbar{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(232,185,62,.45);flex-wrap:wrap;flex:0 0 auto}",
+    "#av-chat{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:2147483001;width:min(calc(100vw - 40px),720px);height:auto;max-height:min(72dvh,680px);transition:height .28s ease,max-height .28s ease;display:none;flex-direction:column;overflow:hidden;background:" + TAB_BG + ";border:2px solid rgba(232,185,62,.9);border-radius:20px;color:#eaf0ff;font:14px/1.45 system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.65)}",
+    "#av-chat .av-topbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid rgba(232,185,62,.45);flex-wrap:wrap;flex:0 0 auto}",
     "#av-chat .av-topbar .av-title{font-size:15px;white-space:nowrap}",
     "#av-chat .av-topbar select{padding:5px 6px;border-radius:999px;font-weight:700;font-size:12.5px;min-width:0}",
     "#av-model{flex:1 1 150px;max-width:280px}#av-mode{flex:0 1 104px}",
@@ -72,7 +72,11 @@
     "#av-chat select,#av-chat input[type=url]{background:#101f49;color:#fff;border:2px solid rgba(232,185,62,.75);border-radius:10px;padding:6px;max-width:100%}",
     "#av-chat details{padding:8px 12px 0;font-size:13px}",
     "#av-chat details input{width:100%;margin:4px 0;box-sizing:border-box}",
-    "#av-log{overflow-y:auto;scrollbar-width:none;padding:12px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}",
+    "#av-log{overflow-y:auto;scrollbar-width:none;padding:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}",
+    "#av-chat:not(.av-expanded) #av-log{display:none}",
+    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{padding:0!important;margin:0!important}",
+    "#av-attach:empty{display:none}",
+    "#av-chat.av-expanded{height:min(72dvh,680px)}",
     "#av-log::-webkit-scrollbar{display:none}",
     "#av-attach{flex:0 1 auto;max-height:110px;overflow-y:auto}",
     "#av-chat form{flex:0 0 auto;align-items:center}",
@@ -82,7 +86,7 @@
     "#av-attach{padding:0 12px;font-size:12px;color:#b9c6ee;display:flex;gap:8px;flex-wrap:wrap}",
     "#av-attach figure{margin:0;max-width:120px}#av-attach img,#av-attach video{max-width:120px;max-height:90px;border-radius:8px;display:block}",
     "#av-attach figcaption{word-break:break-all}#av-attach audio{width:170px}",
-    "#av-chat form{display:flex;gap:6px;padding:12px;border-top:1px solid rgba(232,185,62,.45)}",
+    "#av-chat form{display:flex;gap:6px;padding:8px;border-top:1px solid rgba(232,185,62,.45)}",
     "#av-input{flex:1;resize:none;border-radius:12px;border:2px solid rgba(232,185,62,.75);background:#0a1433;color:#fff;padding:9px;font:14px system-ui;min-width:0}",
     "#av-input:focus{outline:2px solid #2fd8e8;border-color:#2fd8e8}",
     "#av-chat form button{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;border-radius:999px;padding:0 13px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
@@ -109,16 +113,17 @@
     "#av-thinking-menu button[aria-checked=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#fff}",
     "#av-stop{display:none}#av-stop.on{display:inline-block;background:#b3261e!important;color:#fff}",
     "#av-voice-status{flex:1 1 100%;font-size:12.5px;color:#b9c6ee;padding:2px 2px 0}",
-    "#av-dict-status{display:none;flex:0 0 auto;padding:6px 14px 0;font-size:12.5px;color:#ffd97a}",
+    "#av-dict-status{display:none;flex:0 0 auto;padding:5px 12px 0;font-size:12.5px;line-height:1.35;color:#ffd97a;max-height:54px;overflow:hidden}",
     "#av-dict-status.on{display:block}",
-    "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:10px;width:calc(100vw - 136px);padding:9px 10px}#av-chat{bottom:66px;width:calc(100vw - 20px);height:62dvh;max-height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:66px;width:min(calc(100vw - 24px),720px);height:min(calc(100dvh - 96px),520px);max-height:calc(100dvh - 96px)}#av-settings{top:48px;bottom:66px}}",
+    "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:10px;width:calc(100vw - 136px);padding:9px 10px}#av-chat{bottom:66px;width:calc(100vw - 20px);height:auto;max-height:62dvh}#av-chat.av-expanded{height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:66px;width:min(calc(100vw - 24px),720px);height:auto;max-height:calc(100dvh - 96px)}#av-chat.av-expanded{height:min(calc(100dvh - 96px),520px)}#av-settings{top:48px;bottom:66px}}",
     "/* Beat styles.css repeated-ID overrides (chat-first sizing) */",
-    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;height:min(72dvh,680px)!important;max-height:min(72dvh,680px)!important}",
+    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;height:auto!important;max-height:min(72dvh,680px)!important}",
+    "#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(72dvh,680px)!important}",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:1!important}",
     "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:1 1 auto!important;min-height:0!important}",
-    "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:62dvh!important;max-height:62dvh!important;bottom:66px!important}}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important;max-height:calc(100dvh - 96px)!important;bottom:66px!important}}"
+    "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:auto!important;max-height:62dvh!important;bottom:66px!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:62dvh!important}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:66px!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -172,6 +177,31 @@
   var modelSel = panel.querySelector("#av-model"), voiceSel = panel.querySelector("#av-voice");
   var genderSel = panel.querySelector("#av-gender"), talkBox = panel.querySelector("#av-talk");
   var attachBox = panel.querySelector("#av-attach"), fileInput = panel.querySelector("#av-file");
+  /* Minimal idle panel (Arin 2026-12-31): compact topbar + composer
+     only when empty; expands upward for typing with text, recording/
+     transcribing, attachments, settings/canvas, or real messages.
+     Status is ONE replaceable compact line above the composer —
+     never chat bubbles, never duplicates. */
+  var statusEl = panel.querySelector("#av-dict-status");
+  var voiceBusy = false;
+  function setStatus(msg) {
+    if (statusEl) {
+      statusEl.textContent = msg || "";
+      statusEl.classList.toggle("on", !!msg);
+    }
+    refreshPanelSize();
+  }
+  function refreshPanelSize() {
+    var expanded = !!(
+      (log && log.children.length) ||
+      (input && input.value.trim()) ||
+      attachments.length || voiceBusy ||
+      panel.querySelector("#av-settings.open") ||
+      panel.querySelector("#av-canvas.open")
+    );
+    panel.classList.toggle("av-expanded", expanded);
+    if (expanded && log) log.scrollTop = log.scrollHeight;
+  }
 
   /* Follow site language selector: fa/ar are RTL, so attachment (+),
      upload, dictation and Send mirror to opposite sides; input and
@@ -211,7 +241,7 @@
     mode = modeSel.value;
     if (mode === "Code") modelSel.value = "qwen25-coder-05b";
     if (mode === "Chat" || mode === "Plan" || mode === "Act") modelSel.value = "smollm2-360m";
-    say("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via HF endpoint in Settings." :
+    setStatus("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via HF endpoint in Settings." :
       mode === "Act" ? " — you will be asked to approve before anything is sent to MCP/API." : ""));
   });
   var settingsBox = panel.querySelector("#av-settings");
@@ -219,6 +249,7 @@
   settingsBtn.addEventListener("click", function () {
     var open = settingsBox.classList.toggle("open");
     settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    refreshPanelSize();
   });
 
   var history = [];
@@ -257,11 +288,13 @@
     }
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     if (!restoring) { history.push({ t: text, me: !!mine }); saveHistory(); }
+    refreshPanelSize();
     translateEl(d);
     return d;
   }
   function updateMsg(d, text){
     d.dataset.avOrig=text; d.innerHTML=renderMarkdown(text);
+    refreshPanelSize();
     log.scrollTop=log.scrollHeight;
   }
   /* Chat translation following top language selector. Originals kept
@@ -360,11 +393,22 @@
     if (l !== lastLang) { lastLang = l; applyChatDir(); translateChat(); fillVoices(); }
   }, 500);
   /* Restore history + draft across selector reload, then translate. */
+  var INTERNAL_RE = /^(Agent Vahagn, Step \d|Listening\b|Attach a picture|Mode: |Thinking: |New chat\.|History: |Memory (saved|cleared)|Exported |Code copied\.|Voice test|Dictation\b|Upload|Text extracted from|Received in |Act mode:|Generate \(|Share unavailable|Chat copied|Nothing to regenerate|Canvas is empty|.*attached \(|.*attached locally only|.*selected, not loaded)/;
+  history = history.filter(function (h, i) {
+    if (!h.me && INTERNAL_RE.test(String(h.t || ""))) return false;
+    if (i && history[i-1].t === h.t && history[i-1].me === h.me) return false;
+    return true;
+  });
+  saveHistory();
   history.forEach(function (h) { say(h.t, h.me, true); });
   try { input.value = sessionStorage.getItem("av-chat-draft") || ""; } catch (e) {}
   input.addEventListener("input", function () {
     try { sessionStorage.setItem("av-chat-draft", input.value); } catch (e) {}
+    refreshPanelSize();
   });
+  input.addEventListener("focus", refreshPanelSize);
+  input.addEventListener("blur", refreshPanelSize);
+  refreshPanelSize();
   translateChat();
 
   /* Voice + gender selector (browser voices now; Kokoro replaces in
@@ -493,7 +537,7 @@
     if (!force && !talkBox.checked) return;
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
       setVoiceStatus("Voice is not available in this browser.");
-      if (force) say("Voice test: speech is not available in this browser.");
+      if (force) setStatus("Voice test: speech is not available in this browser.");
       return;
     }
     var lang = siteLang(), want = genderSel.value;
@@ -521,7 +565,7 @@
           var err = (ev && ev.error) || "unknown";
           if (err === "interrupted" || err === "canceled") return;
           setVoiceStatus("Voice error: " + err + ". Check device volume and text-to-speech settings.");
-          if (force) say("Voice test failed: " + err + ". Check device volume and text-to-speech settings.");
+          if (force) setStatus("Voice test failed: " + err + ". Check device volume and text-to-speech settings.");
         };
         setVoiceStatus(describeVoice(v, lang, want).replace(/\.$/, "") + " — starting…");
         try { speechSynthesis.resume(); } catch (e) {}
@@ -542,7 +586,7 @@
         } else go();
       } catch (e) {
         setVoiceStatus("Voice error: " + (e && e.message ? e.message : e));
-        if (force) say("Voice test failed: " + (e && e.message ? e.message : e));
+        if (force) setStatus("Voice test failed: " + (e && e.message ? e.message : e));
       }
     });
   }
@@ -557,17 +601,13 @@
 
   launcher.addEventListener("click", function () {
     panel.classList.toggle("open");
-    if (panel.classList.contains("open") && !log.children.length) {
-      say("Agent Vahagn, Step 2: dictation, voice/gender selector, talk-back, and picture/audio/video/file upload are in this box. " +
-          "Models are not loaded yet and nothing is sent until an endpoint is set in Settings — no fake answers.");
-    }
-    input.focus();
+    refreshPanelSize();
+    if (panel.classList.contains("open")) input.focus();
   });
   panel.querySelector("#av-close").addEventListener("click", function () { panel.classList.remove("open"); });
   panel.querySelector("#av-load").addEventListener("click", function () {
     var m = MODELS.filter(function (x) { return x.id === modelSel.value; })[0];
-    say(m.name + " (" + m.mb + " MB) selected, not loaded. No weights downloaded. " +
-        "Pending Arin's choice: browser download to visitor cache, or server/HF inference (cookies only).");
+    setStatus(m.name + " (" + m.mb + " MB) selected, not loaded. No weights downloaded.");
   });
 
   /* Attachments + file upload */
@@ -584,6 +624,7 @@
       rm.addEventListener("click", function () { URL.revokeObjectURL(a.url); attachments.splice(i, 1); renderAttachments(); });
       cap.appendChild(rm); fig.appendChild(cap); attachBox.appendChild(fig);
     });
+    refreshPanelSize();
   }
   function addFiles(list) {
     Array.prototype.forEach.call(list || [], function (f) {
@@ -595,9 +636,9 @@
       }
       attachments.push(a);
       if (/^text\/|\.(txt|md|csv|json|js|py|html|css)$/i.test(f.type + " " + f.name)) {
-        f.text().then(function (t) { a.text = t.slice(0, 200000); say("Text extracted from " + f.name + " (" + t.length + " chars)."); }).catch(function () {});
+        f.text().then(function (t) { a.text = t.slice(0, 200000); setStatus("Text extracted from " + f.name + " (" + t.length + " chars)."); }).catch(function () {});
       } else {
-        say(f.name + " attached (" + (f.type || "file") + "). Preview above; processing needs vision/Whisper/HF endpoint. Nothing uploaded yet.");
+        setStatus(f.name + " attached. Nothing uploaded yet.");
       }
     });
     renderAttachments();
@@ -616,16 +657,16 @@
     try { var u = new URL(v); return u.protocol === "https:" ? u.href : ""; } catch (e) { return ""; }
   }
   panel.querySelector("#av-upload-btn").addEventListener("click", function () {
-    if (!attachments.length) { say("Attach a picture, audio, video or file first, then Upload."); return; }
+    if (!attachments.length) { setStatus("Attach a picture, audio, video or file first, then Upload."); return; }
     var url = endpoint("#av-upload-url");
-    if (!url) { say(attachments.length + " file(s) attached locally only. Set an HTTPS upload endpoint in Settings to upload — nothing was sent."); return; }
+    if (!url) { setStatus(attachments.length + " file(s) attached locally only. Set an HTTPS upload endpoint in Settings — nothing was sent."); return; }
     var fd = new FormData();
     attachments.forEach(function (a) { fd.append("files", a.file, a.file.name); });
     fd.append("mode", mode); fd.append("model", modelSel.value);
-    say("Uploading " + attachments.length + " file(s)…");
+    setStatus("Uploading " + attachments.length + " file(s)…");
     fetch(url, { method: "POST", body: fd }).then(function (r) {
-      say(r.ok ? "Upload complete (" + r.status + ")." : "Upload failed: HTTP " + r.status + ".");
-    }).catch(function (err) { say("Upload failed: " + err.message); });
+      setStatus(r.ok ? "Upload complete (" + r.status + ")." : "Upload failed: HTTP " + r.status + ".");
+    }).catch(function (err) { setStatus("Upload failed: " + err.message); });
   });
 
   /* Dictation: MediaRecorder -> Agent Vahagn voice Worker /stt
@@ -638,11 +679,9 @@
      secret is set in Cloudflare; that exact status is shown, never
      a fake transcript. Transcript goes to the composer for Send. */
   var VOICE_ENDPOINT = "https://agent-vahagn-voice.arinmn.workers.dev";
-  var dictStatus = panel.querySelector("#av-dict-status");
   function setDictStatus(msg) {
-    if (!dictStatus) return;
-    dictStatus.textContent = msg || "";
-    dictStatus.classList.toggle("on", !!msg);
+    voiceBusy = /^(Listening|Transcribing|Asking for microphone)/.test(msg || "");
+    setStatus(msg);
   }
   var mediaRec = null, mediaStream = null, mediaChunks = [], mediaTimer = null, browserRec = null;
   function stopStream() {
@@ -670,18 +709,17 @@
         var err = (data && data.error) || {};
         var msg = err.message || ("Dictation failed: HTTP " + r.status + ". Nothing was transcribed.");
         setDictStatus(msg);
-        say(msg);
       });
     }).catch(function (e) {
       var msg = "Dictation service unreachable (" + (e && e.message ? e.message : e) + "). Nothing was transcribed.";
-      setDictStatus(msg); say(msg);
+      setDictStatus(msg);
     }).then(function () { btn.classList.remove("listening"); });
   }
   function startBrowserDictation(btn, lang) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       var msg = "Dictation unavailable: this browser cannot record audio and has no speech recognition.";
-      setDictStatus(msg); say(msg); return;
+      setDictStatus(msg); return;
     }
     browserRec = new SR(); browserRec.interimResults = true; browserRec.continuous = false;
     browserRec.lang = SPEECH_LANGS[lang] || lang || "en-US";
@@ -705,7 +743,7 @@
           : code === "no-speech"
             ? "Dictation heard no speech. Try again closer to the microphone."
             : "Dictation stopped: " + code + ".";
-      setDictStatus(msg); say(msg);
+      setDictStatus(msg);
     };
     function browserRecLang(l) { return SPEECH_LANGS[l] || l; }
     try {
@@ -757,7 +795,7 @@
         : name === "NotFoundError"
           ? "No microphone was found on this device."
           : "Microphone could not start: " + ((e && e.message) || name || e) + ".";
-      setDictStatus(msg); say(msg);
+      setDictStatus(msg);
     });
   });
 
@@ -773,7 +811,7 @@
       thinking=pair[0];
       try{localStorage.setItem("av-thinking",thinking);}catch(e){}
       paintThinking(); thinkMenu.classList.remove("open"); thinkBtn.setAttribute("aria-expanded","false");
-      say("Thinking: "+pair[1]+(thinking==="off"?"":". Sent to the endpoint; only models that support thinking use it — SmolLM2/Qwen2.5-Coder in the local lineup do not."));
+      setStatus("Thinking: "+pair[1]+(thinking==="off"?"":". Only models that support thinking use it."));
     });
     thinkMenu.appendChild(b);
   });
@@ -801,19 +839,21 @@
       if(history.length) all.push({at:new Date().toISOString(),messages:history});
       localStorage.setItem("av-chats",JSON.stringify(all.slice(-20)));
     }catch(e){}
-    history=[]; saveHistory(); log.innerHTML=""; say("New chat. Previous chat saved in History.");
+    history=[]; saveHistory(); log.innerHTML=""; input.value="";
+    try{sessionStorage.removeItem("av-chat-draft");}catch(e){}
+    setStatus("New chat. Previous chat saved in History."); refreshPanelSize();
   });
   panel.querySelector("#av-history-btn").addEventListener("click",function(){
     var all=[]; try{all=JSON.parse(localStorage.getItem("av-chats")||"[]");}catch(e){}
-    if(!all.length){ say("History: no saved chats yet. Current chat is kept on this device ("+history.length+" messages)."); return; }
-    say("History: "+all.length+" saved chat(s) on this device. Latest: "+
+    if(!all.length){ setStatus("History: no saved chats yet. Current chat is kept on this device ("+history.length+" messages)."); return; }
+    setStatus("History: "+all.length+" saved chat(s) on this device. Latest: "+
       all.slice(-3).map(function(c){return c.at.slice(0,10)+" ("+c.messages.length+" msgs)";}).join(", ")+
       ". Type a number 1-"+all.length+" in chat with History mode? Use Export to save a copy.");
     var pick=window.prompt("Restore saved chat number 1-"+all.length+" (blank = cancel):","");
     var n=parseInt(pick,10);
     if(n>=1&&n<=all.length){
       history=all[n-1].messages.slice(); saveHistory(); log.innerHTML="";
-      history.forEach(function(h){say(h.t,h.me,true);}); translateChat();
+      history.forEach(function(h){say(h.t,h.me,true);}); translateChat(); refreshPanelSize();
     }
   });
   panel.querySelector("#av-memory-btn").addEventListener("click",function(){
@@ -821,7 +861,7 @@
     var next=window.prompt("Memory kept on this device and sent with requests (blank clears):",cur);
     if(next===null) return;
     try{localStorage.setItem("av-memory",next);}catch(e){}
-    say(next?"Memory saved on this device.":"Memory cleared.");
+    setStatus(next?"Memory saved on this device.":"Memory cleared.");
   });
   function transcript(){
     return history.map(function(h){return (h.me?"You: ":"Agent Vahagn: ")+h.t;}).join("\n\n");
@@ -829,15 +869,15 @@
   panel.querySelector("#av-share").addEventListener("click",function(){
     var text=transcript()||"Agent Vahagn — "+location.href;
     if(navigator.share){ navigator.share({title:"Agent Vahagn chat",text:text,url:location.href}).catch(function(){}); }
-    else if(navigator.clipboard){ navigator.clipboard.writeText(text).then(function(){say("Chat copied — paste it anywhere to share.");}); }
-    else say("Share unavailable in this browser. Use Export.");
+    else if(navigator.clipboard){ navigator.clipboard.writeText(text).then(function(){setStatus("Chat copied — paste it anywhere to share.");}); }
+    else setStatus("Share unavailable in this browser. Use Export.");
   });
   panel.querySelector("#av-export").addEventListener("click",function(){
     var blob=new Blob(["# Agent Vahagn chat\n\n"+transcript()+"\n"],{type:"text/markdown"});
     var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
     a.download="agent-vahagn-chat.md"; a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-    say("Exported agent-vahagn-chat.md");
+    setStatus("Exported agent-vahagn-chat.md");
   });
   var canvasBox=panel.querySelector("#av-canvas"), canvasBody=panel.querySelector("#av-canvas-body");
   function openCanvas(code,lang){
@@ -854,19 +894,20 @@
         canvasBody.appendChild(fr2);
       }
     }
-    canvasBox.scrollIntoView({block:"nearest"});
+    refreshPanelSize(); canvasBox.scrollIntoView({block:"nearest"});
   }
   panel.querySelector("#av-canvas-btn").addEventListener("click",function(){
     canvasBox.classList.toggle("open");
     if(canvasBox.classList.contains("open")&&!canvasBody.children.length)
       canvasBody.textContent="Canvas is empty. Run/preview a code block or open one here.";
+    refreshPanelSize();
   });
-  panel.querySelector("#av-canvas-close").addEventListener("click",function(){canvasBox.classList.remove("open");});
+  panel.querySelector("#av-canvas-close").addEventListener("click",function(){canvasBox.classList.remove("open");refreshPanelSize();});
   log.addEventListener("click",function(e){
     var btn=e.target.closest("[data-av-act]"); if(!btn) return;
     var pre=btn.closest(".av-msg").querySelector("pre"); if(!pre) return;
     var code=pre.textContent, lang=pre.dataset.lang||"";
-    if(btn.dataset.avAct==="copy"&&navigator.clipboard) navigator.clipboard.writeText(code).then(function(){say("Code copied.");});
+    if(btn.dataset.avAct==="copy"&&navigator.clipboard) navigator.clipboard.writeText(code).then(function(){setStatus("Code copied.");});
     if(btn.dataset.avAct==="run"||btn.dataset.avAct==="canvas") openCanvas(code,lang);
   });
 
@@ -874,7 +915,7 @@
   var stopBtn=panel.querySelector("#av-stop");
   stopBtn.addEventListener("click",function(){ if(aborter) aborter.abort(); });
   panel.querySelector("#av-regen").addEventListener("click",function(){
-    if(!lastUserText){ say("Nothing to regenerate yet."); return; }
+    if(!lastUserText){ setStatus("Nothing to regenerate yet."); return; }
     sendMessage(lastUserText,true);
   });
 
@@ -908,7 +949,7 @@
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
     var url=mode==="Generate"?endpoint("#av-hf"):endpoint("#av-api");
-    if(mode==="Act"&&!endpoint("#av-mcp")&&!url){ say("Act mode: no MCP/API endpoint set in Settings, so nothing ran."); return; }
+    if(mode==="Act"&&!endpoint("#av-mcp")&&!url){ setStatus("Act mode: no MCP/API endpoint set in Settings, so nothing ran."); return; }
     if(!url){
       var reply=mode==="Generate"
         ? "Generate ("+panel.querySelector("#av-gen-kind").value+"): set an HF endpoint in Settings. Nothing was sent, no fake media."
@@ -916,10 +957,10 @@
           (searchOn?", online search on":"")+(deep?", deep research on":"")+
           (thinking!=="off"?", thinking "+thinking:"")+
           ". Model/endpoint not connected yet, so no fake answer. Set a Chat API endpoint in Settings.";
-      say(reply); speak(reply); return;
+      setStatus(reply); speak(reply); return;
     }
     if(mode==="Act"&&!window.confirm("Approve sending this Act request to the configured endpoint?")){
-      say("Act cancelled by you. Nothing sent."); return;
+      setStatus("Act cancelled by you. Nothing sent."); return;
     }
     var payload={
       mode:mode, model:modelSel.value, message:text, stream:true,
@@ -984,7 +1025,7 @@
       var msg=(err&&err.name==="AbortError")?("Stopped."+(acc?" Partial reply kept above.":"")):("Send failed: "+err.message);
       if(acc){ updateMsg(out,acc); history.push({t:acc,me:false}); saveHistory(); }
       else updateMsg(out,msg);
-      if(acc) say(msg);
+      if(acc) setStatus(msg);
     });
   }
 
@@ -995,6 +1036,7 @@
     if (text) say(text, true);
     input.value = "";
     try { sessionStorage.removeItem("av-chat-draft"); } catch (e) {}
+    refreshPanelSize();
     sendMessage(text,false);
   });
 })();
