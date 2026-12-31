@@ -73,23 +73,85 @@
   wrap.appendChild(btn); wrap.appendChild(vol);
   document.body.appendChild(wrap);
   var audio = null;
+  /* Music continuity across tabs: each tab is a new page, so the on/off
+     state and playback position are saved in sessionStorage and restored
+     on the next page. If the browser blocks audible autoplay there, the
+     track keeps playing muted at the right position and unmutes on the
+     visitor's first click or key press on that page. */
+  var musicState = null;
+  try { musicState = JSON.parse(sessionStorage.getItem("music-state") || "null"); } catch (e) {}
+  function saveMusicState() {
+    if (!audio) return;
+    try {
+      sessionStorage.setItem("music-state", JSON.stringify({
+        on: !audio.paused && !audio.muted,
+        pos: audio.currentTime || 0,
+        at: Date.now()
+      }));
+    } catch (e) {}
+  }
   function ensureAudio() {
     if (audio) return true;
     if (!window.BG_MUSIC) return false;
     audio = new Audio(window.BG_MUSIC);
     audio.loop = true;
     audio.volume = savedVol / 100;
+    if (musicState && musicState.pos > 0) {
+      var resumeAt = musicState.pos;
+      if (musicState.on && musicState.at) {
+        resumeAt += Math.min(30, (Date.now() - musicState.at) / 1000);
+      }
+      audio.addEventListener("loadedmetadata", function () {
+        if (audio.duration && isFinite(audio.duration)) {
+          try { audio.currentTime = resumeAt % audio.duration; } catch (e) {}
+        }
+      });
+    }
+    var lastSave = 0;
+    audio.addEventListener("timeupdate", function () {
+      var now = Date.now();
+      if (now - lastSave > 1000) { lastSave = now; saveMusicState(); }
+    });
+    window.addEventListener("pagehide", saveMusicState);
     return true;
+  }
+  function armFirstGestureUnmute() {
+    function unmute() {
+      document.removeEventListener("pointerdown", unmute, true);
+      document.removeEventListener("keydown", unmute, true);
+      if (audio && !audio.paused && audio.muted && musicState && musicState.on) {
+        audio.muted = false;
+        audio.volume = Number(vol.value) / 100;
+        btn.textContent = "♪ Music: on (tap to pause)";
+        saveMusicState();
+      }
+    }
+    document.addEventListener("pointerdown", unmute, true);
+    document.addEventListener("keydown", unmute, true);
   }
   var autoTries = 0;
   var autoTimer = setInterval(function () {
     autoTries++;
     if (ensureAudio()) {
       clearInterval(autoTimer);
-      audio.muted = true;
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () {});
-      btn.textContent = "♪ Music: muted (tap to unmute)";
+      if (musicState && musicState.on) {
+        /* Visitor already turned music on: try to continue audibly. */
+        audio.muted = false;
+        var p = audio.play();
+        btn.textContent = "♪ Music: on (tap to pause)";
+        if (p && p.catch) p.catch(function () {
+          audio.muted = true;
+          var p2 = audio.play();
+          if (p2 && p2.catch) p2.catch(function () {});
+          btn.textContent = "♪ Music: muted (tap to unmute)";
+          armFirstGestureUnmute();
+        });
+      } else {
+        audio.muted = true;
+        var p3 = audio.play();
+        if (p3 && p3.catch) p3.catch(function () {});
+        btn.textContent = "♪ Music: muted (tap to unmute)";
+      }
     } else if (autoTries > 60) clearInterval(autoTimer);
   }, 500);
   btn.addEventListener("click", function () {
@@ -103,6 +165,8 @@
       audio.pause();
       btn.textContent = "♪ Music: paused (tap to play)";
     }
+    if (musicState) musicState.on = !audio.paused && !audio.muted;
+    saveMusicState();
   });
   vol.addEventListener("input", function () {
     savedVol = Number(vol.value);
