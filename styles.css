@@ -302,7 +302,7 @@ header,footer{border:0!important}
    background video/poster itself. Readability = bright text + shadow. */
 html,body{background:#05070f!important}
 body::before,body::after{display:none!important;content:none!important}
-*:not(html):not(body):not(.logo):not(.bg-poster):not(.bg-poster-fill):not(.bg-scene):not(nav a):not(#lang-select):not(#lang-menu):not(#music-player):not(#music-track-menu):not(#font-size-control):not(#bg-toggle):not(#back-to-top):not(.tip):not(.logo .tip),
+*:not(html):not(body):not(.logo):not(.bg-poster):not(.bg-poster-fill):not(.bg-scene):not(nav a):not(#lang-select):not(#lang-menu):not(#music-player):not(#music-track-menu):not(#font-size-control):not(#bg-toggle):not(#back-to-top):not(.tip):not(.logo .tip):not(.cc-panel):not(.cc-model):not(#compat-checker),
 *:not(.logo)::before,*:not(.logo)::after{
   background:transparent!important;background-image:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
@@ -717,3 +717,15 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
   header nav{scrollbar-width:none!important}
   header nav::-webkit-scrollbar{display:none!important}
 }
+
+/* Compatibility checker: one solid glossy panel, readable rows */
+#compat-checker{max-width:860px;margin:28px auto!important;padding:0 16px}
+.cc-panel{background:linear-gradient(180deg,rgba(28,47,99,.96),rgba(10,20,51,.97))!important;border:2px solid rgba(232,185,62,.85)!important;border-radius:20px!important;padding:22px 24px!important;color:#fff!important;box-shadow:0 14px 40px rgba(0,0,0,.65)!important;text-align:left!important}
+.cc-panel h3,.cc-panel h4{color:#ffd97a!important}
+.cc-row{display:flex!important;justify-content:space-between!important;gap:18px!important;padding:8px 0!important;border-bottom:1px solid rgba(255,255,255,.14)!important}
+.cc-k{color:#cfe0ff!important;white-space:nowrap}
+.cc-v{color:#fff!important;text-align:right;font-weight:700}
+.cc-sub{display:block;color:#9fb6dd!important;font-weight:400;font-size:.78rem}
+.cc-model{background:rgba(255,255,255,.06)!important;border:1px solid rgba(232,185,62,.45)!important;border-radius:14px!important;padding:14px 16px!important;margin:10px 0!important}
+.cc-reason,.cc-need,.cc-foot,.cc-hint{color:#dbe7ff!important}
+@media (max-width:640px){.cc-row{flex-direction:column!important;gap:2px!important}.cc-v{text-align:left}}
