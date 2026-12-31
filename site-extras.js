@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20261231localmodels").then(function(r){r.update();}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20261231autovoice").then(function(r){r.update();}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -135,6 +135,22 @@
        saved language applies on load. */
     location.reload();
   }
+  /* Auto-detected voice language (Arin 2026-12-31): update selector,
+     storage and direction WITHOUT reload — a reload would kill the
+     hands-free voice loop. Page text keeps its current translation
+     until next load; chat UI/voice/RTL switch immediately. Manual
+     selector choice still reloads via chooseLang and overrides. */
+  window.__avSetSiteLang = function (code) {
+    var ok = LANGS.some(function (o) { return o[0] === code; });
+    if (!ok || code === saved) return saved;
+    saved = code;
+    sel.textContent = langName(code) + " \u25be";
+    try { localStorage.setItem("site-lang", code); } catch (e) {}
+    document.cookie = "googtrans=/en/" + code + ";path=/";
+    applyDir(code);
+    document.documentElement.lang = code;
+    return saved;
+  };
   if (saved !== "en") { setTimeout(function () { applyLang(saved); }, 300);
     setTimeout(function () { applyLang(saved); }, 1800); }
   var gs = document.createElement("script");
@@ -578,4 +594,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var l=document.createElement("script");l.src="local-models.js?v=20261231localmodels";l.onload=l.onerror=function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231localmodels";s.defer=true;document.body.appendChild(s);};document.body.appendChild(l);})();
+(function(){var l=document.createElement("script");l.src="local-models.js?v=20261231autovoice";l.onload=l.onerror=function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231autovoice";s.defer=true;document.body.appendChild(s);};document.body.appendChild(l);})();

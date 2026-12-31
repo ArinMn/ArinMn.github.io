@@ -819,11 +819,12 @@
     if (window.__avMusicControl) window.__avMusicControl.pauseForDictation();
   }
   function resumeMusicAfterSpeech() {
+    if (typeof voiceMode !== "undefined" && voiceMode) return; /* stay paused whole voice session */
     if (window.__avMusicControl) window.__avMusicControl.resumeAfterDictation();
   }
   /* Real distinct male/female server voice (Worker /tts, Aura en/es).
      Returns true when server audio is playing; false -> browser. */
-  function speakServer(spoken, lang, want, force) {
+  function speakServer(spoken, lang, want, force, done) {
     var base = String(lang || "").toLowerCase().split("-")[0];
     if (base !== "en" && base !== "es" && base !== "ar") return Promise.resolve(false);
     if (typeof fetch === "undefined") return Promise.resolve(false);
@@ -841,33 +842,42 @@
         serverAudio = new Audio(URL.createObjectURL(blob));
         var label = (want === "male" ? "Male" : want === "female" ? "Female" : "Server") +
           " server voice (" + voiceName + ")";
-        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); };
-        serverAudio.onerror = function () { resumeMusicAfterSpeech(); };
+        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); if (done) done(); };
+        serverAudio.onerror = function () { resumeMusicAfterSpeech(); if (done) done(); };
         setVoiceStatus(label + " — speaking…");
         return serverAudio.play().then(function () { return true; })
-          .catch(function () { resumeMusicAfterSpeech(); return false; });
+          .catch(function () { resumeMusicAfterSpeech(); if (done) done(); return false; });
       });
     }).catch(function () { return false; });
   }
-  function speak(text, force) {
-    if (!force && !talkBox.checked) return;
-    /* Server voice (en/es) works even without browser speechSynthesis;
-       speakBrowser reports unavailability only if server also fails. */
-    var lang = siteLang(), want = genderSel.value;
-    /* Translate first, but never let a slow/blocked translator make
-       Test voice silently do nothing — fall back to the original. */
-    var translated = Promise.race([
-      translateText(text, lang),
-      new Promise(function (res) { setTimeout(function () { res(text); }, 2500); })
-    ]).catch(function () { return text; });
-    translated.then(function (spoken) {
-      if (!force && !talkBox.checked) return;
-      speakKokoro(spoken || text, lang, want).then(function (playedLocal) {
-        if (playedLocal) return;
-      speakServer(spoken || text, lang, want, force).then(function (played) {
-        if (played) return;
-        speakBrowser(spoken, lang, want, force);
-      });
+  function speak(text, force, langOverride) {
+    /* Returns a promise resolving when speech ENDS (or fails), so the
+       hands-free voice loop never listens while speaking (echo).
+       langOverride = detected language for reply talk-back. */
+    return new Promise(function (resolve) {
+      var finished = false;
+      function done() { if (!finished) { finished = true; resolve(); } }
+      /* Safety: never hang the voice loop on a stuck utterance. */
+      setTimeout(done, 120000);
+      if (!force && !talkBox.checked) { done(); return; }
+      var lang = langOverride || siteLang(), want = genderSel.value;
+      /* Translate first, but never let a slow/blocked translator make
+         Test voice silently do nothing — fall back to the original.
+         Reply already in detected language: translateText is a no-op
+         pass when it cannot improve it. */
+      var translated = Promise.race([
+        translateText(text, lang),
+        new Promise(function (res) { setTimeout(function () { res(text); }, 2500); })
+      ]).catch(function () { return text; });
+      translated.then(function (spoken) {
+        if (!force && !talkBox.checked) { done(); return; }
+        speakKokoro(spoken || text, lang, want, done).then(function (playedLocal) {
+          if (playedLocal) return;
+          speakServer(spoken || text, lang, want, force, done).then(function (played) {
+            if (played) return;
+            speakBrowser(spoken, lang, want, force, done);
+          });
+        });
       });
     });
   }
@@ -884,7 +894,7 @@
     ja: { male: "jm_kumo", female: "jf_alpha", any: "jf_alpha" },
     zh: { male: "zm_yunjian", female: "zf_xiaobei", any: "zf_xiaobei" }
   };
-  function speakKokoro(spoken, lang, want) {
+  function speakKokoro(spoken, lang, want, done) {
     var base = String(lang || "").toLowerCase().split("-")[0];
     if (!window.__avLocalModels || !window.__avLocalModels.isLoaded("kokoro") ||
         !KOKORO_VOICES[base]) return Promise.resolve(false);
@@ -907,17 +917,18 @@
         try { if (serverAudio) serverAudio.pause(); } catch (e) {}
         serverAudio = new Audio(URL.createObjectURL(new Blob([wav.buffer], { type: "audio/wav" })));
         var label = "Local Kokoro voice (" + voice + ")";
-        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); };
-        serverAudio.onerror = function () { resumeMusicAfterSpeech(); };
+        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); if (done) done(); };
+        serverAudio.onerror = function () { resumeMusicAfterSpeech(); if (done) done(); };
         setVoiceStatus(label + " — speaking…");
         return serverAudio.play().then(function () { return true; })
-          .catch(function () { resumeMusicAfterSpeech(); return false; });
+          .catch(function () { resumeMusicAfterSpeech(); if (done) done(); return false; });
       }).catch(function () { return false; });
   }
-  function speakBrowser(spoken, lang, want, force) {
+  function speakBrowser(spoken, lang, want, force, done) {
       if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
         setVoiceStatus("Voice is not available in this browser and server voice was unavailable.");
         if (force) setStatus("Voice test: speech is not available in this browser.");
+        if (done) done();
         return;
       }
       try {
@@ -932,10 +943,11 @@
           started = true;
           setVoiceStatus(describeVoice(v, lang, want).replace(/\.$/, "") + " — speaking…");
         };
-        u.onend = function () { resumeMusicAfterSpeech(); setVoiceStatus(describeVoice(v, lang, want)); };
+        u.onend = function () { resumeMusicAfterSpeech(); setVoiceStatus(describeVoice(v, lang, want)); if (done) done(); };
         u.onerror = function (ev) {
           var err = (ev && ev.error) || "unknown";
           resumeMusicAfterSpeech();
+          if (done) done();
           if (err === "interrupted" || err === "canceled") return;
           setVoiceStatus("Voice error: " + err + ". Check device volume and text-to-speech settings.");
           if (force) setStatus("Voice test failed: " + err + ". Check device volume and text-to-speech settings.");
@@ -961,6 +973,7 @@
         resumeMusicAfterSpeech();
         setVoiceStatus("Voice error: " + (e && e.message ? e.message : e));
         if (force) setStatus("Voice test failed: " + (e && e.message ? e.message : e));
+        if (done) done();
       }
   }
   panel.querySelector("#av-test-voice").addEventListener("click", function () {
@@ -1073,134 +1086,203 @@
     if (window.__avMusicControl) window.__avMusicControl.pauseForDictation();
   }
   function resumeMusicAfterDictation() {
+    if (voiceMode) return; /* endVoiceMode clears voiceMode first, then resumes */
     if (window.__avMusicControl) window.__avMusicControl.resumeAfterDictation();
   }
   function stopStream() {
     if (mediaTimer) { clearTimeout(mediaTimer); mediaTimer = null; }
     if (mediaStream) { mediaStream.getTracks().forEach(function (t) { t.stop(); }); mediaStream = null; }
   }
-  function insertTranscript(text, lang) {
+  /* ---- Auto-language hands-free voice (Arin 2026-12-31) ----
+     Press 🎤 once: listen in ANY language (Whisper auto-detect, no
+     forced selector language), silence ends the turn, transcript
+     auto-sends (no second 🎤 press, no Send press), answer talks
+     back in the detected language, then listening resumes. Tap ⏹
+     to end voice mode. Music pauses for the whole voice session and
+     resumes after only if it was playing. Never listens while
+     speaking (echo). Manual typing/Send unchanged outside voice. */
+  var LANG_NAME_TO_CODE = { english: "en", armenian: "hy", persian: "fa", farsi: "fa",
+    spanish: "es", french: "fr", german: "de", russian: "ru", arabic: "ar",
+    chinese: "zh-CN", mandarin: "zh-CN", cantonese: "zh-CN", japanese: "ja",
+    hindi: "hi", portuguese: "pt", italian: "it", korean: "ko", turkish: "tr",
+    dutch: "nl", polish: "pl", ukrainian: "uk", vietnamese: "vi", thai: "th" };
+  var SELECTOR_LANGS = ["en","hy","fa","es","fr","de","ru","ar","zh-CN","ja",
+    "hi","pt","it","ko","tr","nl","pl","uk","vi","th"];
+  function normalizeDetectedLang(value) {
+    var v = String(value || "").trim().toLowerCase().replace(/_/g, "-");
+    if (!v) return "";
+    if (v === "zh" || v.indexOf("zh-") === 0) return "zh-CN";
+    var base = v.split("-")[0];
+    if (SELECTOR_LANGS.indexOf(base) >= 0) return base;
+    return LANG_NAME_TO_CODE[v] || "";
+  }
+  function setActiveLanguage(code) {
+    code = normalizeDetectedLang(code);
+    if (!code) return siteLang();
+    if (window.__avSetSiteLang) window.__avSetSiteLang(code);
+    else { try { localStorage.setItem("site-lang", code); } catch (e) {} }
+    applyChatDir();
+    /* lastLang interval in translate section also fires; call now so
+       reply/voice use the detected language immediately. */
+    if (typeof translateChat === "function") translateChat();
+    if (typeof fillVoices === "function") fillVoices();
+    return code;
+  }
+  var voiceMode = false, voiceFailures = 0, voiceGen = 0;
+  var micBtn = panel.querySelector("#av-mic");
+  function paintMic() {
+    micBtn.textContent = voiceMode ? "⏹" : "🎤";
+    micBtn.title = voiceMode ? "End voice mode" : "Voice mode — speak any language";
+    micBtn.setAttribute("aria-label", micBtn.title);
+    micBtn.classList.toggle("listening", voiceMode);
+  }
+  function endVoiceMode(msg) {
+    if (!voiceMode) return;
+    voiceMode = false; voiceGen++;
+    if (mediaRec && mediaRec.state !== "inactive") { try { mediaRec.stop(); } catch (e) {} }
+    if (browserRec) { try { browserRec.stop(); } catch (e) {} browserRec = null; }
+    stopStream(); paintMic();
+    resumeMusicAfterDictation();
+    setDictStatus(msg || "Voice mode ended.");
+  }
+  function voiceTurnDone(gen) {
+    /* After answer speech ends (or an error): keep listening. */
+    if (!voiceMode || gen !== voiceGen) return;
+    setTimeout(function () {
+      if (voiceMode && gen === voiceGen) listenOnce(gen);
+    }, 350);
+  }
+  function onVoiceTranscript(text, detectedRaw, gen) {
     var clean = String(text || "").trim();
-    if (!clean) { setDictStatus("Dictation heard no words (" + lang + "). Try again closer to the microphone."); return; }
-    input.value = (input.value ? input.value.replace(/\s+$/, "") + " " : "") + clean;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    setDictStatus("Dictation inserted (" + lang + "). Press Send.");
-    input.focus();
+    if (!voiceMode || gen !== voiceGen) return;
+    if (!clean) {
+      voiceFailures++;
+      if (voiceFailures >= 3) { endVoiceMode("Voice mode ended — no speech heard. Tap 🎤 to try again."); return; }
+      setDictStatus("Heard no words. Listening again — speak any language…");
+      voiceTurnDone(gen); return;
+    }
+    voiceFailures = 0;
+    var lang = setActiveLanguage(detectedRaw) || siteLang();
+    say(clean, true);
+    input.value = "";
+    try { sessionStorage.removeItem("av-chat-draft"); } catch (e) {}
+    refreshPanelSize();
+    setDictStatus("Heard (" + lang + ") — answering…");
+    /* sendMessage is defined below; hoisted function declaration. */
+    Promise.resolve(sendMessage(clean, false, false, { lang: lang, voiceLoop: true }))
+      .catch(function () {})
+      .then(function () { voiceTurnDone(gen); });
+  }
+  function onVoiceError(msg, gen, fatal) {
+    if (!voiceMode || gen !== voiceGen) return;
+    voiceFailures++;
+    if (fatal || voiceFailures >= 3) { endVoiceMode(msg); return; }
+    setDictStatus(msg + " Listening again…");
+    voiceTurnDone(gen);
   }
   var WHISPER_LANG_NAMES = { en: "english", hy: "armenian", fa: "persian", es: "spanish",
     fr: "french", de: "german", ru: "russian", ar: "arabic", "zh-CN": "chinese", ja: "japanese",
     hi: "hindi", pt: "portuguese", it: "italian", ko: "korean", tr: "turkish", nl: "dutch",
     pl: "polish", uk: "ukrainian", vi: "vietnamese", th: "thai" };
-  function sendAudioLocalWhisper(blob, lang, btn) {
-    setDictStatus("Transcribing " + lang + " dictation locally (Whisper tiny)…");
-    var AC = window.AudioContext || window.webkitAudioContext;
-    blob.arrayBuffer().then(function (buf) {
-      var ctx = new AC();
-      return ctx.decodeAudioData(buf).then(function (decoded) {
-        var frames = Math.ceil(decoded.duration * 16000);
-        var off = new OfflineAudioContext(1, frames, 16000);
-        var src = off.createBufferSource(); src.buffer = decoded;
-        src.connect(off.destination); src.start();
-        return off.startRendering();
-      }).then(function (rendered) {
-        return window.__avLocalModels.transcribe(
-          rendered.getChannelData(0), WHISPER_LANG_NAMES[lang]);
-      });
-    }).then(function (text) {
-      insertTranscript(text, lang);
-    }).catch(function (e) {
-      setDictStatus("Local Whisper dictation failed: " + (e.message || e) +
-        ". Nothing was transcribed; unload Whisper to use cloud dictation.");
-    }).then(function () {
-      btn.classList.remove("listening");
-      resumeMusicAfterDictation();
-    });
-  }
-  function sendAudioToWorker(blob, mime, lang, btn) {
+  function transcribeBlob(blob, mime, gen) {
     if (window.__avLocalModels && window.__avLocalModels.isLoaded("whisper-tiny")) {
-      sendAudioLocalWhisper(blob, lang, btn); return;
+      /* Local Whisper tiny: no reliable auto-detect in this runtime;
+         use active language honestly, cloud Whisper auto-detects. */
+      var lang = siteLang();
+      setDictStatus("Transcribing locally (Whisper tiny, " + lang + ")…");
+      var AC = window.AudioContext || window.webkitAudioContext;
+      blob.arrayBuffer().then(function (buf) {
+        var ctx = new AC();
+        return ctx.decodeAudioData(buf).then(function (decoded) {
+          var frames = Math.ceil(decoded.duration * 16000);
+          var off = new OfflineAudioContext(1, frames, 16000);
+          var src = off.createBufferSource(); src.buffer = decoded;
+          src.connect(off.destination); src.start();
+          return off.startRendering();
+        }).then(function (rendered) {
+          return window.__avLocalModels.transcribe(
+            rendered.getChannelData(0), WHISPER_LANG_NAMES[lang]);
+        });
+      }).then(function (text) { onVoiceTranscript(text, lang, gen); })
+        .catch(function (e) {
+          onVoiceError("Local Whisper failed: " + (e.message || e) + ".", gen);
+        });
+      return;
     }
     var ext = mime.indexOf("mp4") >= 0 ? "m4a" : mime.indexOf("ogg") >= 0 ? "ogg" : "webm";
     var fd = new FormData();
     fd.append("file", blob, "dictation." + ext);
-    fd.append("language", lang === "zh-CN" ? "zh" : lang);
+    fd.append("language", "auto"); /* Whisper auto-detects spoken language */
     fd.append("task", "transcribe");
-    setDictStatus("Transcribing " + lang + " dictation…");
+    setDictStatus("Transcribing — detecting language…");
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var fetchTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 90000) : null;
     fetch(VOICE_ENDPOINT + "/stt", { method: "POST", body: fd,
       signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
-        if (r.ok && data && data.ok) { insertTranscript(data.text, lang); return; }
+        if (r.ok && data && data.ok) {
+          onVoiceTranscript(data.text, data.language || data.detected_language, gen);
+          return;
+        }
         var err = (data && data.error) || {};
-        var msg = err.message || ("Dictation failed: HTTP " + r.status + ". Nothing was transcribed.");
-        setDictStatus(msg);
+        onVoiceError(err.message || ("Dictation failed: HTTP " + r.status + "."), gen);
       });
     }).catch(function (e) {
-      var msg = (e && e.name === "AbortError")
-        ? "Dictation timed out. Nothing was transcribed. Try again."
-        : "Dictation service unreachable (" + (e && e.message ? e.message : e) + "). Nothing was transcribed.";
-      setDictStatus(msg);
-    }).then(function () {
-      if (fetchTimer) clearTimeout(fetchTimer);
-      btn.classList.remove("listening");
-      resumeMusicAfterDictation();
-    });
+      onVoiceError((e && e.name === "AbortError")
+        ? "Dictation timed out."
+        : "Dictation service unreachable (" + (e && e.message ? e.message : e) + ").", gen);
+    }).then(function () { if (fetchTimer) clearTimeout(fetchTimer); });
   }
-  function startBrowserDictation(btn, lang) {
+  function startBrowserVoice(gen) {
+    /* Fallback only where recording is unavailable. Browser
+       recognition cannot auto-detect; it uses the active language
+       and says so honestly. Silence end = recognition onend. */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      var msg = "Dictation unavailable: this browser cannot record audio and has no speech recognition.";
-      setDictStatus(msg); resumeMusicAfterDictation(); return;
+      endVoiceMode("Voice unavailable: this browser cannot record audio and has no speech recognition.");
+      return;
     }
+    var lang = siteLang();
     browserRec = new SR(); browserRec.interimResults = true; browserRec.continuous = false;
     browserRec.lang = SPEECH_LANGS[lang] || lang || "en-US";
-    var base = input.value, heard = "";
+    var heard = "";
     browserRec.onresult = function (e) {
       heard = ""; for (var i = 0; i < e.results.length; i++) heard += e.results[i][0].transcript;
-      input.value = base + heard;
     };
     browserRec.onend = function () {
-      browserRec = null; btn.classList.remove("listening");
-      resumeMusicAfterDictation();
-      if (heard.trim()) setDictStatus("Dictation inserted (" + lang + "). Press Send.");
-      else setDictStatus("Dictation heard no words (" + browserRecLang(lang) + "). Browser recognition may not support this language.");
-      input.focus();
+      browserRec = null;
+      if (!voiceMode || gen !== voiceGen) return;
+      onVoiceTranscript(heard, lang, gen);
     };
     browserRec.onerror = function (e) {
       var code = (e && e.error) || "unknown";
-      var msg = code === "language-not-supported"
-        ? "Browser dictation does not support " + browserRec.lang + ". Recording dictation needs a browser with microphone recording."
-        : code === "not-allowed" || code === "service-not-allowed"
-          ? "Microphone permission was denied. Allow microphone access for this site, then tap 🎤 again."
-          : code === "no-speech"
-            ? "Dictation heard no speech. Try again closer to the microphone."
-            : "Dictation stopped: " + code + ".";
-      setDictStatus(msg);
-      resumeMusicAfterDictation();
+      if (code === "aborted") return;
+      onVoiceError(code === "not-allowed" || code === "service-not-allowed"
+        ? "Microphone permission was denied. Allow microphone access for this site, then tap 🎤."
+        : code === "language-not-supported"
+          ? "Browser recognition does not support " + browserRec.lang + "."
+          : "Dictation stopped: " + code + ".", gen,
+        code === "not-allowed" || code === "service-not-allowed");
     };
-    function browserRecLang(l) { return SPEECH_LANGS[l] || l; }
     try {
-      btn.classList.add("listening"); browserRec.start();
-      setDictStatus("Listening (" + browserRec.lang + ", browser recognition)… tap 🎤 again to stop.");
+      browserRec.start();
+      setDictStatus("Listening (" + browserRec.lang + ", browser recognition — no auto-detect)… tap ⏹ to end.");
     } catch (e) {
-      browserRec = null; btn.classList.remove("listening");
-      setDictStatus("Dictation could not start: " + (e && e.message ? e.message : e));
-      resumeMusicAfterDictation();
+      browserRec = null;
+      onVoiceError("Dictation could not start: " + (e && e.message ? e.message : e), gen, true);
     }
   }
-  panel.querySelector("#av-mic").addEventListener("click", function () {
-    var btn = this;
-    if (mediaRec && mediaRec.state !== "inactive") { mediaRec.stop(); return; }
-    if (browserRec) { browserRec.stop(); return; }
-    pauseMusicForDictation();
-    var lang = applyChatDir();
+  function listenOnce(gen) {
+    if (!voiceMode || gen !== voiceGen) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
         typeof MediaRecorder === "undefined") {
-      startBrowserDictation(btn, lang); return;
+      startBrowserVoice(gen); return;
     }
-    setDictStatus("Asking for microphone permission…");
+    setDictStatus("Listening — speak any language… tap ⏹ to end.");
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      if (!voiceMode || gen !== voiceGen) {
+        stream.getTracks().forEach(function (t) { t.stop(); }); return;
+      }
       mediaStream = stream; mediaChunks = [];
       var mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
         .filter(function (m) { return !MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(m); })[0] || "";
@@ -1209,33 +1291,73 @@
       var usedMime = mediaRec.mimeType || mime || "audio/webm";
       mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) mediaChunks.push(e.data); };
       mediaRec.onerror = function (e) {
-        stopStream(); mediaRec = null; btn.classList.remove("listening");
-        setDictStatus("Recording failed: " + ((e && e.error && e.error.message) || "unknown error") + ".");
-        resumeMusicAfterDictation();
+        stopStream(); mediaRec = null;
+        onVoiceError("Recording failed: " + ((e && e.error && e.error.message) || "unknown error") + ".", gen);
       };
       mediaRec.onstop = function () {
         var blob = new Blob(mediaChunks, { type: usedMime });
-        mediaRec = null; stopStream(); btn.classList.remove("listening");
-        if (!blob.size) { setDictStatus("Recording was empty. Tap 🎤, speak, then tap 🎤 again."); resumeMusicAfterDictation(); return; }
-        sendAudioToWorker(blob, usedMime, lang, btn);
+        mediaRec = null; stopStream();
+        if (!voiceMode || gen !== voiceGen) return;
+        if (!blob.size) { onVoiceTranscript("", "", gen); return; }
+        transcribeBlob(blob, usedMime, gen);
       };
       mediaRec.start();
-      btn.classList.add("listening");
-      setDictStatus("Listening (" + lang + ")… tap 🎤 again to stop and transcribe.");
+      setDictStatus("Listening — speak any language… tap ⏹ to end.");
+      /* Silence / end-of-speech: RMS level via AnalyserNode. Speech
+         above threshold, then ~1.6s quiet ends the turn. No speech
+         in 15s ends the turn (loop retries, then stops). 60s cap. */
+      var startedAt = Date.now(), speechAt = 0, quietSince = 0;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      var actx = null, analyser = null;
+      try {
+        actx = new AC();
+        var srcNode = actx.createMediaStreamSource(stream);
+        analyser = actx.createAnalyser(); analyser.fftSize = 2048;
+        srcNode.connect(analyser);
+      } catch (e) { analyser = null; }
+      var levelData = analyser ? new Uint8Array(analyser.fftSize) : null;
+      var tick = setInterval(function () {
+        if (!mediaRec || mediaRec.state === "inactive" || !voiceMode || gen !== voiceGen) {
+          clearInterval(tick);
+          if (actx) { try { actx.close(); } catch (e) {} }
+          return;
+        }
+        var now = Date.now();
+        if (now - startedAt > 60000) { mediaRec.stop(); return; }
+        if (!analyser) return; /* cap only; user taps ⏹ */
+        analyser.getByteTimeDomainData(levelData);
+        var sum = 0;
+        for (var i = 0; i < levelData.length; i++) {
+          var v = (levelData[i] - 128) / 128; sum += v * v;
+        }
+        var rms = Math.sqrt(sum / levelData.length);
+        if (rms > 0.035) { speechAt = now; quietSince = 0; }
+        else if (speechAt && now - speechAt > 1600) { mediaRec.stop(); }
+        else if (!speechAt && now - startedAt > 15000) { mediaRec.stop(); }
+      }, 120);
       mediaTimer = setTimeout(function () {
         if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
-      }, 60000);
+      }, 65000);
     }).catch(function (e) {
       var name = (e && e.name) || "";
-      var msg = name === "NotAllowedError" || name === "SecurityError"
-        ? "Microphone permission was denied. Allow microphone access for this site, then tap 🎤 again."
-        : name === "NotFoundError"
-          ? "No microphone was found on this device."
-          : "Microphone could not start: " + ((e && e.message) || name || e) + ".";
-      setDictStatus(msg);
-      resumeMusicAfterDictation();
+      var fatal = name === "NotAllowedError" || name === "SecurityError" || name === "NotFoundError";
+      onVoiceError(name === "NotAllowedError" || name === "SecurityError"
+        ? "Microphone permission was denied. Allow microphone access for this site, then tap 🎤."
+        : name === "NotFoundError" ? "No microphone was found on this device."
+        : "Microphone could not start: " + ((e && e.message) || name || e) + ".", gen, fatal);
     });
+  }
+  micBtn.addEventListener("click", function () {
+    if (voiceMode) { endVoiceMode("Voice mode ended."); return; }
+    voiceMode = true; voiceFailures = 0;
+    var gen = ++voiceGen;
+    pauseMusicForDictation();
+    panel.classList.add("open");
+    paintMic(); refreshPanelSize();
+    /* Talk-back is part of voice mode even if checkbox was off. */
+    listenOnce(gen);
   });
+  paintMic();
 
   /* ---- Extras: thinking popup, history/memory, canvas, share/export,
      streaming + stop/regenerate, search citations, generation media ---- */
@@ -1394,44 +1516,43 @@
       (j.choices&&j.choices[0]&&((j.choices[0].message&&j.choices[0].message.content)||(j.choices[0].delta&&j.choices[0].delta.content)))||"";
   }
 
-  function sendMessage(text,isRegen,actApproved){
+  function sendMessage(text,isRegen,actApproved,opts){ opts=opts||{}; var replyLang=opts.lang||siteLang();
     if(text&&!isRegen) lastUserText=text;
     var localId=modelSel.value;
     if(window.__avLocalModels&&window.__avLocalModels.isLoaded(localId)&&
        localId!=="whisper-tiny"&&localId!=="kokoro"&&mode!=="Generate"){
-      var lmsgs=history.slice(-12).map(function(h){return {role:h.me?"user":"assistant",content:h.t};});
+      var lmsgs=[{role:"system",content:"Reply in the language with code "+replyLang+" unless the user asks otherwise."}]
+        .concat(history.slice(-12).map(function(h){return {role:h.me?"user":"assistant",content:h.t};}));
       if(text&&(!lmsgs.length||lmsgs[lmsgs.length-1].content!==text||lmsgs[lmsgs.length-1].role!=="user"))
         lmsgs.push({role:"user",content:text});
       var lout=say("…"); history.pop(); saveHistory();
       setStatus("Thinking locally ("+localId+") on this device…");
-      window.__avLocalModels.generate(lmsgs).then(function(acc){
+      return window.__avLocalModels.generate(lmsgs).then(function(acc){
         acc=acc||"(empty reply from local model)";
         updateMsg(lout,acc); history.push({t:acc,me:false}); saveHistory(); translateEl(lout);
         setStatus("Local model answered on this device. Nothing was sent to the cloud.");
-        speak(acc.slice(0,600));
+        return speak(acc.slice(0,600), !!opts.voiceLoop, replyLang);
       }).catch(function(err){
         updateMsg(lout,"Local model failed: "+err.message+" Nothing was sent to the cloud.");
         setStatus("Local model failed: "+err.message);
       });
-      return;
     }
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
     /* Generate: custom HF endpoint if set, else Worker /generate. */
     var url=mode==="Generate"?(endpoint("#av-hf")||(VOICE_ENDPOINT+"/generate")):(endpoint("#av-api")||(VOICE_ENDPOINT+"/chat"));
     if(mode==="Act"&&!actApproved){
-      themedConfirm("Approve sending this Act request to the configured endpoint?").then(function(ok){
-        if(ok) sendMessage(text,isRegen,true);
-        else setStatus("Act cancelled by you. Nothing sent.");
+      return themedConfirm("Approve sending this Act request to the configured endpoint?").then(function(ok){
+        if(ok) return sendMessage(text,isRegen,true,opts);
+        setStatus("Act cancelled by you. Nothing sent.");
       });
-      return;
     }
     var msgs=history.slice(-20).map(function(h){return {role:h.me?"user":"assistant",content:h.t};});
     if(text&&(!msgs.length||msgs[msgs.length-1].content!==text||msgs[msgs.length-1].role!=="user"))
       msgs.push({role:"user",content:text});
     var payload={
       mode:mode, model:modelSel.value, message:text, messages:msgs, stream:true,
-      language:siteLang(), thinking:thinking,
+      language:replyLang, thinking:thinking,
       web_search:searchOn||undefined,
       search_endpoint:endpoint("#av-search-url")||undefined,
       deep_research:deep||undefined,
@@ -1450,7 +1571,7 @@
     aborter=("AbortController" in window)?new AbortController():null;
     stopBtn.classList.add("on");
     var acc="", finalJson=null;
-    fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Accept":"text/event-stream, application/json"},
+    return fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Accept":"text/event-stream, application/json"},
       body:JSON.stringify(payload),signal:aborter?aborter.signal:undefined})
     .then(function(r){
       if(!r.ok) return r.text().then(function(t){
@@ -1489,7 +1610,7 @@
       updateMsg(out,acc);
       history.push({t:acc,me:false}); saveHistory(); translateEl(out);
       if(finalJson){ renderCitations(finalJson.citations||finalJson.sources); renderMedia(finalJson); }
-      speak(acc.slice(0,600));
+      return speak(acc.slice(0,600), !!opts.voiceLoop, replyLang);
     })
     .catch(function(err){
       stopBtn.classList.remove("on"); aborter=null;
