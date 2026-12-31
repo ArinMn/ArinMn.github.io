@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=4").then(function(r){r.update();}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20261231phase2").then(function(r){r.update();}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -77,7 +77,7 @@
         if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         var par = n.parentElement;
         if (!par || /^(SCRIPT|STYLE|TEXTAREA)$/.test(par.tagName)) return NodeFilter.FILTER_REJECT;
-        if (par.closest("#lang-menu,#lang-select,#music-player,#font-size-control,#bg-toggle,#av-chat,#av-chat-launcher")) return NodeFilter.FILTER_REJECT;
+        if (par.closest("#lang-menu,#lang-select,#music-player,#font-size-control,#bg-toggle,#av-chat,#av-chat-launcher,#av-share-cluster,#av-offline-toast")) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -366,5 +366,150 @@
 })();
 
 
+
+/* Phase 2 (2026-12-31): compact share/star/install cluster (buttons
+   only, nothing posted), PWA install prompt, honest offline note,
+   download notify mailto. No signup storage anywhere. */
+(function () {
+  "use strict";
+  var SITE = "https://arinmn.github.io";
+  var TEXT = "Meet Agent Vahagn \u2014 The Dragon-Slayer. AI Agent by Arin. Try the website chat with voice in 20 languages: https://arinmn.github.io Download: https://arinmn.github.io/downloads.html";
+  var T = encodeURIComponent(TEXT), U = encodeURIComponent(SITE + "/");
+  var LINKS = [
+    ["Share on X", "https://twitter.com/intent/tweet?text=" + T],
+    ["Share on Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + U + "&quote=" + T],
+    ["Share on LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url=" + U],
+    ["Share on WhatsApp", "https://wa.me/?text=" + T],
+    ["Share on Telegram", "https://t.me/share/url?url=" + U + "&text=" + T],
+    ["Share on Reddit", "https://www.reddit.com/submit?url=" + U + "&title=" + T],
+    ["Pin on Pinterest", "https://pinterest.com/pin/create/button/?url=" + U +
+      "&media=" + encodeURIComponent(SITE + "/assets/icon-512.png") + "&description=" + T],
+    ["Share by Email", "mailto:?subject=" + encodeURIComponent("Meet Agent Vahagn \u2014 The Dragon-Slayer. AI Agent by Arin") + "&body=" + T]
+  ];
+  var cluster = document.createElement("div");
+  cluster.id = "av-share-cluster";
+  var panel = document.createElement("div");
+  panel.id = "av-share-panel"; panel.setAttribute("role", "menu");
+  panel.setAttribute("aria-label", "Share Agent Vahagn");
+  LINKS.forEach(function (l) {
+    var a = document.createElement("a");
+    a.href = l[1]; a.textContent = l[0];
+    if (l[1].indexOf("mailto:") !== 0) { a.target = "_blank"; a.rel = "noopener"; }
+    panel.appendChild(a);
+  });
+  var copyBtn = document.createElement("button");
+  copyBtn.type = "button"; copyBtn.textContent = "Copy link";
+  copyBtn.addEventListener("click", function () {
+    function done() { copyBtn.textContent = "Link copied \u2713"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(TEXT).then(done).catch(function () { window.prompt("Copy this link:", TEXT); });
+    } else window.prompt("Copy this link:", TEXT);
+  });
+  panel.appendChild(copyBtn);
+  if (navigator.share) {
+    var natBtn = document.createElement("button");
+    natBtn.type = "button"; natBtn.textContent = "Share\u2026";
+    natBtn.addEventListener("click", function () {
+      navigator.share({ title: "Agent Vahagn", text: TEXT, url: SITE + "/" }).catch(function () {});
+    });
+    panel.appendChild(natBtn);
+  }
+  var star = document.createElement("a");
+  star.href = "https://github.com/ArinMn/ArinMn.github.io";
+  star.target = "_blank"; star.rel = "noopener";
+  star.textContent = "\u2605 Star on GitHub";
+  panel.appendChild(star);
+  var installBtn = document.createElement("button");
+  installBtn.type = "button"; installBtn.id = "av-install-btn";
+  installBtn.textContent = "\u2b07 Install app";
+  panel.appendChild(installBtn);
+  var note = document.createElement("div");
+  note.className = "av-offline-note";
+  note.textContent = "Offline: cached pages open without internet; chat, voice and music need a connection.";
+  panel.appendChild(note);
+  var toggle = document.createElement("button");
+  toggle.type = "button"; toggle.id = "av-share-toggle";
+  toggle.textContent = "\u2197"; toggle.title = "Share Agent Vahagn";
+  toggle.setAttribute("aria-label", "Share Agent Vahagn");
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.addEventListener("click", function () {
+    var open = panel.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (panel.classList.contains("open") && !cluster.contains(e.target)) {
+      panel.classList.remove("open"); toggle.setAttribute("aria-expanded", "false");
+    }
+  }, true);
+  cluster.appendChild(panel); cluster.appendChild(toggle);
+  document.body.appendChild(cluster);
+  /* Footer star/share/install row (compact, in flow, no overlay). */
+  var foot = document.querySelector("footer .wrap") || document.querySelector("footer");
+  var footInstall = null;
+  if (foot && !foot.querySelector(".av-footer-links")) {
+    var row = document.createElement("p");
+    row.className = "av-footer-links";
+    var fs = document.createElement("a");
+    fs.href = star.href; fs.target = "_blank"; fs.rel = "noopener";
+    fs.textContent = "\u2605 Star on GitHub";
+    var fsh = document.createElement("button");
+    fsh.type = "button"; fsh.textContent = "\u2197 Share";
+    fsh.addEventListener("click", function () {
+      panel.classList.add("open"); toggle.setAttribute("aria-expanded", "true");
+      toggle.focus();
+    });
+    footInstall = document.createElement("button");
+    footInstall.type = "button"; footInstall.textContent = "\u2b07 Install app";
+    footInstall.style.display = "none";
+    row.appendChild(fs); row.appendChild(fsh); row.appendChild(footInstall);
+    foot.appendChild(row);
+  }
+  /* PWA install: only when the browser offers it. */
+  var deferredPrompt = null;
+  function showInstall(show) {
+    installBtn.style.display = show ? "block" : "none";
+    if (footInstall) footInstall.style.display = show ? "" : "none";
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferredPrompt = e; showInstall(true);
+  });
+  window.addEventListener("appinstalled", function () { deferredPrompt = null; showInstall(false); });
+  function doInstall() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () { deferredPrompt = null; showInstall(false); }).catch(function () {});
+  }
+  installBtn.addEventListener("click", doInstall);
+  if (footInstall) footInstall.addEventListener("click", doInstall);
+  /* Honest offline/online note. */
+  var toast = document.createElement("div");
+  toast.id = "av-offline-toast"; toast.setAttribute("role", "status");
+  document.body.appendChild(toast);
+  var toastTimer = null;
+  function showToast(msg, sticky) {
+    toast.textContent = msg; toast.style.display = "block";
+    if (toastTimer) clearTimeout(toastTimer);
+    if (!sticky) toastTimer = setTimeout(function () { toast.style.display = "none"; }, 4000);
+  }
+  window.addEventListener("offline", function () {
+    showToast("You are offline. Cached pages still open; chat and voice need internet.", true);
+  });
+  window.addEventListener("online", function () { showToast("Back online.", false); });
+  if (!navigator.onLine) showToast("You are offline. Cached pages still open; chat and voice need internet.", true);
+  /* Download notify (downloads.html): opens visitor's email app to
+     the Contact email; nothing stored on this site. */
+  var notifyForm = document.getElementById("av-notify-form");
+  if (notifyForm) {
+    notifyForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = (document.getElementById("av-notify-email") || {}).value || "";
+      var body = "Hi Arin,\n\nPlease notify me when Agent Vahagn downloads go live.\n" +
+        "My email: " + email + "\nDownload page: https://arinmn.github.io/downloads.html\n";
+      location.href = "mailto:arin.menasakanian@yahoo.com?subject=" +
+        encodeURIComponent("Notify me: Agent Vahagn download") + "&body=" + encodeURIComponent(body);
+    });
+  }
+})();
+
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231chatwire";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231phase2";s.defer=true;document.body.appendChild(s);})();

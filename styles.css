@@ -931,3 +931,40 @@ header nav a{font-size:clamp(8px,2.3vw,14px)!important;padding:4px 1px!important
   bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
 #back-to-top{right:calc(6px + env(safe-area-inset-right,0px))!important;
   bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}
+
+/* Phase 2 (2026-12-31): compact share/star/install cluster, footer
+   links, download notify. Fixed cluster sits above the right
+   bottom controls, small, so the background stays visible. */
+#av-share-cluster{position:fixed;right:calc(6px + env(safe-area-inset-right,0px));
+  bottom:calc(174px + env(safe-area-inset-bottom,0px));z-index:2147483000;
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#av-share-toggle{width:38px;height:38px;border-radius:50%;cursor:pointer;
+  border:2px solid rgba(232,185,62,.9);color:#ffd97a;-webkit-text-fill-color:#ffd97a;
+  background:linear-gradient(180deg,#1c2f63,#0a1433);font-size:17px;font-weight:800;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(0,0,0,.55)}
+#av-share-toggle:hover{color:#2fd8e8;-webkit-text-fill-color:#2fd8e8}
+#av-share-panel{display:none;flex-direction:column;gap:4px;width:178px;padding:8px;
+  border-radius:16px;border:2px solid rgba(232,185,62,.9);
+  background:linear-gradient(180deg,#1c2f63,#0a1433);
+  box-shadow:0 14px 36px rgba(0,0,0,.7);max-height:calc(100dvh - 230px);overflow-y:auto;scrollbar-width:none}
+#av-share-panel.open{display:flex}
+#av-share-panel a,#av-share-panel button{display:block;text-align:left;cursor:pointer;
+  border:1px solid rgba(232,185,62,.55);border-radius:999px;padding:5px 11px;
+  background:rgba(255,255,255,.07);color:#fff;-webkit-text-fill-color:#fff;
+  font-size:13px;font-weight:700;text-decoration:none}
+#av-share-panel a:hover,#av-share-panel button:hover{color:#2fd8e8;-webkit-text-fill-color:#2fd8e8}
+#av-share-panel .av-offline-note{font-size:11.5px;line-height:1.35;color:#b9c6ee;padding:2px 4px 0}
+#av-install-btn{display:none}
+#av-offline-toast{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(116px + env(safe-area-inset-bottom,0px));z-index:2147483001;display:none;
+  max-width:min(92vw,480px);padding:7px 14px;border-radius:999px;text-align:center;
+  border:2px solid rgba(232,185,62,.9);background:linear-gradient(180deg,#1c2f63,#0a1433);
+  color:#ffd97a;font-size:13px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.65)}
+.av-footer-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.av-footer-links a,.av-footer-links button{border:1px solid rgba(232,185,62,.7);border-radius:999px;
+  padding:5px 12px;background:rgba(255,255,255,.07);color:#ffd97a;-webkit-text-fill-color:#ffd97a;
+  font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.av-notify-form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}
+.av-notify-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.av-notify-form input[type=email]{border:2px solid rgba(232,185,62,.75);border-radius:10px;
+  background:#0a1433;color:#fff;padding:8px 10px;font-size:14px;min-width:min(260px,72vw)}

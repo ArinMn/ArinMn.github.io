@@ -2,12 +2,13 @@
    Caches only the small app shell. Background videos and music load
    from GitHub Releases and are deliberately NOT cached. */
 "use strict";
-var CACHE = "agent-vahagn-shell-v5";
+var CACHE = "agent-vahagn-shell-v6-phase2";
 var SHELL = [
   "/", "/index.html", "/agent-vahagn.html", "/features.html",
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",
   "/changelog.html", "/404.html", "/styles.css", "/anim.js",
-  "/site-extras.js", "/manifest.webmanifest"
+  "/site-extras.js", "/agent-chat.js", "/manifest.webmanifest",
+  "/assets/icon-192.png", "/assets/icon-512.png"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

@@ -124,6 +124,14 @@
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:1!important}",
     "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:1 1 auto!important;min-height:0!important}",
     "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:auto!important;max-height:62dvh!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:62dvh!important}}",
+    "#av-chips{display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px 2px;flex:0 0 auto}",
+    "#av-chips:empty,#av-chips.av-hide{display:none}",
+    "#av-chips button{border:1px solid rgba(232,185,62,.8);background:rgba(255,255,255,.07);color:#ffd97a;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}",
+    "#av-chips button:hover{color:#2fd8e8;border-color:#2fd8e8}",
+    "#av-status-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:#8a94b8;box-shadow:0 0 6px rgba(255,255,255,.35)}",
+    "#av-status-dot.av-ok{background:#37e08b;box-shadow:0 0 8px rgba(55,224,139,.8)}",
+    "#av-status-dot.av-warn{background:#f0b93e;box-shadow:0 0 8px rgba(240,185,62,.8)}",
+    "#av-chat input[type=email]{background:#101f49;color:#fff;border:2px solid rgba(232,185,62,.75);border-radius:10px;padding:6px;max-width:100%}",
     "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
   ].join("\n");
   document.head.appendChild(css);
@@ -135,18 +143,27 @@
   var panel = document.createElement("section");
   panel.id = "av-chat"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Agent Vahagn chat");
   panel.innerHTML =
-    "<header class='av-topbar'><span class='av-title'>Agent Vahagn</span>" +
+    "<header class='av-topbar'><span class='av-title'>Agent Vahagn</span><span id='av-status-dot' role='status' aria-label='Checking Agent Vahagn Cloud status' title='Checking Agent Vahagn Cloud status…'></span>" +
     "<select id='av-model' aria-label='Model'></select>" +
     "<select id='av-mode' aria-label='Mode'></select>" +
     "<button type='button' class='av-topbtn' id='av-new' title='New chat'>＋ New</button>" +
     "<button type='button' class='av-topbtn' id='av-history-btn' title='History'>History</button>" +
     "<button type='button' class='av-topbtn' id='av-settings-btn' title='Settings' aria-label='Settings' aria-expanded='false'>⚙</button>" +
     "<button type='button' class='av-topbtn' id='av-close' aria-label='Close chat'>✕</button></header>" +
-    "<div id='av-log' aria-live='polite'></div><div id='av-attach'></div>" +
+    "<div id='av-log' aria-live='polite'></div>" +
+    "<div id='av-chips' aria-label='Try asking'>" +
+    "<button type='button' data-av-prompt='What is Agent Vahagn?'>What is Agent Vahagn?</button>" +
+    "<button type='button' data-av-prompt='Write a poem'>Write a poem</button>" +
+    "<button type='button' data-av-prompt='Explain AI simply'>Explain AI simply</button>" +
+    "<button type='button' data-av-prompt='Help me code'>Help me code</button></div>" +
+    "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
     "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings</div>" +
     "<div class='av-row'><button type='button' id='av-load'>Load model</button></div>" +
-    "<div class='av-toolbar'><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
+    "<div class='av-toolbar'><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share chat link</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
+    "<div class='av-row'><label>Download notify (Coming Soon) <input type='email' id='av-notify-email' placeholder='you@example.com' autocomplete='email'></label>" +
+    "<button type='button' id='av-notify-btn'>Notify me</button>" +
+    "<span>Opens your email app to Arin; nothing is stored here. <a href='https://arinmn.github.io/downloads.html' target='_blank' rel='noopener'>Downloads</a></span></div>" +
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
     "<span id='av-thinking-menu' role='menu' aria-label='Thinking level'></span></span>" +
@@ -244,7 +261,7 @@
     mode = modeSel.value;
     if (mode === "Code" || mode === "Plan") modelSel.value = "cloud-code";
     if (mode === "Chat" || mode === "Act" || mode === "Generate") modelSel.value = "cloud-chat";
-    setStatus("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via HF endpoint in Settings." :
+    setStatus("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via Agent Vahagn Cloud (or your HF endpoint in Settings)." :
       mode === "Act" ? " — you will be asked to approve before anything is sent to MCP/API." : ""));
   });
   var settingsBox = panel.querySelector("#av-settings");
@@ -280,6 +297,10 @@
     }
     return out;
   }
+  var chipsBox = panel.querySelector("#av-chips");
+  function refreshChips() {
+    if (chipsBox) chipsBox.classList.toggle("av-hide", !!(log && log.children.length));
+  }
   function say(text, mine, restoring) {
     var d = document.createElement("div"); d.className = "av-msg" + (mine ? " me" : "");
     d.dataset.avOrig = text; d.innerHTML = renderMarkdown(text);
@@ -289,7 +310,7 @@
       eb.addEventListener("click",function(){ input.value=d.dataset.avOrig; input.focus(); });
       tb.appendChild(eb); d.appendChild(tb);
     }
-    log.appendChild(d); log.scrollTop = log.scrollHeight;
+    log.appendChild(d); log.scrollTop = log.scrollHeight; refreshChips();
     if (!restoring) { history.push({ t: text, me: !!mine }); saveHistory(); }
     refreshPanelSize();
     translateEl(d);
@@ -843,7 +864,7 @@
       if(history.length) all.push({at:new Date().toISOString(),messages:history});
       localStorage.setItem("av-chats",JSON.stringify(all.slice(-20)));
     }catch(e){}
-    history=[]; saveHistory(); log.innerHTML=""; input.value="";
+    history=[]; saveHistory(); log.innerHTML=""; input.value=""; refreshChips();
     try{sessionStorage.removeItem("av-chat-draft");}catch(e){}
     setStatus("New chat. Previous chat saved in History."); refreshPanelSize();
   });
@@ -857,7 +878,7 @@
     var n=parseInt(pick,10);
     if(n>=1&&n<=all.length){
       history=all[n-1].messages.slice(); saveHistory(); log.innerHTML="";
-      history.forEach(function(h){say(h.t,h.me,true);}); translateChat(); refreshPanelSize();
+      history.forEach(function(h){say(h.t,h.me,true);}); translateChat(); refreshChips(); refreshPanelSize();
     }
   });
   panel.querySelector("#av-memory-btn").addEventListener("click",function(){
@@ -871,10 +892,20 @@
     return history.map(function(h){return (h.me?"You: ":"Agent Vahagn: ")+h.t;}).join("\n\n");
   }
   panel.querySelector("#av-share").addEventListener("click",function(){
-    var text=transcript()||"Agent Vahagn — "+location.href;
-    if(navigator.share){ navigator.share({title:"Agent Vahagn chat",text:text,url:location.href}).catch(function(){}); }
-    else if(navigator.clipboard){ navigator.clipboard.writeText(text).then(function(){setStatus("Chat copied — paste it anywhere to share.");}); }
-    else setStatus("Share unavailable in this browser. Use Export.");
+    /* Encode transcript in the URL hash; anyone opening the link
+       sees this chat. Nothing is uploaded or stored server-side. */
+    var base=location.origin+location.pathname;
+    var link=base;
+    if(history.length){
+      var json=JSON.stringify(history.slice(-50));
+      var bytes=new TextEncoder().encode(json), bin="";
+      bytes.forEach(function(b){ bin+=String.fromCharCode(b); });
+      link=base+"#chat="+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }
+    if(link.length>60000){ setStatus("Chat is too long for a share link. Use Export instead."); return; }
+    if(navigator.share){ navigator.share({title:"Agent Vahagn chat",text:"Agent Vahagn chat",url:link}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(link).then(function(){setStatus("Chat link copied \u2014 anyone opening it sees this chat.");}); }
+    else window.prompt("Copy this chat link:",link);
   });
   panel.querySelector("#av-export").addEventListener("click",function(){
     var blob=new Blob(["# Agent Vahagn chat\n\n"+transcript()+"\n"],{type:"text/markdown"});
@@ -952,11 +983,8 @@
     if(text&&!isRegen) lastUserText=text;
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
-    var url=mode==="Generate"?endpoint("#av-hf"):(endpoint("#av-api")||(VOICE_ENDPOINT+"/chat"));
-    if(!url){
-      var reply="Generate ("+panel.querySelector("#av-gen-kind").value+"): set an HF endpoint in Settings. Nothing was sent, no fake media.";
-      setStatus(reply); speak(reply); return;
-    }
+    /* Generate: custom HF endpoint if set, else Worker /generate. */
+    var url=mode==="Generate"?(endpoint("#av-hf")||(VOICE_ENDPOINT+"/generate")):(endpoint("#av-api")||(VOICE_ENDPOINT+"/chat"));
     if(mode==="Act"&&!window.confirm("Approve sending this Act request to the configured endpoint?")){
       setStatus("Act cancelled by you. Nothing sent."); return;
     }
@@ -969,7 +997,7 @@
       web_search:searchOn||undefined,
       search_endpoint:endpoint("#av-search-url")||undefined,
       deep_research:deep||undefined,
-      generate:mode==="Generate"?{kind:panel.querySelector("#av-gen-kind").value}:undefined,
+      generate:mode==="Generate"?{kind:panel.querySelector("#av-gen-kind").value,prompt:text}:undefined,
       memory:memoryNotes()||undefined,
       history:history.slice(-20),
       mcp_endpoint:endpoint("#av-mcp")||undefined,
@@ -1033,6 +1061,85 @@
       if(acc) setStatus(msg);
     });
   }
+
+  /* Demo prompt chips: empty state only, vanish after first message.
+     Labels translate with the chat UI; the original prompt is sent
+     and the bubble itself is translated for display. */
+  if (chipsBox) chipsBox.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-av-prompt]"); if (!b) return;
+    input.value = b.getAttribute("data-av-prompt");
+    var form = panel.querySelector("#av-form");
+    if (form.requestSubmit) form.requestSubmit();
+    else form.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+  refreshChips();
+  /* Download notify from chat settings: mailto to Contact email. */
+  panel.querySelector("#av-notify-btn").addEventListener("click", function () {
+    var email = panel.querySelector("#av-notify-email").value.trim();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      setStatus("Enter a valid email, or leave it blank and just send from your email app."); return;
+    }
+    var body = "Hi Arin,\n\nPlease notify me when Agent Vahagn downloads go live.\n" +
+      (email ? "My email: " + email + "\n" : "") +
+      "Download page: https://arinmn.github.io/downloads.html\n";
+    location.href = "mailto:arin.menasakanian@yahoo.com?subject=" +
+      encodeURIComponent("Notify me: Agent Vahagn download") + "&body=" + encodeURIComponent(body);
+  });
+  /* Status dot: Worker /health (chat/voice/search flags). */
+  var statusDot = panel.querySelector("#av-status-dot");
+  function checkHealth() {
+    if (!statusDot || !window.fetch) return;
+    fetch(VOICE_ENDPOINT + "/health", { headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
+      .then(function (j) {
+        var svc = j.services || j.features || j;
+        function flag() {
+          for (var i = 0; i < arguments.length; i++)
+            if (svc[arguments[i]] !== undefined) return !!svc[arguments[i]];
+          return null;
+        }
+        var parts = [["Chat", flag("chat", "chat_ok")], ["Voice", flag("voice", "stt", "tts")],
+                     ["Search", flag("search", "web_search")]];
+        var known = parts.filter(function (p) { return p[1] !== null; });
+        var allOk = j.ok !== false && known.every(function (p) { return p[1]; });
+        var label = "Agent Vahagn Cloud: " + (known.length
+          ? parts.map(function (p) { return p[0] + " " + (p[1] === null ? "?" : p[1] ? "on" : "off"); }).join(" \u00b7 ")
+          : (j.ok === false ? "unavailable" : "online"));
+        statusDot.className = allOk ? "av-ok" : "av-warn";
+        statusDot.title = label; statusDot.setAttribute("aria-label", label);
+      })
+      .catch(function () {
+        statusDot.className = "av-warn";
+        var label = "Agent Vahagn Cloud: unreachable (offline or Worker down)";
+        statusDot.title = label; statusDot.setAttribute("aria-label", label);
+      });
+  }
+  checkHealth();
+  setInterval(checkHealth, 90000);
+  launcher.addEventListener("click", checkHealth);
+  /* Shared chat link: #chat=<base64url transcript> loads on open. */
+  (function loadSharedChat() {
+    var m = /[#&]chat=([A-Za-z0-9_-]+)/.exec(location.hash || "");
+    if (!m || m[1].length > 120000) return;
+    try {
+      var b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var shared = JSON.parse(new TextDecoder().decode(bytes));
+      if (!Array.isArray(shared) || !shared.length) return;
+      shared = shared.filter(function (h) { return h && typeof h.t === "string"; })
+                     .slice(-100).map(function (h) { return { t: h.t.slice(0, 4000), me: !!h.me }; });
+      if (!shared.length) return;
+      if (history.length && JSON.stringify(history) !== JSON.stringify(shared) &&
+          !window.confirm("Open the shared Agent Vahagn chat? It replaces the chat saved on this device (Export first to keep a copy).")) return;
+      history = shared; saveHistory(); log.innerHTML = "";
+      history.forEach(function (h) { say(h.t, h.me, true); });
+      translateChat(); refreshChips(); refreshPanelSize();
+      panel.classList.add("open");
+      setStatus("Shared chat loaded from link.");
+    } catch (e) { setStatus("That shared chat link could not be read."); }
+  })();
 
   panel.querySelector("#av-form").addEventListener("submit", function (e) {
     e.preventDefault();
