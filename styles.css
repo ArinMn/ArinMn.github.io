@@ -302,7 +302,7 @@ header,footer{border:0!important}
    background video/poster itself. Readability = bright text + shadow. */
 html,body{background:#05070f!important}
 body::before,body::after{display:none!important;content:none!important}
-*:not(html):not(body):not(.logo):not(.bg-poster):not(.bg-poster-fill):not(.bg-scene):not(nav a):not(#lang-select):not(#lang-menu):not(#music-player):not(#music-track-menu):not(#font-size-control):not(#bg-toggle):not(#back-to-top):not(.tip):not(.logo .tip):not(.cc-panel):not(.cc-model):not(#compat-checker),
+*:not(html):not(body):not(.logo):not(.bg-poster):not(.bg-poster-fill):not(.bg-scene):not(nav a):not(#lang-select):not(#lang-menu):not(#music-player):not(#music-track-menu):not(#font-size-control):not(#bg-toggle):not(#back-to-top):not(.tip):not(.logo .tip):not(.cc-panel):not(.cc-model):not(#compat-checker):not(#checker-toggle),
 *:not(.logo)::before,*:not(.logo)::after{
   background:transparent!important;background-image:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
@@ -734,3 +734,11 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
 #checker-toggle{position:fixed;left:14px;bottom:132px;z-index:2147483000;width:54px;height:54px;border-radius:50%;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);color:#ffd97a;-webkit-text-fill-color:#ffd97a;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #compat-checker{position:fixed;left:14px;bottom:196px;z-index:2147483001;width:min(560px,calc(100vw - 28px));max-height:62vh;overflow:auto;margin:0!important;padding:0!important}
 #checker-toggle:hover + #compat-checker,#compat-checker:hover{display:block!important}
+
+/* C circle boxed like music; compact panel, no inner scroll */
+#checker-toggle{background:linear-gradient(180deg,#1c2f63,#0a1433)!important;border:2px solid rgba(232,185,62,.95)!important;border-radius:50%!important;color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 24px rgba(0,0,0,.6)!important}
+#compat-checker{width:min(430px,calc(100vw - 28px))!important;max-height:none!important;overflow:visible!important}
+.cc-panel{padding:16px 18px!important;font-size:.88rem!important}
+.cc-row{padding:5px 0!important;font-size:.88rem!important}
+.cc-model{padding:10px 12px!important;margin:8px 0!important}
+.cc-reason,.cc-need,.cc-foot{font-size:.8rem!important;line-height:1.35!important}
