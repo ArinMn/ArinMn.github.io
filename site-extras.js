@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20261231phase2").then(function(r){r.update();}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20261231dictpause").then(function(r){r.update();}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -189,6 +189,48 @@
   try { musicState = JSON.parse(localStorage.getItem("music-state") || "null"); } catch (e) {}
   var wantPaused = false; /* autoplay every load, Arin 2026-12-30 */
   var wantMuted = false; /* autoplay unmuted, Arin rule */
+  /* Dictation hold (Arin 2026-12-31): clicking dictate pauses music
+     immediately; it resumes after dictation/transcription only if it
+     was audibly playing before and the user has not since paused or
+     muted manually. Manual pause/mute/track choices made during
+     dictation are remembered and applied when dictation ends. */
+  var dictationHold = false;
+  var resumeAfterDictation = false;
+  function pauseMusicForDictation() {
+    if (dictationHold) return;
+    dictationHold = true;
+    resumeAfterDictation = !!(audio && !audio.paused && !wantPaused &&
+      !wantMuted && Number(vol.value) > 0);
+    if (audio && !audio.paused) audio.pause();
+    saveMusicState();
+  }
+  function resumeMusicAfterDictation() {
+    if (!dictationHold) return;
+    dictationHold = false;
+    var shouldResume = resumeAfterDictation;
+    resumeAfterDictation = false;
+    if (shouldResume && audio && !wantPaused && !wantMuted &&
+        Number(vol.value) > 0) {
+      audio.muted = false;
+      audio.volume = Number(vol.value) / 100;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    saveMusicState();
+  }
+  window.__avMusicControl = {
+    pauseForDictation: pauseMusicForDictation,
+    resumeAfterDictation: resumeMusicAfterDictation,
+    isDictationHold: function () { return dictationHold; }
+  };
+  /* Pause on the mic press itself, before the click handler asks for
+     microphone permission or starts recording. Capture phase also
+     runs before the first-gesture autoplay handlers below. */
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#av-mic")) {
+      pauseMusicForDictation();
+    }
+  }, true);
   var currentTrack = (musicState && musicState.track >= 1 && musicState.track <= 16) ? musicState.track : 1;
   function saveMusicState() {
     try {
@@ -255,7 +297,7 @@
     function soundOn() {
       document.removeEventListener("pointerdown", soundOn, true);
       document.removeEventListener("keydown", soundOn, true);
-      if (audio && !wantPaused && !wantMuted) {
+      if (audio && !dictationHold && !wantPaused && !wantMuted) {
         audio.muted = false;
         audio.volume = Number(vol.value) / 100;
         var p = audio.play();
@@ -273,6 +315,14 @@
     audio.src = TRACKS[num - 1];
     audio.muted = wantMuted;
     audio.volume = Number(vol.value) / 100;
+    if (dictationHold) {
+      /* Track choice during dictation: load it, stay silent, and
+         play it when dictation ends (unless muted / volume 0). */
+      resumeAfterDictation = !wantMuted && Number(vol.value) > 0;
+      paintButtons();
+      saveMusicState();
+      return;
+    }
     if (pos > 1) {
       audio.addEventListener("loadedmetadata", function once() {
         audio.removeEventListener("loadedmetadata", once);
@@ -312,7 +362,8 @@
   }
   startMusic();
   ["pointerdown","touchstart","keydown","click"].forEach(function(ev){
-    document.addEventListener(ev, function once(){
+    document.addEventListener(ev, function once(e){
+      if (dictationHold || (e.target && e.target.closest && e.target.closest("#av-mic"))) return;
       document.removeEventListener(ev, once, true);
       if (audio && audio.paused && !wantPaused) {
         audio.muted = false;
@@ -325,6 +376,12 @@
   pauseBtn.addEventListener("click", function () {
     ensureAudio();
     wantPaused = !wantPaused;
+    if (dictationHold) {
+      resumeAfterDictation = !wantPaused && !wantMuted && Number(vol.value) > 0;
+      paintButtons();
+      saveMusicState();
+      return;
+    }
     if (wantPaused) audio.pause();
     else {
       if (!audio.src) { playTrack(currentTrack, 0); paintButtons(); return; }
@@ -340,6 +397,12 @@
     ensureAudio();
     wantMuted = !wantMuted;
     audio.muted = wantMuted;
+    if (dictationHold) {
+      resumeAfterDictation = !wantPaused && !wantMuted && Number(vol.value) > 0;
+      paintButtons();
+      saveMusicState();
+      return;
+    }
     if (!wantMuted && !wantPaused) {
       audio.volume = Number(vol.value) / 100;
       var p = audio.play();
@@ -354,6 +417,9 @@
     if (audio) {
       audio.volume = savedVol / 100;
       if (savedVol > 0 && wantMuted) { wantMuted = false; audio.muted = false; paintButtons(); }
+      if (dictationHold) {
+        resumeAfterDictation = !wantPaused && !wantMuted && savedVol > 0;
+      }
     }
   });
   var foot = document.querySelector("footer .wrap") || document.querySelector("footer");
@@ -512,4 +578,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231phase2";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231dictpause";s.defer=true;document.body.appendChild(s);})();

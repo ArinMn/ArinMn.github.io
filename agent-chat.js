@@ -709,6 +709,18 @@
     setStatus(msg);
   }
   var mediaRec = null, mediaStream = null, mediaChunks = [], mediaTimer = null, browserRec = null;
+  /* Music dictation hold (Arin 2026-12-31): pause music the moment
+     dictate is clicked; resume only after dictation/transcription
+     finishes, and only if site-extras recorded it was playing and
+     not manually paused/muted. Every exit path below (success,
+     empty, permission denied, error, cancel/stop, timeout) calls
+     resumeMusicAfterDictation(), which is idempotent. */
+  function pauseMusicForDictation() {
+    if (window.__avMusicControl) window.__avMusicControl.pauseForDictation();
+  }
+  function resumeMusicAfterDictation() {
+    if (window.__avMusicControl) window.__avMusicControl.resumeAfterDictation();
+  }
   function stopStream() {
     if (mediaTimer) { clearTimeout(mediaTimer); mediaTimer = null; }
     if (mediaStream) { mediaStream.getTracks().forEach(function (t) { t.stop(); }); mediaStream = null; }
@@ -728,7 +740,10 @@
     fd.append("language", lang === "zh-CN" ? "zh" : lang);
     fd.append("task", "transcribe");
     setDictStatus("Transcribing " + lang + " dictation…");
-    fetch(VOICE_ENDPOINT + "/stt", { method: "POST", body: fd }).then(function (r) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var fetchTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 90000) : null;
+    fetch(VOICE_ENDPOINT + "/stt", { method: "POST", body: fd,
+      signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (r.ok && data && data.ok) { insertTranscript(data.text, lang); return; }
         var err = (data && data.error) || {};
@@ -736,15 +751,21 @@
         setDictStatus(msg);
       });
     }).catch(function (e) {
-      var msg = "Dictation service unreachable (" + (e && e.message ? e.message : e) + "). Nothing was transcribed.";
+      var msg = (e && e.name === "AbortError")
+        ? "Dictation timed out. Nothing was transcribed. Try again."
+        : "Dictation service unreachable (" + (e && e.message ? e.message : e) + "). Nothing was transcribed.";
       setDictStatus(msg);
-    }).then(function () { btn.classList.remove("listening"); });
+    }).then(function () {
+      if (fetchTimer) clearTimeout(fetchTimer);
+      btn.classList.remove("listening");
+      resumeMusicAfterDictation();
+    });
   }
   function startBrowserDictation(btn, lang) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       var msg = "Dictation unavailable: this browser cannot record audio and has no speech recognition.";
-      setDictStatus(msg); return;
+      setDictStatus(msg); resumeMusicAfterDictation(); return;
     }
     browserRec = new SR(); browserRec.interimResults = true; browserRec.continuous = false;
     browserRec.lang = SPEECH_LANGS[lang] || lang || "en-US";
@@ -755,6 +776,7 @@
     };
     browserRec.onend = function () {
       browserRec = null; btn.classList.remove("listening");
+      resumeMusicAfterDictation();
       if (heard.trim()) setDictStatus("Dictation inserted (" + lang + "). Press Send.");
       else setDictStatus("Dictation heard no words (" + browserRecLang(lang) + "). Browser recognition may not support this language.");
       input.focus();
@@ -769,6 +791,7 @@
             ? "Dictation heard no speech. Try again closer to the microphone."
             : "Dictation stopped: " + code + ".";
       setDictStatus(msg);
+      resumeMusicAfterDictation();
     };
     function browserRecLang(l) { return SPEECH_LANGS[l] || l; }
     try {
@@ -777,12 +800,14 @@
     } catch (e) {
       browserRec = null; btn.classList.remove("listening");
       setDictStatus("Dictation could not start: " + (e && e.message ? e.message : e));
+      resumeMusicAfterDictation();
     }
   }
   panel.querySelector("#av-mic").addEventListener("click", function () {
     var btn = this;
     if (mediaRec && mediaRec.state !== "inactive") { mediaRec.stop(); return; }
     if (browserRec) { browserRec.stop(); return; }
+    pauseMusicForDictation();
     var lang = applyChatDir();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
         typeof MediaRecorder === "undefined") {
@@ -800,11 +825,12 @@
       mediaRec.onerror = function (e) {
         stopStream(); mediaRec = null; btn.classList.remove("listening");
         setDictStatus("Recording failed: " + ((e && e.error && e.error.message) || "unknown error") + ".");
+        resumeMusicAfterDictation();
       };
       mediaRec.onstop = function () {
         var blob = new Blob(mediaChunks, { type: usedMime });
         mediaRec = null; stopStream(); btn.classList.remove("listening");
-        if (!blob.size) { setDictStatus("Recording was empty. Tap 🎤, speak, then tap 🎤 again."); return; }
+        if (!blob.size) { setDictStatus("Recording was empty. Tap 🎤, speak, then tap 🎤 again."); resumeMusicAfterDictation(); return; }
         sendAudioToWorker(blob, usedMime, lang, btn);
       };
       mediaRec.start();
@@ -821,6 +847,7 @@
           ? "No microphone was found on this device."
           : "Microphone could not start: " + ((e && e.message) || name || e) + ".";
       setDictStatus(msg);
+      resumeMusicAfterDictation();
     });
   });
 
