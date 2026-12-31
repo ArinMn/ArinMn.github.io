@@ -469,12 +469,6 @@
     var g = genderOf(v);
     return g === want ? 0 : g === "any" ? 1 : 2;
   }
-  function pitchFor(v, want) {
-    /* Exact-gender voice: natural pitch. Unknown/opposite-gender
-       fallback: shift pitch so Male/Female still sounds different. */
-    if (want === "any" || (v && genderOf(v) === want)) return 1;
-    return want === "male" ? 0.85 : 1.1;
-  }
   function allVoices() {
     try { return ("speechSynthesis" in window && speechSynthesis.getVoices()) || []; }
     catch (e) { return []; }
@@ -494,12 +488,18 @@
   }
   function describeVoice(v, lang, want) {
     if (!("speechSynthesis" in window)) return "Voice is not available in this browser.";
-    if (!v) return "Loading voices… Test voice will use the default browser voice.";
+    if (!v) return "Loading voices… Test voice will use the server voice for English/Spanish, else the default browser voice.";
     var label = v.name + " (" + v.lang + ")";
     if (want === "any") return "Voice: " + label + ".";
     if (genderOf(v) === want) return (want === "male" ? "Male" : "Female") + " voice: " + label + ".";
-    return "No " + want + " voice for this language on this device — using " + label +
-      " with " + (want === "male" ? "lower" : "higher") + " pitch.";
+    /* Arin 2026-12-31: pitch-shifted female still sounded female.
+       Never promise pitch again — English/Spanish use a real distinct
+       server voice; other languages honestly say device limitation. */
+    var base = String(lang || "").toLowerCase().split("-")[0];
+    if (base === "en" || base === "es") return (want === "male" ? "Male" : "Female") +
+      " server voice (real distinct voice) — Test voice and talk-back use it.";
+    return "No " + want + " voice for this language on this device — the browser voice may not sound " +
+      want + ". Server male/female voices currently cover English and Spanish.";
   }
   /* Restore gender/voice/talk-back across selector reload. */
   try {
@@ -557,13 +557,45 @@
     var list = sortedVoices(lang, want);
     return list.filter(function (v) { return v.name === voiceSel.value; })[0] || list[0] || null;
   }
+  var serverAudio = null;
+  function pauseMusicForSpeech() {
+    if (window.__avMusicControl) window.__avMusicControl.pauseForDictation();
+  }
+  function resumeMusicAfterSpeech() {
+    if (window.__avMusicControl) window.__avMusicControl.resumeAfterDictation();
+  }
+  /* Real distinct male/female server voice (Worker /tts, Aura en/es).
+     Returns true when server audio is playing; false -> browser. */
+  function speakServer(spoken, lang, want, force) {
+    var base = String(lang || "").toLowerCase().split("-")[0];
+    if (base !== "en" && base !== "es" && base !== "ar") return Promise.resolve(false);
+    if (typeof fetch === "undefined") return Promise.resolve(false);
+    return fetch(VOICE_ENDPOINT + "/tts", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: String(spoken || "").slice(0, 600), language: base, gender: want })
+    }).then(function (res) {
+      if (!res.ok) return false;
+      var voiceName = res.headers.get("X-Agent-Vahagn-Voice") || "server voice";
+      return res.blob().then(function (blob) {
+        if (!blob.size) return false;
+        try { if (serverAudio) serverAudio.pause(); } catch (e) {}
+        if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+        pauseMusicForSpeech();
+        serverAudio = new Audio(URL.createObjectURL(blob));
+        var label = (want === "male" ? "Male" : want === "female" ? "Female" : "Server") +
+          " server voice (" + voiceName + ")";
+        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); };
+        serverAudio.onerror = function () { resumeMusicAfterSpeech(); };
+        setVoiceStatus(label + " — speaking…");
+        return serverAudio.play().then(function () { return true; })
+          .catch(function () { resumeMusicAfterSpeech(); return false; });
+      });
+    }).catch(function () { return false; });
+  }
   function speak(text, force) {
     if (!force && !talkBox.checked) return;
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      setVoiceStatus("Voice is not available in this browser.");
-      if (force) setStatus("Voice test: speech is not available in this browser.");
-      return;
-    }
+    /* Server voice (en/es) works even without browser speechSynthesis;
+       speakBrowser reports unavailability only if server also fails. */
     var lang = siteLang(), want = genderSel.value;
     /* Translate first, but never let a slow/blocked translator make
        Test voice silently do nothing — fall back to the original. */
@@ -573,20 +605,34 @@
     ]).catch(function () { return text; });
     translated.then(function (spoken) {
       if (!force && !talkBox.checked) return;
+      speakServer(spoken || text, lang, want, force).then(function (played) {
+        if (played) return;
+        speakBrowser(spoken, lang, want, force);
+      });
+    });
+  }
+  function speakBrowser(spoken, lang, want, force) {
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        setVoiceStatus("Voice is not available in this browser and server voice was unavailable.");
+        if (force) setStatus("Voice test: speech is not available in this browser.");
+        return;
+      }
       try {
         var v = pickVoice(lang, want);
         var u = new SpeechSynthesisUtterance(spoken || text);
         if (v) { u.voice = v; u.lang = v.lang; }
         else u.lang = SPEECH_LANGS[lang] || lang || "en-US";
-        u.pitch = pitchFor(v, want); u.rate = 1;
+        u.pitch = 1; u.rate = 1; /* no pitch gender promise (Arin 2026-12-31) */
+        pauseMusicForSpeech();
         var started = false;
         u.onstart = function () {
           started = true;
           setVoiceStatus(describeVoice(v, lang, want).replace(/\.$/, "") + " — speaking…");
         };
-        u.onend = function () { setVoiceStatus(describeVoice(v, lang, want)); };
+        u.onend = function () { resumeMusicAfterSpeech(); setVoiceStatus(describeVoice(v, lang, want)); };
         u.onerror = function (ev) {
           var err = (ev && ev.error) || "unknown";
+          resumeMusicAfterSpeech();
           if (err === "interrupted" || err === "canceled") return;
           setVoiceStatus("Voice error: " + err + ". Check device volume and text-to-speech settings.");
           if (force) setStatus("Voice test failed: " + err + ". Check device volume and text-to-speech settings.");
@@ -609,10 +655,10 @@
           setTimeout(go, 150); /* cancel()+speak() same tick drops speech on Android */
         } else go();
       } catch (e) {
+        resumeMusicAfterSpeech();
         setVoiceStatus("Voice error: " + (e && e.message ? e.message : e));
         if (force) setStatus("Voice test failed: " + (e && e.message ? e.message : e));
       }
-    });
   }
   panel.querySelector("#av-test-voice").addEventListener("click", function () {
     /* Force: test must work even when Talk back is unchecked. The old
