@@ -84,9 +84,9 @@
   dogImg.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;background:transparent";
   dog.insertBefore(dogImg, bubble || null);
   var muteBtn = document.getElementById("dog-sound");
+  if (muteBtn) muteBtn.remove(); /* bark sound removed 2026-12-30: visual Woof bubble only */
   var dx = 80, dy = window.innerHeight - 140; // dog position
   var facing = 1, state = "idle", stateUntil = 0, nextBark = Date.now() + 7000;
-  var audioCtx = null, soundOn = false;
 
   // Keep the speech bubble fully on screen: flip it to the dog's other
   // side when its default side would cross a viewport edge. The dog is
@@ -112,47 +112,14 @@
     setBubble.t = setTimeout(function () { bubble.classList.remove("show"); }, ms || 1400);
   }
 
-  function barkSound() {
-    if (!soundOn || !audioCtx) return;
-    var t = audioCtx.currentTime;
-    [0, 0.22].forEach(function (off) { // two short "woof" bursts, synthesized
-      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(420, t + off);
-      osc.frequency.exponentialRampToValueAtTime(140, t + off + 0.14);
-      gain.gain.setValueAtTime(0.0001, t + off);
-      gain.gain.exponentialRampToValueAtTime(0.12, t + off + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.16);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t + off); osc.stop(t + off + 0.18);
-    });
-  }
 
   function bark() {
     state = "bark"; stateUntil = Date.now() + 900;
     dog.classList.remove("sniffing"); dog.classList.add("barking");
     setBubble("Woof! 🐾", 1300);
-    barkSound();
     nextBark = Date.now() + 9000 + Math.random() * 8000;
   }
 
-  // Sound only after a user click (autoplay rules). Toggle button mutes/unmutes.
-  window.addEventListener("click", function () {
-    if (!audioCtx) {
-      try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        soundOn = true;
-        if (muteBtn) { muteBtn.textContent = "🔊 Robot dog sound: on"; muteBtn.classList.add("show"); }
-        setBubble("Woof! 🐾", 1200); barkSound();
-      } catch (e) { /* no audio — bubble still works */ }
-    }
-  }, { once: false });
-  if (muteBtn) muteBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    soundOn = !soundOn;
-    muteBtn.textContent = soundOn ? "🔊 Robot dog sound: on" : "🔇 Robot dog sound: off";
-    if (soundOn) bark();
-  });
 
   function frame() {
     var now = Date.now();
