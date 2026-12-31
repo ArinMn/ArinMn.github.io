@@ -597,3 +597,14 @@ nav a[aria-current="page"]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 5
   right:14px!important;left:auto!important;top:118px!important;
   border:2px solid rgba(232,185,62,.9)!important;border-radius:20px!important;
   box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7)!important}
+
+/* Music toggle: music symbol only when collapsed; track selector
+   glass background distinct from moving background */
+#music-player{width:52px!important;height:52px!important;border-radius:999px!important;justify-content:flex-start!important}
+#music-player:hover,#music-player:focus-within{width:auto!important;height:auto!important}
+#music-pause{font-size:20px!important}
+#music-track-menu{background:linear-gradient(180deg,rgba(28,47,99,.96),rgba(10,20,51,.96))!important;
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+  border:2px solid rgba(232,185,62,.95)!important;border-radius:20px!important;
+  box-shadow:0 0 22px rgba(47,216,232,.45),0 16px 40px rgba(0,0,0,.75)!important}
+#music-track-menu button{background:rgba(255,255,255,.10)!important}
