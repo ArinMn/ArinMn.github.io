@@ -811,3 +811,8 @@ header nav a{flex:0 1 auto!important;white-space:nowrap!important;padding:8px 16
 /* Title fully see-through incl Agent span, hover only blue gold */
 .logo,.logo .agent,.eyebrow,.tag{opacity:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
 .hero:hover .logo,.hero:hover .logo .agent,.hero:hover .eyebrow,.hero:hover .tag,.logo:hover,.logo:hover .agent{opacity:1!important;color:#7fd4ff!important;-webkit-text-fill-color:#7fd4ff!important;text-shadow:0 0 14px rgba(232,185,62,.95),0 0 34px rgba(232,185,62,.65),0 2px 8px rgba(0,0,0,.7)!important}
+
+/* Footer grouped bottom row, not stacked list */
+footer .cols{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:28px!important;text-align:left!important}
+footer .cols>div{flex:0 1 auto!important}
+@media (max-width:640px){footer .cols{gap:16px!important;justify-content:space-around!important}}
