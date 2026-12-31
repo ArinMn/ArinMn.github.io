@@ -355,14 +355,3 @@
   }
 })();
 
-/* Checker C circle on every tab (Arin 2026-12-30) */
-(function(){
-  var b=document.getElementById("checker-toggle");
-  var c=document.getElementById("compat-checker");
-  if(!b){b=document.createElement("button");b.id="checker-toggle";b.type="button";
-    b.setAttribute("aria-label","Compatibility check");b.textContent="C";document.body.appendChild(b);}
-  if(!c){c=document.createElement("div");c.id="compat-checker";c.style.display="none";document.body.appendChild(c);}
-  if(!document.querySelector('script[src*="checker.js"]')){
-    var sc=document.createElement("script");sc.src="checker.js?v=20261230nomodels";document.body.appendChild(sc);}
-  b.addEventListener("click",function(){c.style.display=(c.style.display==="block")?"none":"block";});
-})();
