@@ -362,3 +362,6 @@
   }
 })();
 
+
+/* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231step1";s.defer=true;document.body.appendChild(s);})();
