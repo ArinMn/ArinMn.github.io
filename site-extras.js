@@ -13,7 +13,10 @@
      drop-down menu matching the site. */
   var LANGS = [["en", "English"], ["hy", "\u0540\u0561\u0575\u0565\u0580\u0565\u0576"], ["fa", "\u0641\u0627\u0631\u0633\u06cc"], ["es", "Espa\u00f1ol"],
    ["fr", "Fran\u00e7ais"], ["de", "Deutsch"], ["ru", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"], ["ar", "\u0627\u0644\u0639\u0631\u0628\u064a\u0629"],
-   ["zh-CN", "\u4e2d\u6587"], ["ja", "\u65e5\u672c\u8a9e"]];
+   ["zh-CN", "\u4e2d\u6587"], ["ja", "\u65e5\u672c\u8a9e"],
+   ["hi", "\u0939\u093f\u0928\u094d\u0926\u0940"], ["pt", "Portugu\u00eas"], ["it", "Italiano"], ["ko", "\ud55c\uad6d\uc5b4"],
+   ["tr", "T\u00fcrk\u00e7e"], ["nl", "Nederlands"], ["pl", "Polski"], ["uk", "\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430"],
+   ["vi", "Ti\u1ebfng Vi\u1ec7t"], ["th", "\u0e44\u0e17\u0e22"]];
   var saved = "en";
   try { saved = localStorage.getItem("site-lang") || "en"; } catch (e) {}
   var sel = document.createElement("button");
@@ -27,11 +30,11 @@
   sel.textContent = langName(saved) + " \u25be";
   var langMenu = document.createElement("div");
   langMenu.id = "lang-menu";
-  langMenu.style.cssText = "position:fixed;top:118px;right:14px;left:auto;z-index:2147483001;display:none;flex-direction:column;gap:4px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:20px;padding:10px;box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7);min-width:128px";
+  langMenu.style.cssText = "position:fixed;top:118px;right:14px;left:auto;z-index:2147483001;display:none;flex-direction:row;flex-wrap:wrap;gap:4px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:20px;padding:10px;box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7);width:min(300px,86vw)";
   LANGS.forEach(function (o) {
     var b = document.createElement("button");
     b.type = "button"; b.textContent = o[1];
-    b.style.cssText = "background:" + (o[0] === saved ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.07)") + ";color:#ffffff;-webkit-text-fill-color:#ffffff;border:1px solid rgba(232,185,62,.55);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;text-align:left";
+    b.style.cssText = "background:" + (o[0] === saved ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.07)") + ";color:#ffffff;-webkit-text-fill-color:#ffffff;border:1px solid rgba(232,185,62,.55);border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;flex:1 1 42%";
     b.addEventListener("mouseenter", function () {
       if (o[0] !== saved) { b.style.color = "#2fd8e8"; b.style.webkitTextFillColor = "#2fd8e8"; }
     });
@@ -81,7 +84,7 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     var cache = {};
     try { cache = JSON.parse(localStorage.getItem("tr-cache-" + l) || "{}"); } catch (e) {}
-    var OVERRIDE = {fa:{"GitHub":"گیت‌هاب"},hy:{"GitHub":"GitHub"},ar:{"GitHub":"غيت هاب"},ru:{"GitHub":"GitHub"},es:{"GitHub":"GitHub"},fr:{"GitHub":"GitHub"},de:{"GitHub":"GitHub"},"zh-CN":{"GitHub":"GitHub"},ja:{"GitHub":"GitHub"}};
+    var OVERRIDE = {fa:{"GitHub":"گیت‌هاب"},hy:{"GitHub":"GitHub"},ar:{"GitHub":"غيت هاب"},ru:{"GitHub":"GitHub"},es:{"GitHub":"GitHub"},fr:{"GitHub":"GitHub"},de:{"GitHub":"GitHub"},"zh-CN":{"GitHub":"GitHub"},ja:{"GitHub":"GitHub"},hi:{"GitHub":"GitHub"},pt:{"GitHub":"GitHub"},it:{"GitHub":"GitHub"},ko:{"GitHub":"GitHub"},tr:{"GitHub":"GitHub"},nl:{"GitHub":"GitHub"},pl:{"GitHub":"GitHub"},uk:{"GitHub":"GitHub"},vi:{"GitHub":"GitHub"},th:{"GitHub":"GitHub"}};
     var todo = [];
     nodes.forEach(function (n) {
       var t = n.nodeValue.trim();
@@ -364,4 +367,4 @@
 
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231extras";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231langs";s.defer=true;document.body.appendChild(s);})();

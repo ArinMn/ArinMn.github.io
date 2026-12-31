@@ -140,7 +140,8 @@
      upload, dictation and Send mirror to opposite sides; input and
      messages align right. Other languages stay LTR. */
   var RTL_LANGS = { fa: 1, ar: 1, he: 1, ur: 1 };
-  var SPEECH_LANGS = { en: "en-US", hy: "hy-AM", fa: "fa-IR", es: "es-ES", fr: "fr-FR", de: "de-DE", ru: "ru-RU", ar: "ar-SA", "zh-CN": "zh-CN", ja: "ja-JP" };
+  var SPEECH_LANGS = { en: "en-US", hy: "hy-AM", fa: "fa-IR", es: "es-ES", fr: "fr-FR", de: "de-DE", ru: "ru-RU", ar: "ar-SA", "zh-CN": "zh-CN", ja: "ja-JP",
+    hi: "hi-IN", pt: "pt-BR", it: "it-IT", ko: "ko-KR", tr: "tr-TR", nl: "nl-NL", pl: "pl-PL", uk: "uk-UA", vi: "vi-VN", th: "th-TH" };
   function siteLang() {
     try { return localStorage.getItem("site-lang") || document.documentElement.lang || "en"; }
     catch (e) { return document.documentElement.lang || "en"; }
