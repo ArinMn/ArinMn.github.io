@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20261231malevoice").then(function(r){r.update();}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20261231popuptheme").then(function(r){r.update();}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -468,8 +468,8 @@
   copyBtn.addEventListener("click", function () {
     function done() { copyBtn.textContent = "Link copied \u2713"; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(TEXT).then(done).catch(function () { window.prompt("Copy this link:", TEXT); });
-    } else window.prompt("Copy this link:", TEXT);
+      navigator.clipboard.writeText(TEXT).then(done).catch(function () { if (window.__avThemedPrompt) window.__avThemedPrompt("Copy this link:", TEXT); });
+    } else if (window.__avThemedPrompt) window.__avThemedPrompt("Copy this link:", TEXT);
   });
   panel.appendChild(copyBtn);
   if (navigator.share) {
@@ -578,4 +578,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231malevoice";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231popuptheme";s.defer=true;document.body.appendChild(s);})();

@@ -132,6 +132,31 @@
     "#av-status-dot.av-ok{background:#37e08b;box-shadow:0 0 8px rgba(55,224,139,.8)}",
     "#av-status-dot.av-warn{background:#f0b93e;box-shadow:0 0 8px rgba(240,185,62,.8)}",
     "#av-chat input[type=email]{background:#101f49;color:#fff;border:2px solid rgba(232,185,62,.75);border-radius:10px;padding:6px;max-width:100%}",
+    "/* Themed popups (Arin 2026-12-31): NO white native popups — custom dropdowns/dialogs in tab colors: dark navy glass, gold outline, gold text, cyan hover. */",
+    "#av-chat,.av-dd-menu,.av-modal-overlay{color-scheme:dark}",
+    "#av-chat select option{background:#101f49;color:#ffd97a}",
+    ".av-dd-btn{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;border-radius:999px;padding:5px 10px;font:800 12.5px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
+    ".av-dd-btn:hover,.av-dd-btn:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8;outline:2px solid #2fd8e8;outline-offset:1px}",
+    ".av-dd-av-model{flex:1 1 150px;max-width:280px}.av-dd-av-mode{flex:0 1 104px}",
+    "@media(max-width:640px) and (orientation:portrait){.av-dd-av-model{flex-basis:118px}}",
+    ".av-dd-menu{position:fixed;z-index:2147483002;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:16px;border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 18px rgba(47,216,232,.35),0 18px 44px rgba(0,0,0,.7);overflow-y:auto;scrollbar-width:none;font:700 13.5px/1.35 system-ui}",
+    ".av-dd-menu.open{display:flex}.av-dd-menu::-webkit-scrollbar{display:none}",
+    ".av-dd-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:1px solid transparent;background:rgba(255,255,255,.05);color:#ffd97a;-webkit-text-fill-color:#ffd97a;border-radius:11px;padding:9px 11px;font:inherit;cursor:pointer;box-sizing:border-box}",
+    ".av-dd-opt:hover:not(:disabled),.av-dd-opt:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8;outline:none;border-color:rgba(47,216,232,.6)}",
+    ".av-dd-opt[aria-selected=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#0a1433;-webkit-text-fill-color:#0a1433}",
+    ".av-dd-opt:disabled{color:rgba(255,217,122,.42);-webkit-text-fill-color:rgba(255,217,122,.42);cursor:not-allowed}",
+    ".av-dd-opt .av-dd-radio{flex:0 0 auto;width:14px;height:14px;border-radius:50%;border:2px solid rgba(232,185,62,.9);box-sizing:border-box}",
+    ".av-dd-opt[aria-selected=true] .av-dd-radio{background:#0a1433;border-color:#0a1433;box-shadow:inset 0 0 0 2.5px #ffd97a}",
+    ".av-modal-overlay{position:fixed;inset:0;z-index:2147483003;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,24,.55);box-sizing:border-box}",
+    ".av-modal{width:min(440px,94vw);max-height:86dvh;overflow-y:auto;scrollbar-width:none;border-radius:20px;border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#eaf0ff;font:14px/1.5 system-ui;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 22px rgba(47,216,232,.35),0 24px 60px rgba(0,0,0,.7);box-sizing:border-box}",
+    ".av-modal::-webkit-scrollbar{display:none}",
+    ".av-modal-msg{color:#ffd97a;font-weight:700;margin:0 0 12px;white-space:pre-wrap;word-break:break-word}",
+    ".av-modal input,.av-modal textarea{width:100%;box-sizing:border-box;border:2px solid rgba(232,185,62,.75);border-radius:12px;background:#0a1433;color:#fff;-webkit-text-fill-color:#fff;padding:10px;font:14px system-ui;margin-bottom:14px}",
+    ".av-modal input:focus,.av-modal textarea:focus{outline:2px solid #2fd8e8;border-color:#2fd8e8}",
+    ".av-modal-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}",
+    ".av-modal-btns button{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;border-radius:999px;padding:8px 18px;font:800 13.5px system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
+    ".av-modal-btns button:hover,.av-modal-btns button:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8;outline:none}",
+    ".av-modal-btns .av-modal-ok{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#0a1433;-webkit-text-fill-color:#0a1433}",
     "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
   ].join("\n");
   document.head.appendChild(css);
@@ -188,6 +213,189 @@
     "<textarea id='av-input' rows='1' placeholder='Message Agent Vahagn…'></textarea>" +
     "<button type='submit'>Send</button></form>";
   document.body.appendChild(launcher); document.body.appendChild(panel);
+
+  /* ---- Themed popups (Arin 2026-12-31) ----
+     Native <select> popups and window.prompt/confirm render WHITE on
+     Android, clashing with the site. Replace every chat popup with a
+     custom navy/gold glass menu/dialog matching the top tabs. The
+     hidden native select stays the value store, so all existing
+     .value reads and change listeners keep working unchanged. */
+
+  /* styles.css has a nuclear see-through rule (*:not(...) with many
+     IDs, !important) that strips popup backgrounds. Inline !important
+     paint beats it — same reason #av-chat repeats its ID 9 times. */
+  function paint(el, props) {
+    for (var k in props) el.style.setProperty(k, props[k], "important");
+  }
+  var PAINT_BOX = { background: TAB_BG, border: "2px solid rgba(232,185,62,.9)",
+    "box-shadow": "inset 0 1px 0 rgba(255,255,255,.45),0 0 18px rgba(47,216,232,.35),0 18px 44px rgba(0,0,0,.7)" };
+  function themedDialog(message, inputValue, okText) {
+    return new Promise(function (resolve) {
+      var overlay = document.createElement("div");
+      overlay.className = "av-modal-overlay";
+      var box = document.createElement("div");
+      box.className = "av-modal"; box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", message);
+      if (panel.getAttribute("dir")) box.setAttribute("dir", panel.getAttribute("dir"));
+      var msg = document.createElement("p"); msg.className = "av-modal-msg"; msg.textContent = message;
+      box.appendChild(msg);
+      var field = null;
+      if (inputValue !== undefined) {
+        var long = String(inputValue).length > 60 || /\n/.test(String(inputValue));
+        field = document.createElement(long ? "textarea" : "input");
+        if (!long) field.type = "text"; else field.rows = 5;
+        field.value = inputValue; field.setAttribute("aria-label", message);
+        box.appendChild(field);
+      }
+      var btns = document.createElement("div"); btns.className = "av-modal-btns";
+      var cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+      var ok = document.createElement("button"); ok.type = "button"; ok.className = "av-modal-ok";
+      ok.textContent = okText || "OK";
+      btns.appendChild(cancel); btns.appendChild(ok); box.appendChild(btns);
+      paint(overlay, { background: "rgba(4,8,24,.55)" });
+      paint(box, PAINT_BOX);
+      if (field) paint(field, { background: "#0a1433", border: "2px solid rgba(232,185,62,.75)", color: "#fff" });
+      paint(cancel, PAINT_BOX);
+      paint(ok, { background: "linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)",
+        border: "2px solid rgba(232,185,62,.9)", color: "#0a1433" });
+      overlay.appendChild(box); document.body.appendChild(overlay);
+      var prevFocus = document.activeElement;
+      function done(val) {
+        overlay.remove();
+        document.removeEventListener("keydown", onKey, true);
+        if (prevFocus && prevFocus.focus) prevFocus.focus();
+        resolve(val);
+      }
+      function onKey(e) {
+        if (e.key === "Escape") { e.preventDefault(); done(inputValue !== undefined ? null : false); }
+        else if (e.key === "Enter" && field && field.tagName === "INPUT") { e.preventDefault(); done(field.value); }
+        else if (e.key === "Enter" && !field) { e.preventDefault(); done(true); }
+      }
+      document.addEventListener("keydown", onKey, true);
+      cancel.addEventListener("click", function () { done(inputValue !== undefined ? null : false); });
+      ok.addEventListener("click", function () { done(inputValue !== undefined ? field.value : true); });
+      overlay.addEventListener("pointerdown", function (e) {
+        if (e.target === overlay) done(inputValue !== undefined ? null : false);
+      });
+      (field || ok).focus();
+      if (field && field.select) field.select();
+    });
+  }
+  function themedPrompt(message, value) { return themedDialog(message, value == null ? "" : value, "OK"); }
+  function themedConfirm(message) { return themedDialog(message, undefined, "Approve"); }
+  window.__avThemedPrompt = themedPrompt;
+
+  var openMenu = null;
+  function closeMenus() {
+    if (openMenu) {
+      openMenu.menu.classList.remove("open");
+      openMenu.btn.setAttribute("aria-expanded", "false");
+      openMenu = null;
+    }
+  }
+  function enhanceSelect(sel) {
+    if (!sel || sel.dataset.avDd) return;
+    sel.dataset.avDd = "1";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "av-dd-btn av-dd-" + sel.id;
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    if (sel.getAttribute("aria-label")) btn.setAttribute("aria-label", sel.getAttribute("aria-label"));
+    var menu = document.createElement("div");
+    menu.className = "av-dd-menu"; menu.setAttribute("role", "listbox");
+    if (sel.getAttribute("aria-label")) menu.setAttribute("aria-label", sel.getAttribute("aria-label"));
+    sel.parentNode.insertBefore(btn, sel.nextSibling);
+    paint(btn, PAINT_BOX);
+    paint(menu, PAINT_BOX);
+    document.body.appendChild(menu);
+    sel.style.display = "none"; sel.setAttribute("aria-hidden", "true"); sel.tabIndex = -1;
+    sel.addEventListener("click", function (e) { e.preventDefault(); });
+    function label() {
+      var o = sel.options[sel.selectedIndex];
+      btn.textContent = (o ? o.textContent : "Select") + " \u25be";
+      btn.title = o ? o.textContent : "";
+    }
+    function build() {
+      menu.innerHTML = "";
+      if (panel.getAttribute("dir")) menu.setAttribute("dir", panel.getAttribute("dir"));
+      Array.prototype.forEach.call(sel.options, function (o) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "av-dd-opt"; b.setAttribute("role", "option");
+        b.setAttribute("aria-selected", o.selected ? "true" : "false");
+        b.disabled = !!o.disabled;
+        var r = document.createElement("span"); r.className = "av-dd-radio"; r.setAttribute("aria-hidden", "true");
+        var t = document.createElement("span"); t.textContent = o.textContent;
+        paint(b, o.selected
+          ? { background: "linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)", color: "#0a1433" }
+          : { background: "rgba(255,255,255,.05)", color: o.disabled ? "rgba(255,217,122,.42)" : "#ffd97a" });
+        paint(r, { border: "2px solid " + (o.selected ? "#0a1433" : "rgba(232,185,62,.9)"),
+          background: o.selected ? "#0a1433" : "transparent" });
+        b.appendChild(r); b.appendChild(t);
+        b.addEventListener("click", function () {
+          if (o.disabled) return;
+          sel.value = o.value; label(); closeMenus(); btn.focus();
+          sel.dispatchEvent(new Event("input", { bubbles: true }));
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        menu.appendChild(b);
+      });
+    }
+    function open() {
+      var wasOpen = openMenu && openMenu.menu === menu;
+      closeMenus();
+      if (wasOpen) return;
+      build(); label();
+      var rect = btn.getBoundingClientRect();
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      var width = Math.min(Math.max(rect.width, 230), vw - 16);
+      menu.style.width = width + "px";
+      menu.style.left = Math.max(8, Math.min(rect.left, vw - width - 8)) + "px";
+      menu.classList.add("open");
+      var mh = Math.min(menu.scrollHeight, Math.floor(vh * 0.62));
+      menu.style.maxHeight = mh + "px";
+      var below = vh - rect.bottom - 10, above = rect.top - 10;
+      if (below >= mh || (below >= 180 && below >= above)) menu.style.top = (rect.bottom + 6) + "px";
+      else menu.style.top = Math.max(8, rect.top - mh - 6) + "px";
+      btn.setAttribute("aria-expanded", "true");
+      openMenu = { menu: menu, btn: btn };
+      var cur = menu.querySelector("[aria-selected=true]:not(:disabled)") ||
+                menu.querySelector(".av-dd-opt:not(:disabled)");
+      if (cur) cur.focus();
+    }
+    btn.addEventListener("click", open);
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
+    });
+    menu.addEventListener("keydown", function (e) {
+      var items = Array.prototype.filter.call(
+        menu.querySelectorAll(".av-dd-opt"), function (b) { return !b.disabled; });
+      var i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); closeMenus(); btn.focus(); }
+      else if (e.key === "Tab") { closeMenus(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); (items[i + 1] || items[0]).focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); (items[i - 1] || items[items.length - 1]).focus(); }
+      else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+    });
+    sel.addEventListener("change", label);
+    if (window.MutationObserver) {
+      new MutationObserver(label).observe(sel, { childList: true, subtree: true, attributes: true });
+    }
+    setInterval(label, 700);
+    label();
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (openMenu && !openMenu.menu.contains(e.target) && e.target !== openMenu.btn) closeMenus();
+  }, true);
+  window.addEventListener("resize", closeMenus);
+  window.addEventListener("scroll", function (e) {
+    if (openMenu && !openMenu.menu.contains(e.target)) closeMenus();
+  }, true);
+  ["#av-model", "#av-mode", "#av-gen-kind", "#av-gender", "#av-voice"].forEach(function (q) {
+    enhanceSelect(panel.querySelector(q));
+  });
+
   document.body.style.paddingBottom = "84px";
 
   var mode = "Chat", attachments = []; /* {file,text,url} */
@@ -947,19 +1155,21 @@
     setStatus("History: "+all.length+" saved chat(s) on this device. Latest: "+
       all.slice(-3).map(function(c){return c.at.slice(0,10)+" ("+c.messages.length+" msgs)";}).join(", ")+
       ". Type a number 1-"+all.length+" in chat with History mode? Use Export to save a copy.");
-    var pick=window.prompt("Restore saved chat number 1-"+all.length+" (blank = cancel):","");
-    var n=parseInt(pick,10);
-    if(n>=1&&n<=all.length){
-      history=all[n-1].messages.slice(); saveHistory(); log.innerHTML="";
-      history.forEach(function(h){say(h.t,h.me,true);}); translateChat(); refreshChips(); refreshPanelSize();
-    }
+    themedPrompt("Restore saved chat number 1-"+all.length+" (blank = cancel):","").then(function(pick){
+      var n=parseInt(pick,10);
+      if(n>=1&&n<=all.length){
+        history=all[n-1].messages.slice(); saveHistory(); log.innerHTML="";
+        history.forEach(function(h){say(h.t,h.me,true);}); translateChat(); refreshChips(); refreshPanelSize();
+      }
+    });
   });
   panel.querySelector("#av-memory-btn").addEventListener("click",function(){
     var cur=memoryNotes();
-    var next=window.prompt("Memory kept on this device and sent with requests (blank clears):",cur);
-    if(next===null) return;
-    try{localStorage.setItem("av-memory",next);}catch(e){}
-    setStatus(next?"Memory saved on this device.":"Memory cleared.");
+    themedPrompt("Memory kept on this device and sent with requests (blank clears):",cur).then(function(next){
+      if(next===null) return;
+      try{localStorage.setItem("av-memory",next);}catch(e){}
+      setStatus(next?"Memory saved on this device.":"Memory cleared.");
+    });
   });
   function transcript(){
     return history.map(function(h){return (h.me?"You: ":"Agent Vahagn: ")+h.t;}).join("\n\n");
@@ -978,7 +1188,7 @@
     if(link.length>60000){ setStatus("Chat is too long for a share link. Use Export instead."); return; }
     if(navigator.share){ navigator.share({title:"Agent Vahagn chat",text:"Agent Vahagn chat",url:link}).catch(function(){}); }
     else if(navigator.clipboard){ navigator.clipboard.writeText(link).then(function(){setStatus("Chat link copied \u2014 anyone opening it sees this chat.");}); }
-    else window.prompt("Copy this chat link:",link);
+    else themedPrompt("Copy this chat link:",link);
   });
   panel.querySelector("#av-export").addEventListener("click",function(){
     var blob=new Blob(["# Agent Vahagn chat\n\n"+transcript()+"\n"],{type:"text/markdown"});
@@ -1052,14 +1262,18 @@
       (j.choices&&j.choices[0]&&((j.choices[0].message&&j.choices[0].message.content)||(j.choices[0].delta&&j.choices[0].delta.content)))||"";
   }
 
-  function sendMessage(text,isRegen){
+  function sendMessage(text,isRegen,actApproved){
     if(text&&!isRegen) lastUserText=text;
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
     /* Generate: custom HF endpoint if set, else Worker /generate. */
     var url=mode==="Generate"?(endpoint("#av-hf")||(VOICE_ENDPOINT+"/generate")):(endpoint("#av-api")||(VOICE_ENDPOINT+"/chat"));
-    if(mode==="Act"&&!window.confirm("Approve sending this Act request to the configured endpoint?")){
-      setStatus("Act cancelled by you. Nothing sent."); return;
+    if(mode==="Act"&&!actApproved){
+      themedConfirm("Approve sending this Act request to the configured endpoint?").then(function(ok){
+        if(ok) sendMessage(text,isRegen,true);
+        else setStatus("Act cancelled by you. Nothing sent.");
+      });
+      return;
     }
     var msgs=history.slice(-20).map(function(h){return {role:h.me?"user":"assistant",content:h.t};});
     if(text&&(!msgs.length||msgs[msgs.length-1].content!==text||msgs[msgs.length-1].role!=="user"))
@@ -1204,13 +1418,17 @@
       shared = shared.filter(function (h) { return h && typeof h.t === "string"; })
                      .slice(-100).map(function (h) { return { t: h.t.slice(0, 4000), me: !!h.me }; });
       if (!shared.length) return;
-      if (history.length && JSON.stringify(history) !== JSON.stringify(shared) &&
-          !window.confirm("Open the shared Agent Vahagn chat? It replaces the chat saved on this device (Export first to keep a copy).")) return;
-      history = shared; saveHistory(); log.innerHTML = "";
-      history.forEach(function (h) { say(h.t, h.me, true); });
-      translateChat(); refreshChips(); refreshPanelSize();
-      panel.classList.add("open");
-      setStatus("Shared chat loaded from link.");
+      function applyShared() {
+        history = shared; saveHistory(); log.innerHTML = "";
+        history.forEach(function (h) { say(h.t, h.me, true); });
+        translateChat(); refreshChips(); refreshPanelSize();
+        panel.classList.add("open");
+        setStatus("Shared chat loaded from link.");
+      }
+      if (history.length && JSON.stringify(history) !== JSON.stringify(shared)) {
+        themedConfirm("Open the shared Agent Vahagn chat? It replaces the chat saved on this device (Export first to keep a copy).")
+          .then(function (ok) { if (ok) applyShared(); });
+      } else applyShared();
     } catch (e) { setStatus("That shared chat link could not be read."); }
   })();
 
