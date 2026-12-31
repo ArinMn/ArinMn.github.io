@@ -73,11 +73,11 @@
     "#av-chat select,#av-chat input[type=url]{background:#101f49;color:#fff;border:2px solid rgba(232,185,62,.75);border-radius:10px;padding:6px;max-width:100%}",
     "#av-chat details{padding:8px 12px 0;font-size:13px}",
     "#av-chat details input{width:100%;margin:4px 0;box-sizing:border-box}",
-    "#av-log{overflow-y:auto;scrollbar-width:none;padding:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}",
+    "#av-log{overflow-y:auto;scrollbar-width:none;padding:8px;display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-height:0}",
     "#av-chat:not(.av-expanded) #av-log{display:none}",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{padding:0!important;margin:0!important}",
     "#av-attach:empty{display:none}",
-    "#av-chat.av-expanded{height:min(72dvh,680px)}",
+    "#av-chat.av-expanded{height:auto}#av-chat.av-tall{height:min(72dvh,680px)}",
     "#av-log::-webkit-scrollbar{display:none}",
     "#av-attach{flex:0 1 auto;max-height:110px;overflow-y:auto}",
     "#av-chat form{flex:0 0 auto;align-items:center}",
@@ -116,14 +116,14 @@
     "#av-voice-status{flex:1 1 100%;font-size:12.5px;color:#b9c6ee;padding:2px 2px 0}",
     "#av-dict-status{display:none;flex:0 0 auto;padding:5px 12px 0;font-size:12.5px;line-height:1.35;color:#ffd97a;max-height:54px;overflow:hidden}",
     "#av-dict-status.on{display:block}",
-    "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:calc(6px + env(safe-area-inset-bottom,0px));width:calc(100vw - 136px);padding:9px 10px}#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);height:auto;max-height:62dvh}#av-chat.av-expanded{height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 24px),720px);height:auto;max-height:calc(100dvh - 96px)}#av-chat.av-expanded{height:min(calc(100dvh - 96px),520px)}#av-settings{top:48px;bottom:66px}}",
+    "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:calc(6px + env(safe-area-inset-bottom,0px));width:calc(100vw - 136px);padding:9px 10px}#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);height:auto;max-height:62dvh}#av-chat.av-expanded{height:auto}#av-chat.av-tall{height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 24px),720px);height:auto;max-height:calc(100dvh - 96px)}#av-chat.av-expanded{height:auto}#av-chat.av-tall{height:min(calc(100dvh - 96px),520px)}#av-settings{top:48px;bottom:66px}}",
     "/* Beat styles.css repeated-ID overrides (chat-first sizing) */",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;height:auto!important;max-height:min(72dvh,680px)!important}",
-    "#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(72dvh,680px)!important}",
+    "#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important}#av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(72dvh,680px)!important}",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:1!important}",
-    "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:1 1 auto!important;min-height:0!important}",
-    "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:auto!important;max-height:62dvh!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:62dvh!important}}",
+    "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:0 1 auto!important;min-height:0!important}",
+    "@media(max-width:640px) and (orientation:portrait){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{width:calc(100vw - 20px)!important;height:auto!important;max-height:62dvh!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important}#av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:62dvh!important}}",
     "#av-chips{display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px 2px;flex:0 0 auto}",
     "#av-chips:empty,#av-chips.av-hide{display:none}",
     "#av-chips button{border:1px solid rgba(232,185,62,.8);background:rgba(255,255,255,.07);color:#ffd97a;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}",
@@ -157,7 +157,7 @@
     ".av-modal-btns button{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;border-radius:999px;padding:8px 18px;font:800 13.5px system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
     ".av-modal-btns button:hover,.av-modal-btns button:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8;outline:none}",
     ".av-modal-btns .av-modal-ok{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#0a1433;-webkit-text-fill-color:#0a1433}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
+    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important}#av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -418,15 +418,35 @@
     refreshPanelSize();
   }
   function refreshPanelSize() {
+    /* Shrink to minimal content height (Arin 2026-12-31): one short
+       message = header + message + composer only, no huge empty navy
+       space. Panel grows upward as content needs, capped by
+       max-height (62dvh portrait / ~75% landscape); log scrolls
+       inside only at the cap. Full height only for Settings/Canvas. */
+    var tall = !!(panel.querySelector("#av-settings.open") ||
+      panel.querySelector("#av-canvas.open"));
     var expanded = !!(
       (log && log.children.length) ||
       (input && input.value.trim()) ||
-      attachments.length || voiceBusy ||
-      panel.querySelector("#av-settings.open") ||
-      panel.querySelector("#av-canvas.open")
+      attachments.length || voiceBusy || tall
     );
+    var wasOpen = panel.classList.contains("open");
+    var oldH = wasOpen ? panel.getBoundingClientRect().height : 0;
+    panel.style.removeProperty("height");
     panel.classList.toggle("av-expanded", expanded);
+    panel.classList.toggle("av-tall", tall);
     if (expanded && log) log.scrollTop = log.scrollHeight;
+    if (wasOpen && oldH) {
+      var newH = panel.getBoundingClientRect().height;
+      if (Math.abs(newH - oldH) > 4) {
+        panel.style.setProperty("height", oldH + "px", "important");
+        void panel.offsetHeight;
+        panel.style.setProperty("height", newH + "px", "important");
+        clearTimeout(panel._avSizeT);
+        panel._avSizeT = setTimeout(function () { panel.style.removeProperty("height"); }, 300);
+        if (log) log.scrollTop = log.scrollHeight;
+      }
+    }
   }
 
   /* Follow site language selector: fa/ar are RTL, so attachment (+),
