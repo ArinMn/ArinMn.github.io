@@ -375,19 +375,6 @@
     html.push(row("Screen", r.screen));
     html.push("</div>");
 
-    html.push('<div class="cc-models"><h4>Local model fit</h4>');
-    for (var i = 0; i < r.models.length; i++) {
-      var m = r.models[i];
-      var v = m.verdict;
-      html.push('<div class="cc-model cc-' + esc(v.level) + '">' +
-                '<div class="cc-mname">' + esc(m.name) + "</div>" +
-                '<div class="cc-verdict">' + esc(v.label) + "</div>" +
-                '<div class="cc-reason">' + esc(v.reason) + "</div>" +
-                '<div class="cc-need">Needs ' + esc(m.minVramMB) + " MB GPU memory (recommended " +
-                esc(m.recommendedVramMB) + " MB) and " + esc(m.minRamGB) + " GB system memory.</div>" +
-                "</div>");
-    }
-    html.push("</div>");
     html.push('<p class="cc-foot">Estimates, not a guarantee: a browser cannot read the GPU memory a card actually has, ' +
               "so GPU memory here is worked out from the GPU name. Cloud and phone browsers rarely expose the GPU at all.</p>");
     html.push("</div>");

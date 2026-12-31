@@ -363,6 +363,6 @@
     b.setAttribute("aria-label","Compatibility check");b.textContent="C";document.body.appendChild(b);}
   if(!c){c=document.createElement("div");c.id="compat-checker";c.style.display="none";document.body.appendChild(c);}
   if(!document.querySelector('script[src*="checker.js"]')){
-    var sc=document.createElement("script");sc.src="checker.js?v=20261230generic";document.body.appendChild(sc);}
+    var sc=document.createElement("script");sc.src="checker.js?v=20261230nomodels";document.body.appendChild(sc);}
   b.addEventListener("click",function(){c.style.display=(c.style.display==="block")?"none":"block";});
 })();
