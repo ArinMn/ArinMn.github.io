@@ -703,3 +703,6 @@ header nav a[aria-current="page"],nav[aria-label="Main"] a[aria-current="page"]{
   #lang-menu{top:50px!important;right:10px!important}
   .logo{font-size:44px!important}
 }
+
+/* RTL translation: controls stay in place, B/T/music never vanish */
+#bg-toggle,#font-size-control,#music-player,#lang-select,#lang-menu{direction:ltr!important}

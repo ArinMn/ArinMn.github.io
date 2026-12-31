@@ -81,10 +81,12 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     var cache = {};
     try { cache = JSON.parse(localStorage.getItem("tr-cache-" + l) || "{}"); } catch (e) {}
+    var OVERRIDE = {fa:{"GitHub":"گیت‌هاب"},hy:{"GitHub":"GitHub"},ar:{"GitHub":"غيت هاب"},ru:{"GitHub":"GitHub"},es:{"GitHub":"GitHub"},fr:{"GitHub":"GitHub"},de:{"GitHub":"GitHub"},"zh-CN":{"GitHub":"GitHub"},ja:{"GitHub":"GitHub"}};
     var todo = [];
     nodes.forEach(function (n) {
       var t = n.nodeValue.trim();
-      if (cache[t]) n.nodeValue = n.nodeValue.replace(t, cache[t]);
+      if (OVERRIDE[l] && OVERRIDE[l][t]) n.nodeValue = n.nodeValue.replace(t, OVERRIDE[l][t]);
+      else if (cache[t]) n.nodeValue = n.nodeValue.replace(t, cache[t]);
       else todo.push(n);
     });
     var i = 0;
@@ -121,7 +123,8 @@
     if (l === "en") { location.reload(); return; }
     applyLang(l);
   }
-  if (saved !== "en") setTimeout(function () { applyLang(saved); }, 300);
+  if (saved !== "en") { setTimeout(function () { applyLang(saved); }, 300);
+    setTimeout(function () { applyLang(saved); }, 1800); }
   var gs = document.createElement("script");
   gs.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
   document.body.appendChild(gs);
