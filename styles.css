@@ -760,3 +760,12 @@ header nav a{flex:0 1 auto!important;white-space:nowrap!important;padding:8px 16
   .bg-poster{display:block!important;position:fixed!important;inset:-10%!important;width:120%!important;height:120%!important;z-index:0!important;background-size:cover!important;background-position:center!important}
   .bg-video{z-index:1!important}
 }
+
+/* Phone landscape final: tabs one compact row top */
+@media (max-height:500px) and (orientation:landscape){
+  header .wrap{padding:6px 150px 6px 10px!important}
+  header nav{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;gap:6px!important;scrollbar-width:none!important}
+  header nav::-webkit-scrollbar{display:none!important}
+  header nav a{padding:6px 12px!important;font-size:13px!important;min-height:34px!important;white-space:nowrap!important}
+  #lang-select{top:8px!important;right:10px!important;padding:6px 14px!important;font-size:13px!important}
+}
