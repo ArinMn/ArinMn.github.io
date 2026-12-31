@@ -481,3 +481,15 @@ html body{background:#05070f!important;background-color:#05070f!important}
 #lang-select option:checked{background:#c9dbff;color:#000000}
 #robot-dog.walking .dog-img{animation:dog-run .28s ease-in-out infinite alternate}
 @keyframes dog-run{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
+
+/* 2026-12-30 Vahagn hover definition: separate glossy box, readable
+   over any background text (Arin). Final rule wins over all purges. */
+.logo .tip{
+  background:linear-gradient(180deg,#24386e 0%,#12204a 45%,#0a1330 100%)!important;
+  background-color:#0a1330!important;
+  border:2px solid rgba(255,217,122,.85)!important;border-radius:16px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -12px 22px rgba(0,0,0,.55),0 28px 70px rgba(0,0,0,.85)!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.9)!important;
+  z-index:2147483647!important;backdrop-filter:none!important}
+.logo .tip .arm{color:#FFD97A!important;-webkit-text-fill-color:#FFD97A!important}
