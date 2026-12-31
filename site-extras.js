@@ -88,12 +88,12 @@
      are saved in sessionStorage and restored on the next page, with
      elapsed-time compensation so the track never restarts. */
   var musicState = null;
-  try { musicState = JSON.parse(sessionStorage.getItem("music-state") || "null"); } catch (e) {}
+  try { musicState = JSON.parse(localStorage.getItem("music-state") || "null"); } catch (e) {}
   var wantPaused = !!(musicState && musicState.paused);
   var wantMuted = !!(musicState && musicState.muted);
   function saveMusicState() {
     try {
-      sessionStorage.setItem("music-state", JSON.stringify({
+      localStorage.setItem("music-state", JSON.stringify({
         paused: wantPaused,
         muted: wantMuted,
         pos: (audio && audio.currentTime > 0) ? audio.currentTime : (musicState ? musicState.pos || 0 : 0),
@@ -136,7 +136,7 @@
       var now = Date.now();
       if (now - lastSave > 1000) { lastSave = now; saveMusicState(); }
     });
-    window.addEventListener("pagehide", saveMusicState);
+    window.addEventListener("pagehide", saveMusicState); window.addEventListener("beforeunload", saveMusicState);
     return true;
   }
   function armFirstGestureSound() {
