@@ -70,7 +70,7 @@
   }
   window.googleTranslateElementInit = function () {
     new google.translate.TranslateElement(
-      { pageLanguage: "en", autoDisplay: false }, "google_translate_element");
+      { pageLanguage: "en", includedLanguages: "en,hy,fa,es,fr,de,ru,ar,zh-CN,ja", autoDisplay: true }, "google_translate_element");
     if (saved !== "en") applyLang(saved);
   };
   function chooseLang(l) {
