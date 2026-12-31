@@ -308,14 +308,7 @@
     return true;
   }
   startMusic();
-  /* TV: retry autoplay, remote focus/move counts as interaction */
-  var musicRetry = setInterval(function(){
-    if (!audio || wantPaused) return;
-    if (!audio.paused && !audio.muted) { clearInterval(musicRetry); return; }
-    audio.muted = false;
-    var p = audio.play(); if (p && p.catch) p.catch(function(){ audio.muted = true; var q = audio.play(); if (q && q.catch) q.catch(function(){}); });
-  }, 2000);
-  ["pointerdown","touchstart","keydown","keyup","click","focusin","mousemove","wheel"].forEach(function(ev){
+  ["pointerdown","touchstart","keydown","click"].forEach(function(ev){
     document.addEventListener(ev, function once(){
       document.removeEventListener(ev, once, true);
       if (audio && audio.paused && !wantPaused) {
