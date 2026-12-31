@@ -97,9 +97,16 @@
       }
       var slice = todo.slice(i, i + 25); i += 25;
       var q = slice.map(function (n) { return n.nodeValue.trim(); }).join("\n");
-      fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=" +
-            encodeURIComponent(l) + "&dt=t&q=" + encodeURIComponent(q))
-        .then(function (r) { return r.json(); })
+      var trUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=" +
+            encodeURIComponent(l) + "&dt=t&q=" + encodeURIComponent(q);
+      var trFetch = (window.fetch ? fetch(trUrl).then(function (r) { return r.json(); })
+        : new Promise(function (res, rej) { var x = new XMLHttpRequest();
+            x.open("GET", trUrl, true);
+            x.onreadystatechange = function () { if (x.readyState === 4) {
+              if (x.status === 200) { try { res(JSON.parse(x.responseText)); } catch (e) { rej(e); } }
+              else rej(new Error(x.status)); } };
+            x.onerror = rej; x.send(); }));
+      trFetch
         .then(function (data) {
           var out = (data[0] || []).map(function (seg) { return seg[0]; }).join("");
           var lines = out.split("\n");
