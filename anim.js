@@ -80,7 +80,7 @@
   dog.style.filter = "none";
   var dogImg = document.createElement("img");
   dogImg.src = "globe-dog.webp?v=20261229dog2";
-  dogImg.alt = ""; dogImg.setAttribute("aria-hidden", "true");
+  dogImg.className = "dog-img"; dogImg.alt = ""; dogImg.setAttribute("aria-hidden", "true");
   dogImg.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;background:transparent";
   dog.insertBefore(dogImg, bubble || null);
   var muteBtn = document.getElementById("dog-sound");
@@ -132,8 +132,12 @@
     var moving = dist > 14 && state !== "bark";
 
     if (moving) {
-      var speed = Math.min(0.085, 0.028 + dist / 9000); // easing chase
-      dx += vx * speed * 2.2; dy += vy * speed * 2.2;
+      /* Run after the mouse (Arin 2026-12-30): fast chase, no big
+         delay. Step is distance-based with a high cap so the dog
+         sprints across the screen and settles at the cursor. */
+      var step = Math.min(dist, 14 + dist * 0.22);
+      dx += (vx / dist) * step; dy += (vy / dist) * step;
+      dog.style.setProperty("--run", String(Math.min(1, dist / 420)));
       if (Math.abs(vx) > 6) facing = vx > 0 ? 1 : -1;
       state = "walk";
       dog.classList.add("walking"); dog.classList.remove("sniffing", "barking");
@@ -158,7 +162,9 @@
     dy = Math.max(0, Math.min(window.innerHeight - dogH, dy));
     if (bubble && bubble.classList.contains("show")) placeBubble();
 
-    var bob = 0; // Christin clip carries the motion; no bob/stretch added
+    /* Running gait while chasing: quick bob + slight forward lean,
+       scaled by chase distance; still when arrived. */
+    var bob = moving ? Math.abs(Math.sin(now / 55)) * 7 * Math.min(1, dist / 300) : 0;
     dog.style.setProperty("--face", facing);
     dog.style.transform =
       "translate(" + dx + "px," + (dy - bob) + "px) scaleX(" + facing + ")";

@@ -479,3 +479,5 @@ html body{background:#05070f!important;background-color:#05070f!important}
 #lang-select:hover{background:linear-gradient(180deg,#f4f8ff 0%,#cfdefc 45%,#9db9ee 100%)!important;color:#000000!important;-webkit-text-fill-color:#000000!important}
 #lang-select option{background:#eef3ff;color:#000000;-webkit-text-fill-color:#000000;font-weight:600}
 #lang-select option:checked{background:#c9dbff;color:#000000}
+#robot-dog.walking .dog-img{animation:dog-run .28s ease-in-out infinite alternate}
+@keyframes dog-run{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
