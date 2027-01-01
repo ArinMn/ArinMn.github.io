@@ -1102,3 +1102,8 @@ body.av-panel-open #av-share-cluster{display:none!important}
 @media(max-height:500px) and (orientation:landscape){
   #av-share-panel{max-height:calc(var(--av-vvh,100dvh) - 76px)!important}
 }
+
+/* Share menu above dog (Arin 2026-12-31): dog below popup/bottom keys */
+#robot-dog,#dog-bubble,#dog-sound{z-index:15!important}
+#av-share-cluster{z-index:500!important}
+#av-share-panel{z-index:501!important}
