@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20261231genpoll").then(function(r){r.update();}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101translate3").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -69,6 +69,8 @@
   /* Own page translator (Google widget never translated, Arin
      2026-12-30): batch every visible text node through the free
      Google translate endpoint and replace in place. */
+  try{Object.keys(localStorage).forEach(function(k){if(/^tr-cache[^-]/.test(k)||/^tr-cache[12]-/.test(k))localStorage.removeItem(k);});}catch(e){}
+  function stripMarkers(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){var n=w.currentNode;if(/\[\[+\s*\d+\s*\]+/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\[\[+\s*\d+\s*\]+\]?/g," ").replace(/\s+/g," ");}document.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(function(el){["title","aria-label","placeholder","alt"].forEach(function(a){var v=el.getAttribute(a);if(v&&/\[\[+\s*\d+\s*\]+/.test(v))el.setAttribute(a,v.replace(/\[\[+\s*\d+\s*\]+\]?/g," ").trim());});});}
   var trSeen = new WeakMap(), trBusy = false, trPending = false;
   function applyLang(l) {
     if (!l || l === "en") return;
@@ -109,7 +111,7 @@
       items.push({ src: tsrc, set: function (dst) { document.title = dst; trSeen.set(document, l); } });
     }
     var cache = {};
-    try { cache = JSON.parse(localStorage.getItem("tr-cache3-" + l) || "{}"); } catch (e) {}
+    try { cache = JSON.parse(localStorage.getItem("tr-cache4-" + l) || "{}"); } catch (e) {}
     var BRAND={fa:{X:"ایکس",WhatsApp:"واتس‌اپ",Reddit:"ردیت",Pinterest:"پینترست",Bluesky:"بلواسکای",Mastodon:"ماستودون",Discord:"دیسکورد",GitHub:"گیت‌هاب",Facebook:"فیسبوک",LinkedIn:"لینکدین",Telegram:"تلگرام",Threads:"تردز"},ar:{X:"إكس",WhatsApp:"واتساب",Reddit:"ريديت",Pinterest:"بينترست",Bluesky:"بلوسكاي",Mastodon:"ماستودون",Discord:"ديسكورد",GitHub:"غيت هاب",Facebook:"فيسبوك",LinkedIn:"لينكدإن",Telegram:"تيليغرام",Threads:"ثريدز"},hy:{X:"Էքս",WhatsApp:"Վոթսափ",Reddit:"Ռեդիթ",Pinterest:"Փինթերեսթ",Bluesky:"Բլուսկայ",Mastodon:"Մաստոդոն",Discord:"Դիսքորդ",GitHub:"Գիթհաբ",Facebook:"Ֆեյսբուք",LinkedIn:"Լինքդին",Telegram:"Թելեգրամ",Threads:"Թրեդս"},ru:{X:"Икс",WhatsApp:"Ватсап",Reddit:"Реддит",Pinterest:"Пинтерест",Bluesky:"Блюскай",Mastodon:"Мастодон",Discord:"Дискорд",GitHub:"Гитхаб",Facebook:"Фейсбук",LinkedIn:"Линкедин",Telegram:"Телеграм",Threads:"Тредс"},zh:{X:"X平台",WhatsApp:"WhatsApp通讯",Reddit:"Reddit论坛",Pinterest:"Pinterest图片",Bluesky:"Bluesky社交",Mastodon:"Mastodon社交",Discord:"Discord社区",GitHub:"GitHub代码",Facebook:"Facebook社交",LinkedIn:"LinkedIn领英",Telegram:"Telegram电报",Threads:"Threads社交"}};
     function brandify(t){var m=BRAND[l]; if(!m)return t; Object.keys(m).sort(function(a,b){return b.length-a.length;}).forEach(function(k){t=t.replace(new RegExp("\\b"+k+"\\b","g"),m[k]);}); return t;}
     var OVERRIDE={};
@@ -121,8 +123,8 @@
     });
     var uniq = Object.keys(bySrc), idx = 0;
     function done() {
-      try { localStorage.setItem("tr-cache3-" + l, JSON.stringify(cache)); } catch (e) {}
-      trBusy = false;
+      try { localStorage.setItem("tr-cache4-" + l, JSON.stringify(cache)); } catch (e) {}
+      stripMarkers(); trBusy = false;
       if (trPending) { trPending = false; applyLang(l); }
     }
     function applyBatch(srcs, dsts) {
@@ -205,7 +207,7 @@
     var trTimer = null;
     new MutationObserver(function () {
       clearTimeout(trTimer);
-      trTimer = setTimeout(function () { applyLang(saved); }, 600);
+      trTimer = setTimeout(function () { stripMarkers(); applyLang(saved); }, 600);
     }).observe(document.body, { childList: true, subtree: true,
       attributes: true, attributeFilter: ["title","aria-label","placeholder","alt"] });
   }
