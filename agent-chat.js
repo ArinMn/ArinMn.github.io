@@ -266,10 +266,11 @@
       btns.appendChild(cancel); btns.appendChild(ok); box.appendChild(btns);
       paint(overlay, { background: "rgba(4,8,24,.55)" });
       paint(box, PAINT_BOX);
-      if (field) paint(field, { background: "#0a1433", border: "2px solid rgba(232,185,62,.75)", color: "#fff" });
-      paint(cancel, PAINT_BOX);
+      paint(msg, { color: "#f5d67a", "-webkit-text-fill-color": "#f5d67a", opacity: "1" });
+      if (field) paint(field, { background: "#0a1433", border: "2px solid rgba(232,185,62,.75)", color: "#fff", "-webkit-text-fill-color": "#fff" });
+      paint(cancel, Object.assign({}, PAINT_BOX, { color: "#f5d67a", "-webkit-text-fill-color": "#f5d67a", opacity: "1" }));
       paint(ok, { background: "linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)",
-        border: "2px solid rgba(232,185,62,.9)", color: "#0a1433" });
+        border: "2px solid rgba(232,185,62,.9)", color: "#0a1433", "-webkit-text-fill-color": "#0a1433", opacity: "1" });
       overlay.appendChild(box); document.body.appendChild(overlay);
       var prevFocus = document.activeElement;
       function done(val) {

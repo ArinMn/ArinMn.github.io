@@ -594,4 +594,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231nodownload";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231nodl2";s.defer=true;document.body.appendChild(s);})();
