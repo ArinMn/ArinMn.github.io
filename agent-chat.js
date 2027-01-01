@@ -182,7 +182,13 @@
     "body.av-kb-open.av-panel-open #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:var(--av-kb)!important;max-height:calc(var(--av-vvh) - 70px)!important}",
     "body.av-kb-open.av-panel-open #av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:calc(var(--av-vvh) - 70px)!important}",
     "body.av-kb-open #av-chat-launcher{bottom:calc(6px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important}",
-    "body.av-kb-open .av-modal{max-height:calc(var(--av-vvh) - 32px)}"
+    "body.av-kb-open .av-modal{max-height:calc(var(--av-vvh) - 32px)}",
+    /* Compact chat (Arin 2026-12-31 17:34): always small, one
+       paragraph/last conversation; scroll up expands bigger box
+       for previous messages, scroll back to bottom collapses. */
+    "#av-chat.av-compact #av-log{max-height:104px!important;overflow-y:hidden!important}",
+    "#av-chat.av-history #av-log{max-height:none!important;overflow-y:auto!important}",
+    "#av-chat{transition:bottom .18s ease,max-height .25s ease}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -494,6 +500,37 @@
       }
     }
   }
+
+  /* Compact/history scroll intent (Arin 17:34). */
+  panel.classList.add("av-compact");
+  function setHistory(on) {
+    if (panel.querySelector("#av-settings.open") || panel.querySelector("#av-canvas.open")) on = true;
+    var was = panel.classList.contains("av-history");
+    panel.classList.toggle("av-history", !!on);
+    panel.classList.toggle("av-compact", !on);
+    if (on && !was && log) { var st = log.scrollTop; requestAnimationFrame(function(){ log.scrollTop = Math.max(0, st - 40); }); }
+    if (!on && log) log.scrollTop = log.scrollHeight;
+    refreshPanelSize();
+  }
+  if (log) {
+    log.addEventListener("wheel", function (e) {
+      if (e.deltaY < -4) setHistory(true);
+      else if (e.deltaY > 4 && log.scrollHeight - log.scrollTop - log.clientHeight < 24) setHistory(false);
+    }, { passive: true });
+    var touchY = null;
+    log.addEventListener("touchstart", function (e) { touchY = e.touches[0].clientY; }, { passive: true });
+    log.addEventListener("touchmove", function (e) {
+      if (touchY == null) return;
+      var dy = e.touches[0].clientY - touchY;
+      if (dy > 24) { setHistory(true); touchY = e.touches[0].clientY; }
+      else if (dy < -24 && log.scrollHeight - log.scrollTop - log.clientHeight < 24) { setHistory(false); touchY = e.touches[0].clientY; }
+    }, { passive: true });
+    log.addEventListener("scroll", function () {
+      if (panel.classList.contains("av-history") &&
+          log.scrollHeight - log.scrollTop - log.clientHeight < 8 && panel._avHistScroll) setHistory(false);
+    }, { passive: true });
+  }
+  panel.addEventListener("wheel", function (e) { if (e.deltaY < -4 && log && log.children.length > 1) setHistory(true); }, { passive: true });
 
   /* Follow site language selector: fa/ar are RTL, so attachment (+),
      upload, dictation and Send mirror to opposite sides; input and
@@ -986,6 +1023,14 @@
       }
       try {
         var v = pickVoice(lang, want);
+        /* Armenian text read by English voice = gibberish (Arin
+           2026-12-31 17:31). Never speak with wrong-language voice;
+           honest status until server Piper / device voice exists. */
+        if (v && !voiceLangMatches(v.lang, lang)) {
+          setVoiceStatus("No " + lang + " voice on this device — talk-back paused for this language instead of gibberish. Server voice pending.");
+          if (done) done();
+          return;
+        }
         var u = new SpeechSynthesisUtterance(spoken || text);
         if (v) { u.voice = v; u.lang = v.lang; }
         else u.lang = SPEECH_LANGS[lang] || lang || "en-US";
