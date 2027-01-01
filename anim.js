@@ -270,22 +270,24 @@
   var fsLabel = document.createElement("span");
   fsLabel.className = "fs-label";
   fsLabel.textContent = "Text size";
-  var fsVal = parseFloat(loadLS(LS_FS)) || 16;
+  var fsVal = Math.min(28, Math.max(12, parseFloat(loadLS(LS_FS)) || 16));
   function applyFs(n) {
-    fsVal = n;
-    document.documentElement.style.fontSize = n + "px";
-    saveLS(LS_FS, String(n));
+    fsVal = Math.min(28, Math.max(12, n));
+    document.documentElement.style.fontSize = fsVal + "px";
+    document.documentElement.style.setProperty("--av-text-scale", String(fsVal / 16));
+    document.documentElement.setAttribute("data-text-size", String(fsVal));
+    saveLS(LS_FS, String(fsVal));
   }
-  if (fsVal !== 16) applyFs(fsVal);
+  applyFs(fsVal);
   var fsd1 = document.createElement("button");
   fsd1.type = "button"; fsd1.className = "fs-btn"; fsd1.textContent = "A\u2212"; fsd1.title = "Smaller text"; fsd1.setAttribute("aria-label", "Smaller text");
-  fsd1.addEventListener("click", function () { applyFs(Math.max(8, fsVal - 1)); });
+  fsd1.addEventListener("click", function () { applyFs(fsVal - 2); });
   var fsd2 = document.createElement("button");
   fsd2.type = "button"; fsd2.className = "fs-btn"; fsd2.textContent = "A"; fsd2.title = "Reset text size"; fsd2.setAttribute("aria-label", "Reset text size");
   fsd2.addEventListener("click", function () { applyFs(16); });
   var fsd3 = document.createElement("button");
   fsd3.type = "button"; fsd3.className = "fs-btn"; fsd3.textContent = "A+"; fsd3.title = "Larger text"; fsd3.setAttribute("aria-label", "Larger text");
-  fsd3.addEventListener("click", function () { applyFs(Math.min(32, fsVal + 1)); });
+  fsd3.addEventListener("click", function () { applyFs(fsVal + 2); });
   fsCtl.appendChild(fsLabel); fsCtl.appendChild(fsd1); fsCtl.appendChild(fsd2); fsCtl.appendChild(fsd3);
   document.body.appendChild(fsCtl);
 })();
