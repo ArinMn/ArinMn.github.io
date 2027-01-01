@@ -968,3 +968,21 @@ header nav a{font-size:clamp(8px,2.3vw,14px)!important;padding:4px 1px!important
 .av-notify-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
 .av-notify-form input[type=email]{border:2px solid rgba(232,185,62,.75);border-radius:10px;
   background:#0a1433;color:#fff;padding:8px 10px;font-size:14px;min-width:min(260px,72vw)}
+
+/* Keyboard gap fix (Arin 2026-12-31 screenshot): background fills
+   large viewport so no empty black bar under page when Android
+   keyboard opens; bottom keys ride above keyboard via --av-kb
+   (0 when interactive-widget=resizes-content already shrank the
+   layout viewport, keyboard height when it overlays). */
+html{background:#05070f!important}
+body{min-height:100lvh!important}
+.bg-scene{height:100lvh!important}
+.bg-video{height:100lvh!important}
+#music-player,#bg-toggle,#lang-select,#font-size-control,#back-to-top,#lang-menu,#music-track-menu{transition:bottom .18s ease!important}
+body.av-kb-open #music-player{bottom:calc(6px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important}
+body.av-kb-open #bg-toggle{bottom:calc(6px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important}
+body.av-kb-open #lang-select{bottom:calc(62px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important}
+body.av-kb-open #font-size-control{bottom:calc(62px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important}
+body.av-kb-open #back-to-top{bottom:calc(118px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important}
+body.av-kb-open #lang-menu{bottom:calc(98px + var(--av-kb,0px))!important;max-height:calc(var(--av-vvh,100dvh) - 112px)!important}
+body.av-kb-open #music-track-menu{bottom:calc(62px + var(--av-kb,0px))!important}

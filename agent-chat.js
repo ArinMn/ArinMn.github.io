@@ -170,9 +170,39 @@
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:0!important;min-height:0!important}",
     "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:8px 8px 22px!important;scroll-padding-bottom:22px!important}",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat form{position:static!important;flex:0 0 auto!important;z-index:auto!important}",
-    "body.av-panel-open #av-chat-launcher{display:none!important}"
+    "body.av-panel-open #av-chat-launcher{display:none!important}",
+    /* Keyboard (Arin 2026-12-31): panel/composer anchored above
+       keyboard, no jump/gap. --av-kb set from visualViewport;
+       0 when resizes-content shrank layout viewport already. */
+    ":root{--av-kb:0px;--av-vvh:100dvh}",
+    "#av-chat,#av-chat-launcher{transition:bottom .18s ease}",
+    "body.av-kb-open #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:calc(58px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important;max-height:calc(var(--av-vvh) - 66px)!important}",
+    "body.av-kb-open #av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:calc(var(--av-vvh) - 66px)!important}",
+    "body.av-kb-open #av-chat-launcher{bottom:calc(6px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important}",
+    "body.av-kb-open .av-modal{max-height:calc(var(--av-vvh) - 32px)}"
   ].join("\n");
   document.head.appendChild(css);
+
+  /* Android keyboard: track visual viewport so chat/composer sit
+     directly above keyboard with no empty bar and no jump. */
+  (function () {
+    var vv = window.visualViewport;
+    function applyKb() {
+      var kb = 0, vvh = window.innerHeight;
+      if (vv) {
+        vvh = vv.height;
+        kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        if (kb < 80) kb = 0; /* browser chrome, not keyboard */
+      }
+      document.documentElement.style.setProperty("--av-kb", kb + "px");
+      document.documentElement.style.setProperty("--av-vvh", vvh + "px");
+      document.body.classList.toggle("av-kb-open", kb > 0 || (vv && window.innerHeight < screen.height * 0.75));
+    }
+    if (vv) { vv.addEventListener("resize", applyKb); vv.addEventListener("scroll", applyKb); }
+    window.addEventListener("resize", applyKb);
+    window.addEventListener("orientationchange", function () { setTimeout(applyKb, 60); });
+    applyKb();
+  })();
 
   var launcher = document.createElement("button");
   launcher.id = "av-chat-launcher"; launcher.type = "button";
