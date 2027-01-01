@@ -63,11 +63,13 @@
     "#av-model{flex:1 1 150px;max-width:280px}#av-mode{flex:0 1 104px}",
     "#av-chat .av-topbtn{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;border-radius:999px;padding:5px 10px;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
     "#av-chat .av-topbtn:hover{background:" + TAB_BG_HOVER + ";color:#2fd8e8}",
-    "#av-settings{display:none;position:absolute;inset-inline:8px;top:52px;bottom:auto;max-height:calc(100% - 126px);z-index:6;overflow-y:auto;scrollbar-width:none;border:2px solid rgba(232,185,62,.9);border-radius:16px;background:" + TAB_BG + ";padding:2px 2px 8px;box-shadow:0 18px 44px rgba(0,0,0,.6)}",
+    "#av-settings{display:none;position:static;flex:0 1 auto;min-height:0;height:auto;max-height:calc(min(72dvh,680px) - 118px);overflow-y:auto;scrollbar-width:none;border:0;border-top:1px solid rgba(232,185,62,.45);border-radius:0;background:transparent;padding:0 2px 6px;box-shadow:none}",
+    "#av-chat.av-settings-open #av-log,#av-chat.av-settings-open #av-chips,#av-chat.av-settings-open #av-attach,#av-chat.av-settings-open #av-canvas{display:none!important}",
+    "#av-settings .av-row{padding:4px 10px 0}#av-settings .av-toolbar{padding:4px 10px 0}#av-settings details{padding:4px 10px 0}",
     "#av-settings.open{display:block}#av-settings::-webkit-scrollbar{display:none}",
     "#av-settings .av-set-title{font-weight:800;color:#ffd97a;padding:6px 10px 0;font-size:14px}",
-    "#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings{background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;border:2px solid rgba(232,185,62,.9)!important}",
-    "@media(max-width:640px) and (orientation:portrait){#av-settings{top:52px;max-height:calc(100% - 122px)}}",
+    "#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings{background:transparent!important;border:0!important;border-top:1px solid rgba(232,185,62,.45)!important;box-shadow:none!important}",
+    "@media(max-width:640px) and (orientation:portrait){#av-settings{max-height:calc(62dvh - 118px)}}",
     "#av-chat #av-thinking-menu{bottom:auto;top:calc(100% + 6px)}",
     "#av-chat.open{display:flex}",
     "#av-chat header{position:static;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(232,185,62,.45);background:none}",
@@ -130,7 +132,7 @@
     "#av-dict-status{display:none;flex:0 0 auto;padding:5px 12px 0;font-size:12.5px;line-height:1.35;color:#ffd97a;max-height:54px;overflow:hidden}",
     "#av-dict-status.on{display:block}",
     "@media(max-width:640px) and (orientation:portrait){#av-chat-launcher{bottom:calc(6px + env(safe-area-inset-bottom,0px));width:calc(100vw - 136px);padding:9px 10px}#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);height:auto;max-height:62dvh}#av-chat.av-expanded{height:auto}#av-chat.av-tall{height:62dvh}#av-model{flex-basis:118px}#av-chat .av-topbar{gap:5px;padding:7px 8px}#av-chat .av-topbtn{padding:5px 8px}}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 24px),720px);height:auto;max-height:calc(100dvh - 96px)}#av-chat.av-expanded{height:auto}#av-chat.av-tall{height:min(calc(100dvh - 96px),520px)}#av-settings{top:48px;bottom:66px}}",
+    "@media(max-height:500px) and (orientation:landscape){#av-chat{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 24px),720px);height:auto;max-height:calc(100dvh - 96px)}#av-chat.av-expanded{height:auto}#av-chat.av-tall{height:min(calc(100dvh - 96px),520px)}#av-settings{max-height:calc(100dvh - 206px)}}",
     "/* Beat styles.css repeated-ID overrides (chat-first sizing) */",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;height:auto!important;max-height:min(72dvh,680px)!important}",
     "#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important}#av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(72dvh,680px)!important}",
@@ -514,9 +516,10 @@
        message = header + message + composer only, no huge empty navy
        space. Panel grows upward as content needs, capped by
        max-height (62dvh portrait / ~75% landscape); log scrolls
-       inside only at the cap. Full height only for Settings/Canvas. */
-    var tall = !!(panel.querySelector("#av-settings.open") ||
-      panel.querySelector("#av-canvas.open") ||
+       inside only at the cap. Settings is in-flow content height
+       (Arin 2027-01-01): panel = topbar + settings + composer only,
+       no empty bottom, chat log hidden while settings open. */
+    var tall = !!(panel.querySelector("#av-canvas.open") ||
       panel.classList.contains("av-history"));
     var expanded = !!(
       (log && log.children.length) ||
@@ -545,7 +548,7 @@
   /* Compact/history scroll intent (Arin 17:34). */
   panel.classList.add("av-compact");
   function setHistory(on) {
-    if (panel.querySelector("#av-settings.open") || panel.querySelector("#av-canvas.open")) on = true;
+    if (panel.querySelector("#av-canvas.open")) on = true;
     var was = panel.classList.contains("av-history");
     panel.classList.toggle("av-history", !!on);
     panel.classList.toggle("av-compact", !on);
@@ -641,6 +644,7 @@
   var settingsBtn = panel.querySelector("#av-settings-btn");
   settingsBtn.addEventListener("click", function () {
     var open = settingsBox.classList.toggle("open");
+    panel.classList.toggle("av-settings-open", open);
     settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
     refreshPanelSize();
   });
