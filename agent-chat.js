@@ -28,7 +28,9 @@
     { id: "cloud-small", name: "Cloudflare Llama 3.1 8B Fast", role: "Chat", cloud: true },
     { id: "cloud-chat", name: "Groq Qwen3.8-27B", role: "Chat", cloud: true },
     { id: "cloud-code", name: "GPT-OSS-120B", role: "Code / Plan", cloud: true },
-    { id: "cloud-generate", name: "Picture / Audio / Video", role: "Generate", cloud: true },
+    { id: "cloud-flux", name: "Cloudflare FLUX.1-schnell", role: "Picture generate", cloud: true, genKind: "image" },
+    { id: "cloud-stable-audio", name: "Hugging Face Stable Audio 3", role: "Audio generate", cloud: true, genKind: "audio" },
+    { id: "cloud-agnes", name: "Agnes Video 2.5 Flash", role: "Video generate", cloud: true, genKind: "video" },
     { id: "local-vision", name: "SmolVLM2-256M-Video-Instruct", role: "Picture / Video", cloud: false },
     { id: "local-coder", name: "Qwen2.5-Coder-0.5B-Instruct", role: "Code", cloud: false },
     { id: "local-granite", name: "Granite-4.0-H-350M", role: "All-around", cloud: false },
@@ -285,7 +287,7 @@
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
     "<span id='av-thinking-menu' role='menu' aria-label='Thinking level'></span></span>" +
-    "<label>Generate <select id='av-gen-kind'><option value='image'>Picture</option><option value='video'>Video</option><option value='audio'>Audio</option></select></label></div>" +
+    "</div>" +
     "<div class='av-row'><label>Voice gender <select id='av-gender'><option value='any'>Any</option><option value='female'>Female</option><option value='male'>Male</option></select></label>" +
     "<label>Voice <select id='av-voice'></select></label><button type='button' id='av-test-voice'>Test voice</button>" +
     "<label><input type='checkbox' id='av-talk' checked> Talk back</label>" +
@@ -483,7 +485,7 @@
   window.addEventListener("scroll", function (e) {
     if (openMenu && !openMenu.menu.contains(e.target)) closeMenus();
   }, true);
-  ["#av-model", "#av-mode", "#av-gen-kind", "#av-gender", "#av-voice"].forEach(function (q) {
+  ["#av-model", "#av-mode", "#av-gender", "#av-voice"].forEach(function (q) {
     enhanceSelect(panel.querySelector(q));
   });
 
@@ -615,16 +617,21 @@
      Chat=small server model, Code/Plan/Act=server code/chat,
      Generate=cloud generate. No consent/download ever. */
   var MODE_MODEL = { Chat: "cloud-small", Code: "cloud-code",
-    Plan: "cloud-code", Act: "cloud-chat", Generate: "cloud-generate" };
+    Plan: "cloud-code", Act: "cloud-chat", Generate: "cloud-flux" };
   var prevChatModel = MODE_MODEL[mode] || "cloud-small";
   modelSel.value = prevChatModel;
-  modelSel.addEventListener("change", function () { prevChatModel = modelSel.value; });
+  function genKindOf(id){ var m=MODELS.filter(function(x){return x.id===id;})[0]; return m&&m.genKind?m.genKind:null; }
+  modelSel.addEventListener("change", function () {
+    prevChatModel = modelSel.value;
+    if (genKindOf(modelSel.value)) { mode="Generate"; modeSel.value=mode; }
+    else if (mode==="Generate") { mode="Chat"; modeSel.value=mode; }
+  });
   function applyModeModel() {
     var id = MODE_MODEL[mode] || "cloud-small";
     modelSel.value = id; prevChatModel = id;
     var m = MODELS.filter(function (x) { return x.id === id; })[0];
     setStatus("Mode: " + mode + " — model: " + (m ? m.name : id) +
-      (mode === "Generate" ? " (picture/audio/video)." :
+      (mode === "Generate" ? " — pick Picture, Audio or Video model above." :
        mode === "Act" ? ". You will be asked to approve before anything is sent." : "."));
   }
   modeSel.addEventListener("change", function () {
@@ -1847,7 +1854,7 @@
       (j.data&&j.data[0]&&(j.data[0].url||(j.data[0].b64_json?"data:image/png;base64,"+j.data[0].b64_json:"")))||"";
   }
   function mediaKind(j){
-    var k=String((j&&j.kind)||panel.querySelector("#av-gen-kind").value||"image").toLowerCase();
+    var k=String((j&&j.kind)||(genKindOf(modelSel.value)||"image")||"image").toLowerCase();
     return k==="picture"||k==="photo"?"image":k;
   }
   function appendMedia(d,j){
@@ -1964,7 +1971,7 @@
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
     /* Preconfigured server-side only: Worker /chat or /generate. */
-    var url=mode==="Generate"?(VOICE_ENDPOINT+"/generate"):(VOICE_ENDPOINT+"/chat");
+    var isGen=!!genKindOf(modelSel.value); var url=isGen?(VOICE_ENDPOINT+"/generate"):(VOICE_ENDPOINT+"/chat");
     if(mode==="Act"&&!actApproved){
       return themedConfirm("Approve sending this Act request to the server?").then(function(ok){
         if(ok) return sendMessage(text,isRegen,true,opts);
@@ -1979,7 +1986,7 @@
       language:replyLang, thinking:thinking,
       web_search:searchOn||undefined,
       deep_research:deep||undefined,
-      generate:mode==="Generate"?{kind:panel.querySelector("#av-gen-kind").value,prompt:text}:undefined,
+      generate:isGen?{kind:genKindOf(modelSel.value),prompt:text}:undefined,
       memory:memoryNotes()||undefined,
       history:history.slice(-20),
       attachments:attachments.map(function(a){
@@ -2034,7 +2041,7 @@
       /* 202 pending audio/video: poll /generate-status (themed
          progress, Stop cancels) instead of showing the poll
          instruction as the final reply. */
-      if(mode==="Generate"&&finalJson&&finalJson.pending&&(finalJson.job_id||finalJson.id)){
+      if(isGen&&finalJson&&finalJson.pending&&(finalJson.job_id||finalJson.id)){
         var gkind=mediaKind(finalJson);
         if(gkind==="audio"||gkind==="video"){
           var statusUrl=/\/generate\/?$/.test(url)?url.replace(/\/generate\/?$/,"/generate-status")
@@ -2073,7 +2080,7 @@
     })
     .catch(function(err){
       stopBtn.classList.remove("on"); aborter=null;
-      var wasGen=mode==="Generate"&&finalJson&&finalJson.pending;
+      var wasGen=isGen&&finalJson&&finalJson.pending;
       var msg=(err&&err.name==="AbortError")
         ?(wasGen?"Generation checking cancelled by you. The upstream job may still finish, but this page stopped checking."
                  :("Stopped."+(acc?" Partial reply kept above.":"")))
