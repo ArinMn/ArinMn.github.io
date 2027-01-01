@@ -1,10 +1,12 @@
 /* Agent Vahagn website chat box — Step 2 + fixed bottom tab-style bar (2026-12-31).
    Dictation, voice + gender selectors, talk-back, file upload with
-   picture/audio/video previews, attachments, API/MCP/HF endpoint wiring.
+   picture/audio/video previews, attachments.
    HONEST STATE: no model weights bundled/downloaded; no secrets in page.
    Chat answers via Agent Vahagn Cloud Worker /chat (Groq server-side,
-   visitors download nothing). Generate/Upload still need configured
-   HTTPS endpoints; otherwise nothing is sent and no answer is faked.
+   visitors download nothing). All connections (chat/search/HF
+   generate/voice/translator) are preconfigured server-side in the
+   Worker — visitors enter no endpoints or keys (Arin 2027-01-01);
+   personal connectors come later behind account sign-in + secure vault.
    Chat translation (Arin 2026-12-31): UI labels + messages follow the
    top language selector; originals preserved (hover shows original,
    English restores it; history/draft survive selector reload).
@@ -16,18 +18,25 @@
    markdown/code preview+run, online search + citations, image/video/
    audio generation hooks, vision attachments, canvas/artifacts, deep
    research, share/export, regenerate/edit, thinking popup menu
-   (Off/Low/Medium/High, tab colors; sent to endpoint, only models
+   (Off/Low/Medium/High, tab colors; sent to Worker, only models
    that support thinking use it). All inference/search/generation
-   still needs a configured HTTPS endpoint — nothing faked. */
+   runs through the preconfigured Worker — nothing faked. */
 (function () {
   "use strict";
   if (document.getElementById("av-chat-launcher")) return;
   var MODELS = [
-    { id: "cloud-small", name: "Cloudflare Llama 3.1 8B Fast (server)", role: "Chat", cloud: true },
+    { id: "cloud-small", name: "Cloudflare Llama 3.1 8B Fast", role: "Chat", cloud: true },
     { id: "cloud-chat", name: "Groq Qwen3.8-27B", role: "Chat", cloud: true },
     { id: "cloud-code", name: "GPT-OSS-120B", role: "Code / Plan", cloud: true },
-    { id: "cloud-generate", name: "Picture / Audio / Video", role: "Generate", cloud: true }
-  ]; /* Arin rule: NO download into visitor phone/PC. Server/cloud only. */
+    { id: "cloud-generate", name: "Picture / Audio / Video", role: "Generate", cloud: true },
+    { id: "local-vision", name: "SmolVLM2-256M-Video-Instruct", role: "Picture / Video", cloud: false },
+    { id: "local-coder", name: "Qwen2.5-Coder-0.5B-Instruct", role: "Code", cloud: false },
+    { id: "local-granite", name: "Granite-4.0-H-350M", role: "All-around", cloud: false },
+    { id: "local-allround", name: "LFM2.5-VL-450M", role: "All-around + Picture", cloud: false }
+  ]; /* Arin rules: NO download into visitor phone/PC — "Local" models are
+        small models hosted on our own server (Render), reached through
+        the Worker; "Cloud" models are third-party cloud APIs. Every
+        option label ends "— Local" or "— Cloud". */
   var MODES = ["Plan", "Act", "Chat", "Code", "Generate"];
   /* Browser voices carry no gender metadata, and Android/Google/Samsung
      names often omit it entirely — classify broadly by known voice
@@ -281,13 +290,10 @@
     "<label>Voice <select id='av-voice'></select></label><button type='button' id='av-test-voice'>Test voice</button>" +
     "<label><input type='checkbox' id='av-talk' checked> Talk back</label>" +
     "<div id='av-voice-status' role='status' aria-live='polite'></div></div>" +
-    "<details><summary>Connections (API / MCP / Hugging Face)</summary>" +
-    "<label>Chat API endpoint<input type='url' id='av-api' placeholder='https://…/chat'></label>" +
-    "<label>HF Generate endpoint<input type='url' id='av-hf' placeholder='https://…/generate'></label>" +
-    "<label>MCP endpoint<input type='url' id='av-mcp' placeholder='https://…/mcp'></label>" +
-    "<label>Web search endpoint<input type='url' id='av-search-url' placeholder='https://…/search'></label>" +
-    "<label>File upload endpoint<input type='url' id='av-upload-url' placeholder='https://…/upload'></label>" +
-    "<div>HTTPS only. No API keys in this page — endpoints must hold secrets server-side, validate tools, rate-limit, and require approval for Act.</div></details></div>" +
+    "<details><summary>Connections (preconfigured)</summary>" +
+    "<div id='av-connections' role='status' aria-live='polite'>Checking server connections…</div>" +
+    "<div>Everything above is already set up server-side — visitors configure nothing and no API keys ever go in this page. " +
+    "Personal connectors (your own API / MCP / Hugging Face) will be available after account sign-in, stored in a secure vault — coming later.</div></details></div>" +
     "<div id='av-dict-status' role='status' aria-live='polite'></div>" +
     "<form id='av-form'>" +
     "<button type='button' id='av-attach-btn' title='Attach picture, audio, video or file' aria-label='Attach picture, audio, video or file'>＋ 📎</button>" +
@@ -596,7 +602,7 @@
 
   MODELS.forEach(function (m) {
     var o = document.createElement("option"); o.value = m.id;
-    o.textContent = m.cloud ? m.name : m.name + " — " + m.role + " (local, ~" + m.mb + " MB — tap to load)";
+    o.textContent = m.name + " — " + m.role + (m.cloud ? " — Cloud" : " — Local");
     modelSel.appendChild(o);
   });
   var modeSel = panel.querySelector("#av-mode");
@@ -1390,22 +1396,13 @@
     if (e.clipboardData && e.clipboardData.files.length) { e.preventDefault(); addFiles(e.clipboardData.files); }
   });
 
-  function endpoint(id) {
-    var v = panel.querySelector(id).value.trim();
-    if (!v) return "";
-    try { var u = new URL(v); return u.protocol === "https:" ? u.href : ""; } catch (e) { return ""; }
-  }
+  /* Connections are preconfigured server-side (Arin 2027-01-01):
+     visitors never enter endpoints or keys. Attachments ride with
+     the chat message to the Worker; there is no separate upload
+     endpoint and no visitor-typed URL is ever fetched. */
   panel.querySelector("#av-upload-btn").addEventListener("click", function () {
-    if (!attachments.length) { setStatus("Attach a picture, audio, video or file first, then Upload."); return; }
-    var url = endpoint("#av-upload-url");
-    if (!url) { setStatus(attachments.length + " file(s) attached locally only. Set an HTTPS upload endpoint in Settings — nothing was sent."); return; }
-    var fd = new FormData();
-    attachments.forEach(function (a) { fd.append("files", a.file, a.file.name); });
-    fd.append("mode", mode); fd.append("model", modelSel.value);
-    setStatus("Uploading " + attachments.length + " file(s)…");
-    fetch(url, { method: "POST", body: fd }).then(function (r) {
-      setStatus(r.ok ? "Upload complete (" + r.status + ")." : "Upload failed: HTTP " + r.status + ".");
-    }).catch(function (err) { setStatus("Upload failed: " + err.message); });
+    if (!attachments.length) { setStatus("Attach a picture, audio, video or file first."); return; }
+    setStatus(attachments.length + " file(s) attached — they are sent with your message when you press Send. Nothing to configure.");
   });
 
   /* Dictation: MediaRecorder -> Agent Vahagn voice Worker /stt
@@ -1966,10 +1963,10 @@
     if(text&&!isRegen) lastUserText=text;
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
-    /* Generate: custom HF endpoint if set, else Worker /generate. */
-    var url=mode==="Generate"?(endpoint("#av-hf")||(VOICE_ENDPOINT+"/generate")):(endpoint("#av-api")||(VOICE_ENDPOINT+"/chat"));
+    /* Preconfigured server-side only: Worker /chat or /generate. */
+    var url=mode==="Generate"?(VOICE_ENDPOINT+"/generate"):(VOICE_ENDPOINT+"/chat");
     if(mode==="Act"&&!actApproved){
-      return themedConfirm("Approve sending this Act request to the configured endpoint?").then(function(ok){
+      return themedConfirm("Approve sending this Act request to the server?").then(function(ok){
         if(ok) return sendMessage(text,isRegen,true,opts);
         setStatus("Act cancelled by you. Nothing sent.");
       });
@@ -1981,12 +1978,10 @@
       mode:mode, model:modelSel.value, message:text, messages:msgs, stream:true,
       language:replyLang, thinking:thinking,
       web_search:searchOn||undefined,
-      search_endpoint:endpoint("#av-search-url")||undefined,
       deep_research:deep||undefined,
       generate:mode==="Generate"?{kind:panel.querySelector("#av-gen-kind").value,prompt:text}:undefined,
       memory:memoryNotes()||undefined,
       history:history.slice(-20),
-      mcp_endpoint:endpoint("#av-mcp")||undefined,
       attachments:attachments.map(function(a){
         return {name:a.file.name,type:a.file.type,size:a.file.size,
           text:a.text||undefined,
@@ -2112,8 +2107,34 @@
     location.href = "mailto:arin.menasakanian@yahoo.com?subject=" +
       encodeURIComponent("Notify me: Agent Vahagn download") + "&body=" + encodeURIComponent(body);
   });
-  /* Status dot: Worker /health (chat/voice/search flags). */
+  /* Status dot + read-only Connections list: Worker /health flags.
+     Display only — no visitor configuration (Arin 2027-01-01). */
   var statusDot = panel.querySelector("#av-status-dot");
+  function renderConnections(j) {
+    var box = panel.querySelector("#av-connections");
+    if (!box) return;
+    if (!j) { box.textContent = "Server connections unreachable right now — nothing for you to configure."; return; }
+    var c = j.connections || {}, f = j.configured || {};
+    function on(v) { return v ? "✅ on" : "— not connected yet"; }
+    var rows = [
+      ["Chat API (cloud models)", on(c.chat_api !== undefined ? c.chat_api : f.chat)],
+      ["Small Local models (server)", on(c.small_local_models !== undefined ? c.small_local_models : f.small_models)],
+      ["Web search", on(c.web_search !== undefined ? c.web_search : f.search)],
+      ["Picture generate (Cloudflare / Hugging Face)", on(c.picture_generate !== undefined ? c.picture_generate : f.generate)],
+      ["Audio generate (Hugging Face)", on(c.audio_generate !== undefined ? c.audio_generate : f.generate_audio)],
+      ["Video generate", on(c.video_generate !== undefined ? c.video_generate : f.generate_video)],
+      ["Dictation + talk-back voice", on((c.dictation !== undefined ? c.dictation : f.stt) && (c.talk_back !== undefined ? c.talk_back : f.tts))],
+      ["Translator", on(c.translator !== undefined ? c.translator : f.translator)],
+      ["MCP tools", "— coming later with account sign-in"],
+      ["File attachments", "✅ sent with your message"]
+    ];
+    box.innerHTML = "";
+    rows.forEach(function (r) {
+      var d = document.createElement("div");
+      d.textContent = r[0] + ": " + r[1];
+      box.appendChild(d);
+    });
+  }
   function checkHealth() {
     if (!statusDot || !window.fetch) return;
     fetch(VOICE_ENDPOINT + "/health", { headers: { "Accept": "application/json" } })
@@ -2134,8 +2155,10 @@
           : (j.ok === false ? "unavailable" : "online"));
         statusDot.className = allOk ? "av-ok" : "av-warn";
         statusDot.title = label; statusDot.setAttribute("aria-label", label);
+        renderConnections(j);
       })
       .catch(function () {
+        renderConnections(null);
         statusDot.className = "av-warn";
         var label = "Agent Vahagn Cloud: unreachable (offline or Worker down)";
         statusDot.title = label; statusDot.setAttribute("aria-label", label);

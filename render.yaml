@@ -18,3 +18,21 @@ services:
     envVars:
       - key: PIPER_SHARED_SECRET
         generateValue: true
+  # Small LOCAL models (Arin 2027-01-01): 4 server-hosted models, one
+  # service with slot swapping, no visitor download. Shares the 750
+  # free instance-hours/month with Piper; no keep-alive pinging.
+  - type: web
+    name: agent-vahagn-models
+    runtime: docker
+    plan: free
+    rootDir: small-models
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - small-models/**
+        - render.yaml
+    envVars:
+      - key: MODELS_SHARED_SECRET
+        generateValue: true
