@@ -1051,3 +1051,10 @@ body.music-open #music-track-menu{bottom:calc(224px + var(--av-kb,0px))!importan
   #font-size-control:hover,#font-size-control:focus-within{height:196px!important;min-height:196px!important}
   #bg-toggle:hover,#bg-toggle:focus{height:152px!important;min-height:152px!important}
 }
+
+/* B short label fits upward pill (Arin 2026-12-31): icon over
+   Resume/Pause, no overflow in 52px pill portrait/landscape. */
+#bg-toggle:hover,#bg-toggle:focus{
+  white-space:pre-line!important;overflow:hidden!important;
+  overflow-wrap:normal!important;word-break:normal!important;
+  font-size:13px!important;line-height:1.3!important;padding:12px 2px!important}

@@ -222,18 +222,26 @@
     bgBtn.id = "bg-toggle";
     bgBtn.type = "button";
     bgBtn.className = "site-ctrl";
-    bgBtn.textContent = window.bgPauseRequested() ? "Resume background" : "Pause background";
+    function paintBgBtn() {
+      var paused = window.bgPauseRequested() || vid.paused;
+      /* Short label fits the 52px upward pill; full wording stays
+         in tooltip + aria-label (Arin 2026-12-31). */
+      bgBtn.textContent = paused ? "▶\nResume" : "⏸\nPause";
+      bgBtn.title = paused ? "Resume background animation" : "Pause background animation";
+      bgBtn.setAttribute("aria-label", bgBtn.title);
+      bgBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+    }
+    paintBgBtn();
     document.body.appendChild(bgBtn);
     bgBtn.addEventListener("click", function () {
       if (vid.paused) {
         var p = vid.play(); if (p && p.catch) p.catch(function () {});
-        bgBtn.textContent = "Pause background";
         saveLS(LS_BG, "0");
       } else {
         vid.pause();
-        bgBtn.textContent = "Resume background";
         saveLS(LS_BG, "1");
       }
+      paintBgBtn();
     });
   }
 
