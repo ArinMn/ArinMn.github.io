@@ -199,6 +199,13 @@
   vol.value = String(savedVol);
   wrap.appendChild(pauseBtn); wrap.appendChild(trackBtn); wrap.appendChild(muteBtn); wrap.appendChild(vol);
   document.body.appendChild(wrap);
+  /* Player opens UPWARD (Arin 2026-12-31): body.music-open lifts
+     the language selector with it; closing returns it. */
+  function setMusicOpen(on) { document.body.classList.toggle("music-open", !!on); }
+  wrap.addEventListener("mouseenter", function () { setMusicOpen(true); });
+  wrap.addEventListener("mouseleave", function () { if (!wrap.contains(document.activeElement)) setMusicOpen(false); });
+  wrap.addEventListener("focusin", function () { setMusicOpen(true); });
+  wrap.addEventListener("focusout", function () { setTimeout(function () { if (!wrap.contains(document.activeElement)) setMusicOpen(false); }, 60); });
   document.body.appendChild(trackMenu);
   var audio = null;
   var musicState = null;

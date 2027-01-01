@@ -1004,3 +1004,30 @@ body.av-kb-open #music-track-menu{bottom:calc(62px + var(--av-kb,0px))!important
   #av-chat-launcher{left:64px!important;right:122px!important;width:auto!important;transform:none!important;bottom:calc(6px + var(--av-kb,0px))!important;min-height:52px!important}
   #av-chat{bottom:calc(64px + var(--av-kb,0px))!important}
 }
+
+/* music opens upward (Arin 2026-12-31): player grows up from its
+   bottom anchor in a vertical pill, never sideways under Message;
+   language selector rides up with it and returns on close. */
+#music-player{transition:height .32s ease,width .32s ease,bottom .18s ease!important;flex-direction:row!important}
+#lang-select{transition:bottom .32s ease!important}
+body.music-open #music-player,#music-player:hover,#music-player:focus-within,#music-player.open{
+  width:52px!important;max-width:52px!important;height:212px!important;min-height:212px!important;
+  flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-start!important;
+  padding:10px 4px!important;gap:10px!important;border-radius:26px!important;overflow:hidden!important}
+body.music-open #music-player button,#music-player:hover button,#music-player:focus-within button{font-size:13px!important;white-space:normal!important;text-align:center!important;line-height:1.15!important}
+body.music-open #music-player input[type=range],#music-player:hover input[type=range],#music-player:focus-within input[type=range]{
+  writing-mode:vertical-lr!important;direction:rtl!important;width:24px!important;height:64px!important}
+body.music-open #lang-select{bottom:calc(224px + var(--av-kb,0px))!important}
+body.music-open #lang-menu{bottom:calc(260px + var(--av-kb,0px))!important;max-height:calc(var(--av-vvh,100dvh) - 272px)!important}
+body.music-open #music-track-menu{bottom:calc(224px + var(--av-kb,0px))!important;left:64px!important}
+@media(max-width:640px){
+  body.music-open #music-player{width:52px!important;max-width:52px!important}
+  body.music-open #lang-select{bottom:calc(224px + var(--av-kb,0px))!important}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body.music-open #music-player,#music-player:hover,#music-player:focus-within{height:176px!important;min-height:176px!important}
+  body.music-open #music-player input[type=range]{height:36px!important}
+  body.music-open #lang-select{bottom:calc(188px + var(--av-kb,0px))!important}
+  body.music-open #lang-menu{bottom:calc(224px + var(--av-kb,0px))!important}
+  body.music-open #music-track-menu{bottom:calc(64px + var(--av-kb,0px))!important;left:64px!important}
+}
