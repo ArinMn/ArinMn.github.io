@@ -23,10 +23,10 @@
   "use strict";
   if (document.getElementById("av-chat-launcher")) return;
   var MODELS = [
-    { id: "cloud-small", name: "Agent Vahagn Small (Cloudflare Llama 3.1 8B Fast, server)", role: "Chat", cloud: true },
-    { id: "cloud-chat", name: "Agent Vahagn Cloud (Groq Qwen3.8-27B)", role: "Chat", cloud: true },
-    { id: "cloud-code", name: "Agent Vahagn Cloud Code (GPT-OSS-120B)", role: "Code / Plan", cloud: true },
-    { id: "cloud-generate", name: "Agent Vahagn Cloud Generate (picture/audio/video)", role: "Generate", cloud: true }
+    { id: "cloud-small", name: "Cloudflare Llama 3.1 8B Fast (server)", role: "Chat", cloud: true },
+    { id: "cloud-chat", name: "Groq Qwen3.8-27B", role: "Chat", cloud: true },
+    { id: "cloud-code", name: "GPT-OSS-120B", role: "Code / Plan", cloud: true },
+    { id: "cloud-generate", name: "Picture / Audio / Video", role: "Generate", cloud: true }
   ]; /* Arin rule: NO download into visitor phone/PC. Server/cloud only. */
   var MODES = ["Plan", "Act", "Chat", "Code", "Generate"];
   /* Browser voices carry no gender metadata, and Android/Google/Samsung
@@ -202,6 +202,15 @@
     ".av-sources-url{display:block;margin-top:3px;color:#9fb4e8;font-size:12px;direction:ltr;text-align:left;word-break:break-all}",
     ".av-sources-popup[dir=rtl]{direction:rtl;text-align:right}",
     "@media(max-height:500px) and (orientation:landscape){.av-sources-popup{max-height:calc(100dvh - 24px);width:min(430px,calc(100vw - 24px))}}",
+    /* One-line squeezed top bar + History expand/squeeze + X corner (Arin 2027-01-01 screenshot) */
+    "#av-chat .av-topbar{flex-wrap:nowrap!important;gap:4px;padding:6px 44px 6px 7px;position:relative;overflow:hidden}",
+    "#av-chat .av-topbar .av-title{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}",
+    "#av-chat .av-topbar .av-dd-btn{padding:5px 7px;font-size:12px}",
+    ".av-dd-av-model{flex:1 1 110px;max-width:280px;min-width:0}.av-dd-av-mode{flex:0 1 76px;min-width:0}",
+    "#av-chat .av-topbtn{flex:0 0 auto;padding:5px 7px;font-size:12px}",
+    "#av-close{position:absolute!important;top:4px;right:4px;width:34px;height:34px;padding:0!important;border-radius:50%!important;font-size:15px!important;line-height:1;z-index:7}",
+    "#av-history-btn[aria-pressed=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;color:#0a1433!important}",
+    "@media(max-width:640px) and (orientation:portrait){#av-chat .av-topbar .av-title{display:none}#av-chat .av-topbar{gap:3px;padding:6px 42px 6px 6px}.av-dd-av-model{flex-basis:92px}.av-dd-av-mode{flex-basis:64px}#av-chat .av-topbtn{padding:5px 6px;font-size:11.5px}#av-chat .av-topbar .av-dd-btn{padding:5px 6px;font-size:11.5px}}",
     /* Compact chat (Arin 2026-12-31 17:34): always small, one
        paragraph/last conversation; scroll up expands bigger box
        for previous messages, scroll back to bottom collapses. */
@@ -242,10 +251,10 @@
     "<header class='av-topbar'><span class='av-title'>Agent Vahagn</span><span id='av-status-dot' role='status' aria-label='Checking Agent Vahagn Cloud status' title='Checking Agent Vahagn Cloud status…'></span>" +
     "<select id='av-model' aria-label='Model'></select>" +
     "<select id='av-mode' aria-label='Mode'></select>" +
-    "<button type='button' class='av-topbtn' id='av-new' title='New chat'>＋ New</button>" +
-    "<button type='button' class='av-topbtn' id='av-history-btn' title='History'>History</button>" +
+    "<button type='button' class='av-topbtn' id='av-new' title='New chat' aria-label='New chat'>＋</button>" +
+    "<button type='button' class='av-topbtn' id='av-history-btn' title='Expand chat history' aria-label='Expand or squeeze chat history' aria-pressed='false'>History ⤢</button>" +
     "<button type='button' class='av-topbtn' id='av-settings-btn' title='Settings' aria-label='Settings' aria-expanded='false'>⚙</button>" +
-    "<button type='button' class='av-topbtn' id='av-close' aria-label='Close chat'>✕</button></header>" +
+    "<button type='button' class='av-topbtn' id='av-close' title='Close chat' aria-label='Close chat'>✕</button></header>" +
     "<div id='av-log' aria-live='polite'></div>" +
     "<div id='av-chips' aria-label='Try asking'>" +
     "<button type='button' data-av-prompt='What is Agent Vahagn?'>What is Agent Vahagn?</button>" +
@@ -255,7 +264,7 @@
     "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
     "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings</div>" +
-    "<div class='av-toolbar'><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share chat link</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
+    "<div class='av-toolbar'><button type='button' id='av-saved-btn'>Saved chats</button><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share chat link</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
     "<div class='av-row'><label>Download notify (Coming Soon) <input type='email' id='av-notify-email' placeholder='you@example.com' autocomplete='email'></label>" +
     "<button type='button' id='av-notify-btn'>Notify me</button>" +
     "<span>Opens your email app to Arin; nothing is stored here. <a href='https://arinmn.github.io/downloads.html' target='_blank' rel='noopener'>Downloads</a></span></div>" +
@@ -495,7 +504,8 @@
        max-height (62dvh portrait / ~75% landscape); log scrolls
        inside only at the cap. Full height only for Settings/Canvas. */
     var tall = !!(panel.querySelector("#av-settings.open") ||
-      panel.querySelector("#av-canvas.open"));
+      panel.querySelector("#av-canvas.open") ||
+      panel.classList.contains("av-history"));
     var expanded = !!(
       (log && log.children.length) ||
       (input && input.value.trim()) ||
@@ -527,6 +537,10 @@
     var was = panel.classList.contains("av-history");
     panel.classList.toggle("av-history", !!on);
     panel.classList.toggle("av-compact", !on);
+    var hb = panel.querySelector("#av-history-btn");
+    if (hb) { hb.textContent = on ? "History \u2921" : "History \u2922";
+      hb.setAttribute("aria-pressed", on ? "true" : "false");
+      hb.title = on ? "Squeeze chat history" : "Expand chat history"; }
     if (on && !was && log) { var st = log.scrollTop; requestAnimationFrame(function(){ log.scrollTop = Math.max(0, st - 40); }); }
     if (!on && log) log.scrollTop = log.scrollHeight;
     refreshPanelSize();
@@ -1723,6 +1737,9 @@
     setStatus("New chat. Previous chat saved in History."); refreshPanelSize();
   });
   panel.querySelector("#av-history-btn").addEventListener("click",function(){
+    setHistory(!panel.classList.contains("av-history"));
+  });
+  panel.querySelector("#av-saved-btn").addEventListener("click",function(){
     var all=[]; try{all=JSON.parse(localStorage.getItem("av-chats")||"[]");}catch(e){}
     if(!all.length){ setStatus("History: no saved chats yet. Current chat is kept on this device ("+history.length+" messages)."); return; }
     setStatus("History: "+all.length+" saved chat(s) on this device. Latest: "+
