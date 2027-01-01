@@ -8,8 +8,8 @@ services:
     runtime: docker
     plan: free
     rootDir: piper-server
-    dockerfilePath: ./piper-server/Dockerfile
-    dockerContext: ./piper-server
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /health
     buildFilter:
       paths:
