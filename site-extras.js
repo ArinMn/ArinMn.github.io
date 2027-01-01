@@ -109,27 +109,32 @@
       items.push({ src: tsrc, set: function (dst) { document.title = dst; trSeen.set(document, l); } });
     }
     var cache = {};
-    try { cache = JSON.parse(localStorage.getItem("tr-cache2-" + l) || "{}"); } catch (e) {}
-    var OVERRIDE = {fa:{"GitHub":"گیت‌هاب"},ar:{"GitHub":"غيت هاب"}};
+    try { cache = JSON.parse(localStorage.getItem("tr-cache3-" + l) || "{}"); } catch (e) {}
+    var BRAND={fa:{X:"ایکس",WhatsApp:"واتس‌اپ",Reddit:"ردیت",Pinterest:"پینترست",Bluesky:"بلواسکای",Mastodon:"ماستودون",Discord:"دیسکورد",GitHub:"گیت‌هاب",Facebook:"فیسبوک",LinkedIn:"لینکدین",Telegram:"تلگرام",Threads:"تردز"},ar:{X:"إكس",WhatsApp:"واتساب",Reddit:"ريديت",Pinterest:"بينترست",Bluesky:"بلوسكاي",Mastodon:"ماستودون",Discord:"ديسكورد",GitHub:"غيت هاب",Facebook:"فيسبوك",LinkedIn:"لينكدإن",Telegram:"تيليغرام",Threads:"ثريدز"},hy:{X:"Էքս",WhatsApp:"Վոթսափ",Reddit:"Ռեդիթ",Pinterest:"Փինթերեսթ",Bluesky:"Բլուսկայ",Mastodon:"Մաստոդոն",Discord:"Դիսքորդ",GitHub:"Գիթհաբ",Facebook:"Ֆեյսբուք",LinkedIn:"Լինքդին",Telegram:"Թելեգրամ",Threads:"Թրեդս"},ru:{X:"Икс",WhatsApp:"Ватсап",Reddit:"Реддит",Pinterest:"Пинтерест",Bluesky:"Блюскай",Mastodon:"Мастодон",Discord:"Дискорд",GitHub:"Гитхаб",Facebook:"Фейсбук",LinkedIn:"Линкедин",Telegram:"Телеграм",Threads:"Тредс"},zh:{X:"X平台",WhatsApp:"WhatsApp通讯",Reddit:"Reddit论坛",Pinterest:"Pinterest图片",Bluesky:"Bluesky社交",Mastodon:"Mastodon社交",Discord:"Discord社区",GitHub:"GitHub代码",Facebook:"Facebook社交",LinkedIn:"LinkedIn领英",Telegram:"Telegram电报",Threads:"Threads社交"}};
+    function brandify(t){var m=BRAND[l]; if(!m)return t; Object.keys(m).sort(function(a,b){return b.length-a.length;}).forEach(function(k){t=t.replace(new RegExp("\\b"+k+"\\b","g"),m[k]);}); return t;}
+    var OVERRIDE={};
     var bySrc = {};
     items.forEach(function (it) {
-      var dst = (OVERRIDE[l] && OVERRIDE[l][it.src]) || cache[it.src];
+      var dst = cache[it.src]; if(dst && /\[\[?\d+\]?\]/.test(dst)) dst=null;
       if (dst) it.set(dst);
       else (bySrc[it.src] = bySrc[it.src] || []).push(it);
     });
     var uniq = Object.keys(bySrc), idx = 0;
     function done() {
-      try { localStorage.setItem("tr-cache2-" + l, JSON.stringify(cache)); } catch (e) {}
+      try { localStorage.setItem("tr-cache3-" + l, JSON.stringify(cache)); } catch (e) {}
       trBusy = false;
       if (trPending) { trPending = false; applyLang(l); }
     }
     function applyBatch(srcs, dsts) {
       srcs.forEach(function (src, i) {
-        var dst = (dsts[i] || "").trim();
+        var dst = brandify(cleanDst(dsts[i] || ""));
         if (dst && dst !== src) { cache[src] = dst; bySrc[src].forEach(function (it) { it.set(dst); }); }
         else if (dst) bySrc[src].forEach(function (it) { it.set(dst); });
       });
     }
+    function cleanDst(t){return String(t).replace(/\[\[+\s*\d+\s*\]+\]?/g," ").replace(/\[\s*\d+\s*\]/g," ").replace(/\s+/g," ").trim();}
+    function parseMarked(out,srcs){var dsts=srcs.map(function(){return "";});var re=/\[\[+\s*(\d+)\s*\]+\]?|\[\s*(\d+)\s*\]/g,m,last=null,lastEnd=0;while((m=re.exec(out))){if(last!==null&&dsts[last]!==undefined)dsts[last]=out.slice(lastEnd,m.index);last=+(m[1]!==undefined?m[1]:m[2]);lastEnd=re.lastIndex;}if(last!==null&&dsts[last]!==undefined)dsts[last]=out.slice(lastEnd);return dsts.map(function(d,i){d=cleanDst(d);var brands=["WhatsApp","Reddit","Pinterest","Bluesky","Mastodon","Discord","Facebook","LinkedIn","Telegram","Threads","GitHub"];for(var j=0;j<brands.length;j++){if(d.indexOf(brands[j])>=0&&srcs[i].indexOf(brands[j])<0)return "";}return d;});}
+    function perString(srcs){return Promise.all(srcs.map(function(src){var u="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl="+encodeURIComponent(l)+"&dt=t&q="+encodeURIComponent(src);return fetch(u).then(function(r){return r.json();}).then(function(data){var out=(data[0]||[]).map(function(seg){return seg[0];}).join("");out=cleanDst(out);if(out&&out!==src)applyBatch([src],[out]);else throw 0;}).catch(function(){return fetch("https://agent-vahagn-voice.arinmn.workers.dev/translate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:src,source:"en",target:l==="zh-CN"?"zh":l})}).then(function(r){return r.json();}).then(function(d){if(d.text)applyBatch([src],[cleanDst(d.text)]);}).catch(function(){});});}));}
     function workerBatch(srcs) {
       /* Worker fallback: one marked block, alignment verified. */
       var marked = srcs.map(function (s, i) { return "[[[" + i + "]]] " + s; }).join("\n");
@@ -138,20 +143,11 @@
         body: JSON.stringify({ text: marked, source: "en", target: l === "zh-CN" ? "zh" : l })
       }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
-        var out = String(d.text || ""), dsts = srcs.map(function () { return ""; }), ok = 0;
-        out.split(/\[\[\[(\d+)\]\]\]\s*/).forEach(function (part, i, arr) {
-          if (i % 2 === 1 && arr[i + 1] !== undefined) { dsts[+part] = arr[i + 1].trim(); ok++; }
-        });
+        var dsts = parseMarked(String(d.text || ""), srcs);
         applyBatch(srcs, dsts);
         var missing = srcs.filter(function (s2, i) { return !dsts[i]; });
         if (!missing.length) return;
-        return Promise.all(missing.map(function (src) {
-          return fetch("https://agent-vahagn-voice.arinmn.workers.dev/translate", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: src, source: "en", target: l === "zh-CN" ? "zh" : l })
-          }).then(function (r) { return r.json(); })
-            .then(function (d) { if (d.text) applyBatch([src], [d.text]); }).catch(function () {});
-        }));
+        return perString(missing);
       });
     }
     function batch() {
@@ -163,10 +159,7 @@
       fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (data) {
         var out = (data[0] || []).map(function (seg) { return seg[0]; }).join("");
-        var dsts = srcs.map(function () { return ""; }), ok = 0;
-        out.split(/\[\[\[(\d+)\]\]\]\s*/).forEach(function (part, i, arr) {
-          if (i % 2 === 1 && arr[i + 1] !== undefined) { dsts[+part] = arr[i + 1].trim(); ok++; }
-        });
+        var dsts = parseMarked(out, srcs);
         applyBatch(srcs, dsts);
         var missing = srcs.filter(function (s2, i) { return !dsts[i]; });
         if (missing.length) workerBatch(missing).then(batch).catch(batch);
