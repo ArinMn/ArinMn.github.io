@@ -63,11 +63,11 @@
     "#av-model{flex:1 1 150px;max-width:280px}#av-mode{flex:0 1 104px}",
     "#av-chat .av-topbtn{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;border-radius:999px;padding:5px 10px;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
     "#av-chat .av-topbtn:hover{background:" + TAB_BG_HOVER + ";color:#2fd8e8}",
-    "#av-settings{display:none;position:absolute;inset-inline:8px;top:52px;bottom:74px;z-index:6;overflow-y:auto;scrollbar-width:none;border:2px solid rgba(232,185,62,.9);border-radius:16px;background:" + TAB_BG + ";padding:4px 2px 12px;box-shadow:0 18px 44px rgba(0,0,0,.6)}",
+    "#av-settings{display:none;position:absolute;inset-inline:8px;top:52px;bottom:auto;max-height:calc(100% - 126px);z-index:6;overflow-y:auto;scrollbar-width:none;border:2px solid rgba(232,185,62,.9);border-radius:16px;background:" + TAB_BG + ";padding:2px 2px 8px;box-shadow:0 18px 44px rgba(0,0,0,.6)}",
     "#av-settings.open{display:block}#av-settings::-webkit-scrollbar{display:none}",
-    "#av-settings .av-set-title{font-weight:800;color:#ffd97a;padding:8px 12px 0}",
+    "#av-settings .av-set-title{font-weight:800;color:#ffd97a;padding:6px 10px 0;font-size:14px}",
     "#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings#av-settings{background:linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)!important;border:2px solid rgba(232,185,62,.9)!important}",
-    "@media(max-width:640px) and (orientation:portrait){#av-settings{top:96px;bottom:70px}}",
+    "@media(max-width:640px) and (orientation:portrait){#av-settings{top:52px;max-height:calc(100% - 122px)}}",
     "#av-chat #av-thinking-menu{bottom:auto;top:calc(100% + 6px)}",
     "#av-chat.open{display:flex}",
     "#av-chat header{position:static;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(232,185,62,.45);background:none}",
@@ -77,9 +77,9 @@
     "#av-chat .av-modes button,#av-chat .av-row button{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;border-radius:999px;padding:6px 11px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 10px rgba(47,216,232,.25)}",
     "#av-chat .av-modes button:hover,#av-chat .av-row button:hover,#av-chat form button:hover{background:" + TAB_BG_HOVER + ";color:#2fd8e8}",
     "#av-chat .av-modes button[aria-pressed=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#fff}",
-    "#av-chat .av-row{display:flex;gap:6px;align-items:center;padding:8px 12px 0;flex-wrap:wrap;font-size:13px}",
+    "#av-chat .av-row{display:flex;gap:5px;align-items:center;padding:6px 10px 0;flex-wrap:wrap;font-size:12.5px}",
     "#av-chat select,#av-chat input[type=url]{background:#101f49;color:#fff;border:2px solid rgba(232,185,62,.75);border-radius:10px;padding:6px;max-width:100%}",
-    "#av-chat details{padding:8px 12px 0;font-size:13px}",
+    "#av-chat details{padding:6px 10px 0;font-size:12.5px}",
     "#av-chat details input{width:100%;margin:4px 0;box-sizing:border-box}",
     "#av-log{overflow-y:auto;scrollbar-width:none;padding:8px;display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-height:0}",
     "#av-chat:not(.av-expanded) #av-log{display:none}",
@@ -90,7 +90,8 @@
     "#av-attach{flex:0 1 auto;max-height:110px;overflow-y:auto}",
     "#av-chat form{flex:0 0 auto;align-items:center}",
     "#av-chat form button{flex:0 0 auto}#av-input{flex:1 1 auto;height:40px}",
-    "#av-log .av-msg{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}",
+    "#av-log .av-msg{position:relative;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 26px 8px 10px;white-space:pre-wrap;word-break:break-word}",
+    "#av-log .av-saved-check{position:absolute;top:5px;inset-inline-end:8px;color:#ffd97a;font-size:12px;font-weight:800;line-height:1}",
     "#av-log .av-msg.me{background:rgba(64,110,255,.25);align-self:flex-end}",
     "#av-attach{padding:0 12px;font-size:12px;color:#b9c6ee;display:flex;gap:8px;flex-wrap:wrap}",
     "#av-attach figure{margin:0;max-width:120px}#av-attach img,#av-attach video{max-width:120px;max-height:90px;border-radius:8px;display:block}",
@@ -110,7 +111,7 @@
     "#av-log .av-msg a{color:#2fd8e8}",
     "#av-log .av-tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}",
     "#av-log .av-tools button,.av-toolbar button{border:1px solid rgba(232,185,62,.8);background:"+TAB_BG+";color:#ffd97a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}",
-    ".av-toolbar{display:flex;gap:5px;flex-wrap:wrap;padding:8px 12px 0;align-items:center;font-size:13px}",
+    ".av-toolbar{display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px 0;align-items:center;font-size:12.5px;color:#b9c6ee}",
     "#av-canvas{display:none;margin:8px 12px;border:2px solid rgba(232,185,62,.9);border-radius:14px;background:#0a1433;padding:8px}",
     "#av-canvas.open{display:block}#av-canvas iframe{width:100%;height:260px;border:0;background:#fff;border-radius:10px}",
     "#av-canvas pre{overflow:auto;max-height:200px;white-space:pre-wrap}",
@@ -120,7 +121,7 @@
     "#av-thinking-menu button{display:block;width:100%;text-align:start;border:0;background:none;color:#ffd97a;padding:8px 10px;border-radius:10px;font-weight:800;cursor:pointer}",
     "#av-thinking-menu button:hover{background:"+TAB_BG_HOVER+";color:#2fd8e8}",
     "#av-thinking-menu button[aria-checked=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#fff}",
-    "#av-stop{display:none}#av-stop.on{display:inline-block;background:#b3261e!important;color:#fff}",
+    "#av-stop{display:none}#av-stop.on{display:inline-block;background:#b3261e!important;color:#fff;padding:0 9px!important}",
     /* Generate polling progress (Arin 2026-12-31): navy/gold tab theme */
     "#av-log .av-gen-progress{margin-top:8px;border:1px solid rgba(232,185,62,.8);border-radius:999px;background:#0a1433;height:12px;overflow:hidden}",
     "#av-log .av-gen-progress i{display:block;height:100%;width:8%;border-radius:999px;background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);transition:width .6s ease}",
@@ -280,10 +281,7 @@
     "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
     "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings</div>" +
-    "<div class='av-toolbar'><button type='button' id='av-saved-btn'>Saved chats</button><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share chat link</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
-    "<div class='av-row'><label>Download notify (Coming Soon) <input type='email' id='av-notify-email' placeholder='you@example.com' autocomplete='email'></label>" +
-    "<button type='button' id='av-notify-btn'>Notify me</button>" +
-    "<span>Opens your email app to Arin; nothing is stored here. <a href='https://arinmn.github.io/downloads.html' target='_blank' rel='noopener'>Downloads</a></span></div>" +
+    "<div class='av-toolbar'><button type='button' id='av-saved-btn'>Saved chats</button><span>✓ on a message = saved on this device</span></div>" +
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
     "<span id='av-thinking-menu' role='menu' aria-label='Thinking level'></span></span>" +
@@ -303,6 +301,7 @@
     "<button type='button' id='av-upload-btn' title='Upload attached files' aria-label='Upload attached files'>⬆</button>" +
     "<button type='button' id='av-mic' title='Dictation' aria-label='Dictation'>🎤</button>" +
     "<textarea id='av-input' rows='1' placeholder='Message Agent Vahagn…'></textarea>" +
+    "<button type='button' id='av-stop' title='Stop generating' aria-label='Stop generating'>■ Stop</button>" +
     "<button type='submit'>Send</button></form>";
   document.body.appendChild(launcher); document.body.appendChild(panel);
 
@@ -874,16 +873,42 @@
   function refreshChips() {
     if (chipsBox) chipsBox.classList.toggle("av-hide", !!(log && log.children.length));
   }
+  /* ✓ = this message is saved in History on this device (Arin
+     2027-01-01). Regenerate lives on the answer itself, not in
+     Settings; it re-asks the user message right before that answer. */
+  function addSavedCheck(d) {
+    if (d.querySelector(".av-saved-check")) return;
+    var c = document.createElement("span"); c.className = "av-saved-check";
+    c.textContent = "✓"; c.title = "Saved on this device";
+    c.setAttribute("aria-label", "Saved on this device");
+    d.appendChild(c);
+  }
+  function addMsgTools(d, mine) {
+    var tb = document.createElement("span"); tb.className = "av-tools";
+    if (mine) {
+      var eb = document.createElement("button"); eb.type = "button"; eb.textContent = "✎ Edit";
+      eb.addEventListener("click", function () { input.value = d.dataset.avOrig; input.focus(); });
+      tb.appendChild(eb);
+    } else {
+      var rb = document.createElement("button"); rb.type = "button"; rb.textContent = "↻ Regenerate";
+      rb.title = "Regenerate this answer";
+      rb.addEventListener("click", function () {
+        if (aborter || genPoll) { setStatus("Wait for the current answer, or tap ■ Stop first."); return; }
+        var prompt = "", n = d.previousElementSibling;
+        while (n) { if (n.classList.contains("me")) { prompt = n.dataset.avOrig || ""; break; } n = n.previousElementSibling; }
+        if (!prompt) prompt = lastUserText;
+        if (!prompt) { setStatus("Nothing to regenerate yet."); return; }
+        sendMessage(prompt, true);
+      });
+      tb.appendChild(rb);
+    }
+    d.appendChild(tb);
+  }
   function say(text, mine, restoring, sources) {
     var d = document.createElement("div"); d.className = "av-msg" + (mine ? " me" : "");
     d.dataset.avOrig = text; d.innerHTML = renderMarkdown(text);
     if (!mine && sources) attachSources(d, sources);
-    if (mine) {
-      var tb=document.createElement("span"); tb.className="av-tools";
-      var eb=document.createElement("button"); eb.type="button"; eb.textContent="✎ Edit";
-      eb.addEventListener("click",function(){ input.value=d.dataset.avOrig; input.focus(); });
-      tb.appendChild(eb); d.appendChild(tb);
-    }
+    if (text !== "…") { addSavedCheck(d); addMsgTools(d, mine); }
     log.appendChild(d); log.scrollTop = log.scrollHeight; refreshChips();
     if (!restoring) {
       var item = { t: text, me: !!mine };
@@ -895,9 +920,10 @@
     translateEl(d);
     return d;
   }
-  function updateMsg(d, text){
+  function updateMsg(d, text, final){
     d.dataset.avOrig=text; d.innerHTML=renderMarkdown(text);
     if (d._avSources) attachSources(d, d._avSources);
+    if (final && text !== "…") { addSavedCheck(d); if (!d.classList.contains("me")) addMsgTools(d, false); }
     refreshPanelSize();
     log.scrollTop=log.scrollHeight;
   }
@@ -945,7 +971,7 @@
        translation re-renders (they are not part of the text). */
     function setText(html) {
       var keep = [];
-      el.querySelectorAll("video,audio,img,.av-gen-progress,.av-gen-note,.av-tools,.av-sources-line")
+      el.querySelectorAll("video,audio,img,.av-gen-progress,.av-gen-note,.av-tools,.av-sources-line,.av-saved-check")
         .forEach(function (n) { keep.push(n); });
       el.innerHTML = html;
       keep.forEach(function (n) { el.appendChild(n); });
@@ -1701,7 +1727,7 @@
   });
   paintMic();
 
-  /* ---- Extras: thinking popup, history/memory, canvas, share/export,
+  /* ---- Extras: thinking popup, saved chats, code preview,
      streaming + stop/regenerate, search citations, generation media ---- */
   var thinking = "off";
   try { thinking = localStorage.getItem("av-thinking") || "off"; } catch (e) {}
@@ -1734,7 +1760,6 @@
     if(!thinkMenu.contains(e.target)&&e.target!==thinkBtn){thinkMenu.classList.remove("open");thinkBtn.setAttribute("aria-expanded","false");}
   });
 
-  function memoryNotes(){ try{return localStorage.getItem("av-memory")||"";}catch(e){return "";} }
   panel.querySelector("#av-new").addEventListener("click",function(){
     try{
       var all=JSON.parse(localStorage.getItem("av-chats")||"[]");
@@ -1753,7 +1778,7 @@
     if(!all.length){ setStatus("History: no saved chats yet. Current chat is kept on this device ("+history.length+" messages)."); return; }
     setStatus("History: "+all.length+" saved chat(s) on this device. Latest: "+
       all.slice(-3).map(function(c){return c.at.slice(0,10)+" ("+c.messages.length+" msgs)";}).join(", ")+
-      ". Type a number 1-"+all.length+" in chat with History mode? Use Export to save a copy.");
+      ". Pick a number to restore it.");
     themedPrompt("Restore saved chat number 1-"+all.length+" (blank = cancel):","").then(function(pick){
       var n=parseInt(pick,10);
       if(n>=1&&n<=all.length){
@@ -1761,40 +1786,6 @@
         history.forEach(function(h){say(h.t,h.me,true,h.sources);}); translateChat(); refreshChips(); refreshPanelSize();
       }
     });
-  });
-  panel.querySelector("#av-memory-btn").addEventListener("click",function(){
-    var cur=memoryNotes();
-    themedPrompt("Memory kept on this device and sent with requests (blank clears):",cur).then(function(next){
-      if(next===null) return;
-      try{localStorage.setItem("av-memory",next);}catch(e){}
-      setStatus(next?"Memory saved on this device.":"Memory cleared.");
-    });
-  });
-  function transcript(){
-    return history.map(function(h){return (h.me?"You: ":"Agent Vahagn: ")+h.t;}).join("\n\n");
-  }
-  panel.querySelector("#av-share").addEventListener("click",function(){
-    /* Encode transcript in the URL hash; anyone opening the link
-       sees this chat. Nothing is uploaded or stored server-side. */
-    var base=location.origin+location.pathname;
-    var link=base;
-    if(history.length){
-      var json=JSON.stringify(history.slice(-50));
-      var bytes=new TextEncoder().encode(json), bin="";
-      bytes.forEach(function(b){ bin+=String.fromCharCode(b); });
-      link=base+"#chat="+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-    }
-    if(link.length>60000){ setStatus("Chat is too long for a share link. Use Export instead."); return; }
-    if(navigator.share){ navigator.share({title:"Agent Vahagn chat",text:"Agent Vahagn chat",url:link}).catch(function(){}); }
-    else if(navigator.clipboard){ navigator.clipboard.writeText(link).then(function(){setStatus("Chat link copied \u2014 anyone opening it sees this chat.");}); }
-    else themedPrompt("Copy this chat link:",link);
-  });
-  panel.querySelector("#av-export").addEventListener("click",function(){
-    var blob=new Blob(["# Agent Vahagn chat\n\n"+transcript()+"\n"],{type:"text/markdown"});
-    var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-    a.download="agent-vahagn-chat.md"; a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-    setStatus("Exported agent-vahagn-chat.md");
   });
   var canvasBox=panel.querySelector("#av-canvas"), canvasBody=panel.querySelector("#av-canvas-body");
   function openCanvas(code,lang){
@@ -1813,12 +1804,6 @@
     }
     refreshPanelSize(); canvasBox.scrollIntoView({block:"nearest"});
   }
-  panel.querySelector("#av-canvas-btn").addEventListener("click",function(){
-    canvasBox.classList.toggle("open");
-    if(canvasBox.classList.contains("open")&&!canvasBody.children.length)
-      canvasBody.textContent="Canvas is empty. Run/preview a code block or open one here.";
-    refreshPanelSize();
-  });
   panel.querySelector("#av-canvas-close").addEventListener("click",function(){canvasBox.classList.remove("open");refreshPanelSize();});
   log.addEventListener("click",function(e){
     var btn=e.target.closest("[data-av-act]"); if(!btn) return;
@@ -1833,10 +1818,6 @@
   stopBtn.addEventListener("click",function(){
     if(genPoll){ genPoll.cancelled=true; if(genPoll._wake) genPoll._wake(); }
     if(aborter) aborter.abort();
-  });
-  panel.querySelector("#av-regen").addEventListener("click",function(){
-    if(!lastUserText){ setStatus("Nothing to regenerate yet."); return; }
-    sendMessage(lastUserText,true);
   });
 
   function renderCitations(cites, target){
@@ -1987,7 +1968,6 @@
       web_search:searchOn||undefined,
       deep_research:deep||undefined,
       generate:isGen?{kind:genKindOf(modelSel.value),prompt:text}:undefined,
-      memory:memoryNotes()||undefined,
       history:history.slice(-20),
       attachments:attachments.map(function(a){
         return {name:a.file.name,type:a.file.type,size:a.file.size,
@@ -2063,7 +2043,7 @@
         if(embeddedSources) acc=acc.slice(0,embeddedAt).trim();
       }
       if(!acc) acc="(empty reply from endpoint)";
-      updateMsg(out,acc);
+      updateMsg(out,acc,true);
       var answer={t:acc,me:false};
       var answerSources=normalizeSources(
         (finalJson?(finalJson.citations||finalJson.sources)||[]:[]).concat(embeddedSources||[]));
@@ -2085,8 +2065,8 @@
         ?(wasGen?"Generation checking cancelled by you. The upstream job may still finish, but this page stopped checking."
                  :("Stopped."+(acc?" Partial reply kept above.":"")))
         :("Send failed: "+err.message);
-      if(acc&&!wasGen){ updateMsg(out,acc); history.push({t:acc,me:false}); saveHistory(); }
-      else { updateMsg(out,msg); history.push({t:msg,me:false}); saveHistory(); }
+      if(acc&&!wasGen){ updateMsg(out,acc,true); history.push({t:acc,me:false}); saveHistory(); }
+      else { updateMsg(out,msg,true); history.push({t:msg,me:false}); saveHistory(); }
       setStatus(msg);
     });
   }
@@ -2102,18 +2082,6 @@
     else form.dispatchEvent(new Event("submit", { cancelable: true }));
   });
   refreshChips();
-  /* Download notify from chat settings: mailto to Contact email. */
-  panel.querySelector("#av-notify-btn").addEventListener("click", function () {
-    var email = panel.querySelector("#av-notify-email").value.trim();
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      setStatus("Enter a valid email, or leave it blank and just send from your email app."); return;
-    }
-    var body = "Hi Arin,\n\nPlease notify me when Agent Vahagn downloads go live.\n" +
-      (email ? "My email: " + email + "\n" : "") +
-      "Download page: https://arinmn.github.io/downloads.html\n";
-    location.href = "mailto:arin.menasakanian@yahoo.com?subject=" +
-      encodeURIComponent("Notify me: Agent Vahagn download") + "&body=" + encodeURIComponent(body);
-  });
   /* Status dot + read-only Connections list: Worker /health flags.
      Display only — no visitor configuration (Arin 2027-01-01). */
   var statusDot = panel.querySelector("#av-status-dot");
@@ -2199,7 +2167,7 @@
         setStatus("Shared chat loaded from link.");
       }
       if (history.length && JSON.stringify(history) !== JSON.stringify(shared)) {
-        themedConfirm("Open the shared Agent Vahagn chat? It replaces the chat saved on this device (Export first to keep a copy).")
+        themedConfirm("Open the shared Agent Vahagn chat? It replaces the chat saved on this device (your current chat will be replaced).")
           .then(function (ok) { if (ok) applyShared(); });
       } else applyShared();
     } catch (e) { setStatus("That shared chat link could not be read."); }
