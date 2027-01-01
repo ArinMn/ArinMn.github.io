@@ -1,0 +1,20 @@
+# Agent Vahagn Piper talk-back server — Render free proof deploy.
+# Approved by Arin 2026-12-31. No card, plan: free only.
+# Sleeps after 15 min idle (~1 min wake), 512 MB / 0.1 CPU,
+# ephemeral disk: voices re-download from GitHub Release voices-v1.
+services:
+  - type: web
+    name: agent-vahagn-piper
+    runtime: docker
+    plan: free
+    rootDir: piper-server
+    dockerfilePath: ./piper-server/Dockerfile
+    dockerContext: ./piper-server
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - piper-server/**
+        - render.yaml
+    envVars:
+      - key: PIPER_SHARED_SECRET
+        generateValue: true
