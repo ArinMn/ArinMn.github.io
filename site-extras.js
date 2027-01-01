@@ -583,7 +583,38 @@
     row.appendChild(fs); row.appendChild(fsh); row.appendChild(footInstall);
     foot.appendChild(row);
   }
-  /* PWA install: only when the browser offers it. */
+  /* Downloads page duplicate Install app button: always visible under
+     the Downloads heading/content, sharing the same deferred prompt. */
+  var dlInstall = null, dlInstallNote = null;
+  if (/\/downloads\.html$/.test(location.pathname)) {
+    var hero = document.querySelector("main .hero") || document.querySelector("main");
+    if (hero && !document.getElementById("av-downloads-install-btn")) {
+      var dlWrap = document.createElement("div");
+      dlWrap.id = "av-downloads-install";
+      dlInstall = document.createElement("button");
+      dlInstall.type = "button"; dlInstall.id = "av-downloads-install-btn";
+      dlInstall.textContent = "\u2b07 Install app";
+      dlInstallNote = document.createElement("p");
+      dlInstallNote.id = "av-downloads-install-note";
+      dlInstallNote.setAttribute("role", "status");
+      dlInstallNote.style.display = "none";
+      paint(dlWrap, {"margin":"18px auto 4px","text-align":"center","opacity":"1"});
+      paint(dlInstall, {"display":"inline-block","cursor":"pointer",
+        "background":"linear-gradient(180deg,#1c2f63 0%,#101f49 55%,#0a1433 100%)",
+        "border":"2px solid rgba(232,185,62,.95)","border-radius":"999px",
+        "padding":"12px 26px","color":"#ffd97a","-webkit-text-fill-color":"#ffd97a",
+        "font-size":"16px","font-weight":"800","opacity":"1","visibility":"visible",
+        "box-shadow":"inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.65)"});
+      paint(dlInstallNote, {"margin":"10px auto 0","max-width":"560px","color":"#ffd97a",
+        "-webkit-text-fill-color":"#ffd97a","font-size":"14px","font-weight":"700",
+        "opacity":"1","background":"rgba(10,20,51,.92)","border":"1px solid rgba(232,185,62,.65)",
+        "border-radius":"14px","padding":"10px 14px"});
+      dlWrap.appendChild(dlInstall); dlWrap.appendChild(dlInstallNote);
+      hero.appendChild(dlWrap);
+    }
+  }
+  /* PWA install: share popup/footer show only when browser offers it;
+     Downloads button is always visible with honest fallback steps. */
   var deferredPrompt = null;
   function showInstall(show) {
     installBtn.style.display = show ? "block" : "none";
@@ -591,15 +622,27 @@
   }
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault(); deferredPrompt = e; showInstall(true);
+    if (dlInstallNote) dlInstallNote.style.display = "none";
   });
-  window.addEventListener("appinstalled", function () { deferredPrompt = null; showInstall(false); });
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null; showInstall(false);
+    if (dlInstall) { dlInstall.textContent = "\u2713 Installed"; dlInstall.disabled = true; }
+    if (dlInstallNote) dlInstallNote.style.display = "none";
+  });
   function doInstall() {
-    if (!deferredPrompt) return;
+    if (!deferredPrompt) {
+      if (dlInstallNote) {
+        dlInstallNote.textContent = "Your browser did not offer one-tap install here. Use the browser menu \u2192 Install app / Add to Home screen. On iPhone Safari: Share \u2192 Add to Home Screen.";
+        dlInstallNote.style.display = "block";
+      }
+      return;
+    }
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(function () { deferredPrompt = null; showInstall(false); }).catch(function () {});
   }
   installBtn.addEventListener("click", doInstall);
   if (footInstall) footInstall.addEventListener("click", doInstall);
+  if (dlInstall) dlInstall.addEventListener("click", doInstall);
   /* Honest offline/online note. */
   var toast = document.createElement("div");
   toast.id = "av-offline-toast"; toast.setAttribute("role", "status");
