@@ -183,6 +183,25 @@
     "body.av-kb-open.av-panel-open #av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:calc(var(--av-vvh) - 70px)!important}",
     "body.av-kb-open #av-chat-launcher{bottom:calc(6px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important}",
     "body.av-kb-open .av-modal{max-height:calc(var(--av-vvh) - 32px)}",
+    /* Sources (Arin 2027-01-01): one clean localized line under the
+       answer; hover/click opens navy/gold side popup with details. */
+    "#av-log .av-sources-line{display:block;margin-top:7px;line-height:1}",
+    "#av-log .av-sources-btn{border:1px solid rgba(232,185,62,.85)!important;background:" + TAB_BG + "!important;color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important;border-radius:999px;padding:4px 11px;font:800 12.5px system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
+    "#av-log .av-sources-btn:hover,#av-log .av-sources-btn:focus-visible{background:" + TAB_BG_HOVER + "!important;color:#2fd8e8!important;-webkit-text-fill-color:#2fd8e8!important;outline:2px solid #2fd8e8;outline-offset:1px}",
+    ".av-sources-popup{position:fixed;z-index:2147483004;display:none;width:min(370px,calc(100vw - 24px));max-height:min(68dvh,560px);overflow-y:auto;scrollbar-width:none;box-sizing:border-box;padding:12px;border-radius:18px;border:2px solid rgba(232,185,62,.95);background:" + TAB_BG + ";color:#eaf0ff;font:13.5px/1.45 system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 20px rgba(47,216,232,.35),0 20px 52px rgba(0,0,0,.72)}",
+    ".av-sources-popup.open{display:block}.av-sources-popup::-webkit-scrollbar{display:none}",
+    ".av-sources-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}",
+    ".av-sources-title{font-weight:900;color:#ffd97a;-webkit-text-fill-color:#ffd97a;font-size:15px}",
+    ".av-sources-close{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;font:900 16px system-ui;cursor:pointer}",
+    ".av-sources-close:hover,.av-sources-close:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8;outline:2px solid #2fd8e8}",
+    ".av-sources-list{display:flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none}",
+    ".av-sources-item{border:1px solid rgba(232,185,62,.55);border-radius:13px;background:rgba(255,255,255,.06);padding:9px 11px;word-break:break-word}",
+    ".av-sources-item a{color:#2fd8e8;-webkit-text-fill-color:#2fd8e8;font-weight:800;text-decoration:none}",
+    ".av-sources-item a:hover,.av-sources-item a:focus-visible{text-decoration:underline;outline:none}",
+    ".av-sources-detail{display:block;margin-top:3px;color:#dbe6ff}",
+    ".av-sources-url{display:block;margin-top:3px;color:#9fb4e8;font-size:12px;direction:ltr;text-align:left;word-break:break-all}",
+    ".av-sources-popup[dir=rtl]{direction:rtl;text-align:right}",
+    "@media(max-height:500px) and (orientation:landscape){.av-sources-popup{max-height:calc(100dvh - 24px);width:min(430px,calc(100vw - 24px))}}",
     /* Compact chat (Arin 2026-12-31 17:34): always small, one
        paragraph/last conversation; scroll up expands bigger box
        for previous messages, scroll back to bottom collapses. */
@@ -620,13 +639,213 @@
     }
     return out;
   }
+  /* Sources popup: answer stays clean with one localized Sources
+     line; details live in a side popup, links open a new page. */
+  var SOURCES_LABELS = { en:"Sources", hy:"Աղբյուրներ", fa:"منابع", es:"Fuentes",
+    fr:"Sources", de:"Quellen", ru:"Источники", ar:"المصادر", zh:"来源",
+    ja:"出典", hi:"स्रोत", pt:"Fontes", it:"Fonti", ko:"출처",
+    tr:"Kaynaklar", nl:"Bronnen", pl:"Źródła", uk:"Джерела",
+    vi:"Nguồn", th:"แหล่งที่มา" };
+  function sourcesLabel() {
+    var lang = String(siteLang() || "en").toLowerCase().split("-")[0];
+    return SOURCES_LABELS[lang] || SOURCES_LABELS.en;
+  }
+  function normalizeSources(cites) {
+    if (!Array.isArray(cites)) return [];
+    var seen = {}, out = [];
+    cites.forEach(function (c) {
+      var url = "", title = "", detail = "";
+      if (typeof c === "string") { url = c; title = c; }
+      else if (c && typeof c === "object") {
+        url = String(c.url || c.link || c.href || "");
+        title = String(c.title || c.name || c.label || url || "");
+        detail = String(c.snippet || c.description || c.detail || c.text || "");
+      }
+      url = url.trim(); title = title.trim(); detail = detail.trim();
+      if (!/^https?:\/\//i.test(url)) url = "";
+      if (!title && !url && !detail) return;
+      var key = (url || title) + "\n" + detail;
+      if (seen[key]) return; seen[key] = 1;
+      out.push({ title: (title || url).slice(0, 500), url: url.slice(0, 2000),
+        detail: detail.slice(0, 1200) });
+    });
+    return out.slice(0, 50);
+  }
+  function parseLegacySources(text) {
+    var t = String(text || "").trim();
+    if (!/^Sources\s*:/i.test(t)) return null;
+    var body = t.replace(/^Sources\s*:\s*/i, ""), cites = [];
+    body.split(/\n+/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var m = /^\[(\d+)\]\s*\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\s*(.*)$/.exec(line);
+      if (m) { cites.push({ title: m[2], url: m[3], detail: m[4] || "" }); return; }
+      m = /^\[(\d+)\]\s*(https?:\/\/\S+)\s*(.*)$/.exec(line);
+      if (m) { cites.push({ title: m[2], url: m[2], detail: m[3] || "" }); return; }
+      m = /^\[(\d+)\]\s*(.+)$/.exec(line);
+      if (m) cites.push({ title: m[2] });
+      else if (cites.length) cites[cites.length - 1].detail =
+        ((cites[cites.length - 1].detail || "") + " " + line).trim();
+    });
+    cites = normalizeSources(cites);
+    return cites.length ? cites : null;
+  }
+  function cleanHistorySources(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (h) {
+      if (!h || typeof h.t !== "string") return;
+      var legacy = !h.me ? parseLegacySources(h.t) : null;
+      if (legacy) {
+        for (var i = out.length - 1; i >= 0; i--) {
+          if (!out[i].me) { out[i].sources = normalizeSources((out[i].sources || []).concat(legacy)); break; }
+        }
+        return; /* full Sources bubble never returns to chat/history */
+      }
+      var item = { t: h.t, me: !!h.me };
+      var src = normalizeSources(h.sources || h.citations);
+      if (src.length && !item.me) item.sources = src;
+      out.push(item);
+    });
+    return out;
+  }
+  var sourcesPopup = null, sourcesAnchor = null, sourcesPinned = false,
+      sourcesCloseTimer = null, sourcesCurrent = [];
+  function ensureSourcesPopup() {
+    if (sourcesPopup) return sourcesPopup;
+    sourcesPopup = document.createElement("aside");
+    sourcesPopup.className = "av-sources-popup";
+    sourcesPopup.setAttribute("role", "dialog");
+    sourcesPopup.setAttribute("aria-modal", "false");
+    sourcesPopup.innerHTML =
+      "<div class='av-sources-head'><span class='av-sources-title'></span>" +
+      "<button type='button' class='av-sources-close' aria-label='Close'>×</button></div>" +
+      "<ol class='av-sources-list'></ol>";
+    document.body.appendChild(sourcesPopup);
+    sourcesPopup.querySelector(".av-sources-close").addEventListener("click", closeSourcesPopup);
+    sourcesPopup.addEventListener("mouseenter", function () {
+      if (sourcesCloseTimer) clearTimeout(sourcesCloseTimer);
+    });
+    sourcesPopup.addEventListener("mouseleave", scheduleSourcesClose);
+    sourcesPopup.addEventListener("focusin", function () {
+      if (sourcesCloseTimer) clearTimeout(sourcesCloseTimer);
+    });
+    sourcesPopup.addEventListener("focusout", scheduleSourcesClose);
+    document.addEventListener("click", function (e) {
+      if (!sourcesPopup.classList.contains("open")) return;
+      if (sourcesPopup.contains(e.target) || (sourcesAnchor && sourcesAnchor.contains(e.target))) return;
+      closeSourcesPopup();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && sourcesPopup.classList.contains("open")) closeSourcesPopup();
+    });
+    window.addEventListener("resize", function () {
+      if (sourcesPopup.classList.contains("open") && sourcesAnchor) positionSourcesPopup(sourcesAnchor);
+    });
+    return sourcesPopup;
+  }
+  function positionSourcesPopup(anchor) {
+    var pop = ensureSourcesPopup(), r = anchor.getBoundingClientRect();
+    var w = Math.min(370, window.innerWidth - 24);
+    if (window.innerWidth > window.innerHeight && window.innerHeight <= 500)
+      w = Math.min(430, window.innerWidth - 24);
+    pop.style.width = w + "px";
+    /* Side popup: beside the Sources line when room, otherwise the
+       nearest screen side, always fully inside the viewport. */
+    var left = r.right + 10;
+    if (left + w > window.innerWidth - 12) left = r.left - w - 10;
+    if (left < 12) left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left));
+    pop.style.left = left + "px";
+    pop.style.right = "auto";
+    var h = Math.min(pop.scrollHeight || 320, window.innerHeight - 24);
+    var top = Math.max(12, Math.min(r.top, window.innerHeight - h - 12));
+    pop.style.top = top + "px";
+  }
+  function openSourcesPopup(anchor, cites, pinned) {
+    var pop = ensureSourcesPopup();
+    if (sourcesCloseTimer) clearTimeout(sourcesCloseTimer);
+    sourcesAnchor = anchor; sourcesCurrent = normalizeSources(cites);
+    sourcesPinned = !!pinned;
+    var lang = siteLang();
+    pop.lang = lang;
+    pop.dir = RTL_LANGS[String(lang).toLowerCase().split("-")[0]] ? "rtl" : "ltr";
+    pop.setAttribute("aria-label", sourcesLabel());
+    pop.querySelector(".av-sources-title").textContent = sourcesLabel();
+    var list = pop.querySelector(".av-sources-list"); list.innerHTML = "";
+    sourcesCurrent.forEach(function (c, i) {
+      var li = document.createElement("li"); li.className = "av-sources-item";
+      var head = document.createElement(c.url ? "a" : "span");
+      head.textContent = "[" + (i + 1) + "] " + c.title;
+      if (c.url) {
+        head.href = c.url; head.target = "_blank";
+        head.rel = "noopener noreferrer";
+      }
+      li.appendChild(head);
+      if (c.detail && c.detail !== c.title) {
+        var d = document.createElement("span"); d.className = "av-sources-detail";
+        d.textContent = c.detail; li.appendChild(d);
+      }
+      if (c.url && c.title !== c.url) {
+        var u = document.createElement("span"); u.className = "av-sources-url";
+        u.textContent = c.url; li.appendChild(u);
+      }
+      list.appendChild(li);
+    });
+    pop.classList.add("open");
+    if (anchor) anchor.setAttribute("aria-expanded", "true");
+    positionSourcesPopup(anchor);
+  }
+  function closeSourcesPopup() {
+    if (sourcesCloseTimer) clearTimeout(sourcesCloseTimer);
+    if (sourcesPopup) sourcesPopup.classList.remove("open");
+    if (sourcesAnchor) sourcesAnchor.setAttribute("aria-expanded", "false");
+    sourcesPinned = false;
+  }
+  function scheduleSourcesClose() {
+    if (sourcesPinned) return;
+    if (sourcesCloseTimer) clearTimeout(sourcesCloseTimer);
+    sourcesCloseTimer = setTimeout(function () {
+      if (!sourcesPinned) closeSourcesPopup();
+    }, 220);
+  }
+  function attachSources(msgEl, cites) {
+    var src = normalizeSources(cites);
+    var old = msgEl.querySelector(".av-sources-line");
+    if (old) old.remove();
+    if (!src.length) return null;
+    msgEl._avSources = src;
+    var line = document.createElement("span"); line.className = "av-sources-line";
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "av-sources-btn";
+    btn.textContent = sourcesLabel();
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("mouseenter", function () { openSourcesPopup(btn, src, sourcesPinned); });
+    btn.addEventListener("mouseleave", scheduleSourcesClose);
+    btn.addEventListener("focus", function () { openSourcesPopup(btn, src, sourcesPinned); });
+    btn.addEventListener("blur", scheduleSourcesClose);
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (sourcesPopup && sourcesPopup.classList.contains("open") &&
+          sourcesAnchor === btn && sourcesPinned) closeSourcesPopup();
+      else openSourcesPopup(btn, src, true);
+    });
+    line.appendChild(btn); msgEl.appendChild(line);
+    return line;
+  }
+  function updateSourcesLabels() {
+    log.querySelectorAll(".av-sources-btn").forEach(function (b) {
+      b.textContent = sourcesLabel();
+    });
+    if (sourcesPopup && sourcesPopup.classList.contains("open") && sourcesAnchor)
+      openSourcesPopup(sourcesAnchor, sourcesCurrent, sourcesPinned);
+  }
   var chipsBox = panel.querySelector("#av-chips");
   function refreshChips() {
     if (chipsBox) chipsBox.classList.toggle("av-hide", !!(log && log.children.length));
   }
-  function say(text, mine, restoring) {
+  function say(text, mine, restoring, sources) {
     var d = document.createElement("div"); d.className = "av-msg" + (mine ? " me" : "");
     d.dataset.avOrig = text; d.innerHTML = renderMarkdown(text);
+    if (!mine && sources) attachSources(d, sources);
     if (mine) {
       var tb=document.createElement("span"); tb.className="av-tools";
       var eb=document.createElement("button"); eb.type="button"; eb.textContent="✎ Edit";
@@ -634,13 +853,19 @@
       tb.appendChild(eb); d.appendChild(tb);
     }
     log.appendChild(d); log.scrollTop = log.scrollHeight; refreshChips();
-    if (!restoring) { history.push({ t: text, me: !!mine }); saveHistory(); }
+    if (!restoring) {
+      var item = { t: text, me: !!mine };
+      var src = normalizeSources(sources);
+      if (src.length && !mine) item.sources = src;
+      history.push(item); saveHistory();
+    }
     refreshPanelSize();
     translateEl(d);
     return d;
   }
   function updateMsg(d, text){
     d.dataset.avOrig=text; d.innerHTML=renderMarkdown(text);
+    if (d._avSources) attachSources(d, d._avSources);
     refreshPanelSize();
     log.scrollTop=log.scrollHeight;
   }
@@ -688,7 +913,7 @@
        translation re-renders (they are not part of the text). */
     function setText(html) {
       var keep = [];
-      el.querySelectorAll("video,audio,img,.av-gen-progress,.av-gen-note,.av-tools")
+      el.querySelectorAll("video,audio,img,.av-gen-progress,.av-gen-note,.av-tools,.av-sources-line")
         .forEach(function (n) { keep.push(n); });
       el.innerHTML = html;
       keep.forEach(function (n) { el.appendChild(n); });
@@ -742,6 +967,7 @@
       });
     });
     log.querySelectorAll(".av-msg").forEach(translateEl);
+    updateSourcesLabels();
   }
   var lastLang = siteLang();
   setInterval(function () {
@@ -750,13 +976,14 @@
   }, 500);
   /* Restore history + draft across selector reload, then translate. */
   var INTERNAL_RE = /^(Agent Vahagn, Step \d|Listening\b|Attach a picture|Mode: |Thinking: |New chat\.|History: |Memory (saved|cleared)|Exported |Code copied\.|Voice test|Dictation\b|Upload|Text extracted from|Received in |Act mode:|Generate \(|Share unavailable|Chat copied|Nothing to regenerate|Canvas is empty|.*attached \(|.*attached locally only|.*selected, not loaded)/;
+  history = cleanHistorySources(history);
   history = history.filter(function (h, i) {
     if (!h.me && INTERNAL_RE.test(String(h.t || ""))) return false;
     if (i && history[i-1].t === h.t && history[i-1].me === h.me) return false;
     return true;
   });
   saveHistory();
-  history.forEach(function (h) { say(h.t, h.me, true); });
+  history.forEach(function (h) { say(h.t, h.me, true, h.sources); });
   try { input.value = sessionStorage.getItem("av-chat-draft") || ""; } catch (e) {}
   input.addEventListener("input", function () {
     try { sessionStorage.setItem("av-chat-draft", input.value); } catch (e) {}
@@ -1504,8 +1731,8 @@
     themedPrompt("Restore saved chat number 1-"+all.length+" (blank = cancel):","").then(function(pick){
       var n=parseInt(pick,10);
       if(n>=1&&n<=all.length){
-        history=all[n-1].messages.slice(); saveHistory(); log.innerHTML="";
-        history.forEach(function(h){say(h.t,h.me,true);}); translateChat(); refreshChips(); refreshPanelSize();
+        history=cleanHistorySources(all[n-1].messages.slice()); saveHistory(); log.innerHTML="";
+        history.forEach(function(h){say(h.t,h.me,true,h.sources);}); translateChat(); refreshChips(); refreshPanelSize();
       }
     });
   });
@@ -1586,14 +1813,15 @@
     sendMessage(lastUserText,true);
   });
 
-  function renderCitations(cites){
-    if(!cites||!cites.length) return;
-    var lines=cites.map(function(c,i){
-      var url=typeof c==="string"?c:(c.url||c.link||"");
-      var title=typeof c==="string"?c:(c.title||c.name||url);
-      return url?("["+(i+1)+"] ["+title+"]("+url+")"):("["+(i+1)+"] "+title);
-    });
-    say("Sources:\n"+lines.join("\n"));
+  function renderCitations(cites, target){
+    var src=normalizeSources(cites);
+    if(!src.length) return;
+    var msg=target;
+    if(!msg){
+      var msgs=log.querySelectorAll(".av-msg:not(.me)");
+      msg=msgs.length?msgs[msgs.length-1]:null;
+    }
+    if(msg) attachSources(msg,src);
   }
   function mediaUrl(j){
     return j.media_url||j.image_url||j.video_url||j.audio_url||j.url||j.image_data_url||
@@ -1805,11 +2033,22 @@
     .then(function(){
       stopBtn.classList.remove("on"); aborter=null;
       acc=String(acc||"").replace(/event:\s*citations/g,"").trim();
+      var embeddedSources=null, embeddedAt=acc.search(/\n\s*Sources\s*:\s*\n\s*\[1\]/i);
+      if(embeddedAt>0){
+        embeddedSources=parseLegacySources(acc.slice(embeddedAt).trim());
+        if(embeddedSources) acc=acc.slice(0,embeddedAt).trim();
+      }
       if(!acc) acc="(empty reply from endpoint)";
       updateMsg(out,acc);
-      history.push({t:acc,me:false}); saveHistory(); translateEl(out);
+      var answer={t:acc,me:false};
+      var answerSources=normalizeSources(
+        (finalJson?(finalJson.citations||finalJson.sources)||[]:[]).concat(embeddedSources||[]));
+      if(answerSources.length) answer.sources=answerSources;
+      history.push(answer); saveHistory();
+      if(answerSources.length) renderCitations(answerSources,out);
+      translateEl(out);
       var hadMedia=false;
-      if(finalJson){ renderCitations(finalJson.citations||finalJson.sources);
+      if(finalJson){
         hadMedia=appendMedia(out,finalJson)||renderMedia(finalJson); }
       if(hadMedia) setStatus("Generated "+mediaKind(finalJson)+" ready.");
       return speak(hadMedia?("Generated "+mediaKind(finalJson)+" ready."):acc.slice(0,600),
@@ -1894,12 +2133,15 @@
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       var shared = JSON.parse(new TextDecoder().decode(bytes));
       if (!Array.isArray(shared) || !shared.length) return;
-      shared = shared.filter(function (h) { return h && typeof h.t === "string"; })
-                     .slice(-100).map(function (h) { return { t: h.t.slice(0, 4000), me: !!h.me }; });
+      shared = cleanHistorySources(shared.filter(function (h) { return h && typeof h.t === "string"; })
+                     .slice(-100).map(function (h) {
+                       return { t: h.t.slice(0, 4000), me: !!h.me,
+                         sources: h.sources || h.citations };
+                     }));
       if (!shared.length) return;
       function applyShared() {
         history = shared; saveHistory(); log.innerHTML = "";
-        history.forEach(function (h) { say(h.t, h.me, true); });
+        history.forEach(function (h) { say(h.t, h.me, true, h.sources); });
         translateChat(); refreshChips(); refreshPanelSize();
         panel.classList.add("open");
         setStatus("Shared chat loaded from link.");
