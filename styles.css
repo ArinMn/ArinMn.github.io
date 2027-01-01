@@ -986,3 +986,21 @@ body.av-kb-open #font-size-control{bottom:calc(62px + var(--av-kb,0px) + env(saf
 body.av-kb-open #back-to-top{bottom:calc(118px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important}
 body.av-kb-open #lang-menu{bottom:calc(98px + var(--av-kb,0px))!important;max-height:calc(var(--av-vvh,100dvh) - 112px)!important}
 body.av-kb-open #music-track-menu{bottom:calc(62px + var(--av-kb,0px))!important}
+
+/* bottom-bar no-overlap (Arin 2026-12-31 screenshot): one row —
+   music | Message launcher | T | B, all visible/tappable;
+   language above music. Launcher gets explicit left/right
+   insets instead of centered width, so it can never slide
+   under music or T/B at any Android width. */
+@media(max-width:640px){
+  #music-player{left:6px!important;bottom:calc(6px + var(--av-kb,0px))!important;width:52px!important;height:52px!important;z-index:2147483002!important}
+  #music-player:hover,#music-player:focus-within,#music-player.open{width:auto!important;max-width:min(72vw,330px)!important;height:auto!important;min-height:52px!important}
+  #lang-select{left:6px!important;bottom:calc(64px + var(--av-kb,0px))!important;z-index:2147483002!important}
+  #lang-menu{left:6px!important;bottom:calc(100px + var(--av-kb,0px))!important}
+  #bg-toggle{right:6px!important;bottom:calc(6px + var(--av-kb,0px))!important;width:52px!important;height:52px!important;z-index:2147483002!important}
+  #font-size-control{right:64px!important;bottom:calc(6px + var(--av-kb,0px))!important;width:52px!important;height:52px!important;z-index:2147483002!important}
+  #font-size-control:hover,#font-size-control:focus-within{width:auto!important;max-width:min(72vw,330px)!important;height:auto!important;min-height:52px!important}
+  #back-to-top{right:6px!important;bottom:calc(64px + var(--av-kb,0px))!important}
+  #av-chat-launcher{left:64px!important;right:122px!important;width:auto!important;transform:none!important;bottom:calc(6px + var(--av-kb,0px))!important;min-height:52px!important}
+  #av-chat{bottom:calc(64px + var(--av-kb,0px))!important}
+}
