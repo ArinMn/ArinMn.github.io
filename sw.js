@@ -2,7 +2,7 @@
    Caches only the small app shell. Background videos and music load
    from GitHub Releases and are deliberately NOT cached. */
 "use strict";
-var CACHE = "agent-vahagn-shell-v26-kbtop1";
+var CACHE = "agent-vahagn-shell-v27-kbtop2";
 var SHELL = [
   "/", "/index.html", "/agent-vahagn.html", "/features.html",
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",

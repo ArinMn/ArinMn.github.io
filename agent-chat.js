@@ -178,6 +178,7 @@
     "#av-chat,#av-chat-launcher{transition:bottom .18s ease}",
     "body.av-kb-open #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:calc(58px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important;max-height:calc(var(--av-vvh) - 66px)!important}",
     "body.av-kb-open #av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:calc(var(--av-vvh) - 66px)!important}",
+    "body.av-panel-open #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;max-height:calc(var(--av-vvh) - 76px)!important}",
     "body.av-kb-open.av-panel-open #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:var(--av-kb)!important;max-height:calc(var(--av-vvh) - 70px)!important}",
     "body.av-kb-open.av-panel-open #av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:calc(var(--av-vvh) - 70px)!important}",
     "body.av-kb-open #av-chat-launcher{bottom:calc(6px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important}",
