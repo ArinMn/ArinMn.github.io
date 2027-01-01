@@ -202,15 +202,20 @@
     ".av-sources-url{display:block;margin-top:3px;color:#9fb4e8;font-size:12px;direction:ltr;text-align:left;word-break:break-all}",
     ".av-sources-popup[dir=rtl]{direction:rtl;text-align:right}",
     "@media(max-height:500px) and (orientation:landscape){.av-sources-popup{max-height:calc(100dvh - 24px);width:min(430px,calc(100vw - 24px))}}",
-    /* One-line squeezed top bar + History expand/squeeze + X corner (Arin 2027-01-01 screenshot) */
-    "#av-chat .av-topbar{flex-wrap:nowrap!important;gap:4px;padding:6px 44px 6px 7px;position:relative;overflow:hidden}",
-    "#av-chat .av-topbar .av-title{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}",
-    "#av-chat .av-topbar .av-dd-btn{padding:5px 7px;font-size:12px}",
-    ".av-dd-av-model{flex:1 1 110px;max-width:280px;min-width:0}.av-dd-av-mode{flex:0 1 76px;min-width:0}",
-    "#av-chat .av-topbtn{flex:0 0 auto;padding:5px 7px;font-size:12px}",
-    "#av-close{position:absolute!important;top:4px;right:4px;width:34px;height:34px;padding:0!important;border-radius:50%!important;font-size:15px!important;line-height:1;z-index:7}",
+    /* One-line squeezed top bar + History expand/squeeze + X corner
+       (Arin 2027-01-01 screenshots). Grid with reserved columns for
+       gear + X: X sits in flow at top-right, never absolute over the
+       settings gear; model/mode/History shrink with ellipsis. */
+    "#av-chat .av-topbar{display:grid!important;grid-template-columns:auto 9px minmax(0,1fr) minmax(0,76px) auto auto 30px 34px;align-items:center;gap:4px;padding:6px 6px 6px 7px;position:relative;overflow:hidden;box-sizing:border-box;width:100%}",
+    "#av-chat .av-topbar>*{box-sizing:border-box;min-width:0}",
+    "#av-chat .av-topbar .av-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#av-chat .av-topbar .av-dd-btn{padding:5px 7px;font-size:12px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".av-dd-av-model{max-width:280px}.av-dd-av-mode{max-width:76px}",
+    "#av-chat .av-topbtn{padding:5px 7px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#av-settings-btn{width:30px;height:30px;padding:0!important;border-radius:50%!important;font-size:14px!important;line-height:1;text-align:center}",
+    "#av-close{position:static!important;width:34px;height:34px;padding:0!important;border-radius:50%!important;font-size:15px!important;line-height:1;text-align:center}",
     "#av-history-btn[aria-pressed=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;color:#0a1433!important}",
-    "@media(max-width:640px) and (orientation:portrait){#av-chat .av-topbar .av-title{display:none}#av-chat .av-topbar{gap:3px;padding:6px 42px 6px 6px}.av-dd-av-model{flex-basis:92px}.av-dd-av-mode{flex-basis:64px}#av-chat .av-topbtn{padding:5px 6px;font-size:11.5px}#av-chat .av-topbar .av-dd-btn{padding:5px 6px;font-size:11.5px}}",
+    "@media(max-width:640px) and (orientation:portrait){#av-chat .av-topbar{grid-template-columns:minmax(0,1fr) minmax(0,58px) 26px minmax(0,auto) 28px 32px;gap:3px;padding:6px}#av-chat .av-topbar .av-title,#av-chat .av-topbar #av-status-dot{display:none}.av-dd-av-mode{max-width:58px}#av-chat .av-topbtn{padding:5px 5px;font-size:11.5px}#av-chat .av-topbar .av-dd-btn{padding:5px 5px;font-size:11.5px}#av-settings-btn{width:28px;height:28px}#av-close{width:32px;height:32px}}",
     /* Compact chat (Arin 2026-12-31 17:34): always small, one
        paragraph/last conversation; scroll up expands bigger box
        for previous messages, scroll back to bottom collapses. */
