@@ -25,9 +25,10 @@
   var MODELS = [
     { id: "cloud-chat", name: "Agent Vahagn Cloud (Groq Qwen3.8-27B)", role: "Chat", cloud: true },
     { id: "cloud-code", name: "Agent Vahagn Cloud Code (GPT-OSS-120B)", role: "Code / Plan", cloud: true },
+    { id: "cloud-generate", name: "Agent Vahagn Cloud Generate (picture/audio/video)", role: "Generate", cloud: true },
+    { id: "smollm2-135m", name: "SmolLM2-135M", role: "Fast chat", mb: 121, local: true },
     { id: "smollm2-360m", name: "SmolLM2-360M", role: "Chat", mb: 276, local: true },
     { id: "qwen25-coder-05b", name: "Qwen2.5-Coder-0.5B", role: "Code / math", mb: 570, local: true },
-    { id: "smollm2-135m", name: "SmolLM2-135M", role: "Fast chat", mb: 121, local: true },
     { id: "whisper-tiny", name: "Whisper tiny", role: "Dictation", mb: 44, local: true },
     { id: "kokoro", name: "Kokoro", role: "Voice talk-back", mb: 92, local: true }
   ]; /* 887/900 MB budget, 93 MB reserve untouched */
@@ -161,7 +162,19 @@
     ".av-modal-btns button{border:2px solid rgba(232,185,62,.9);background:" + TAB_BG + ";color:#ffd97a;-webkit-text-fill-color:#ffd97a;border-radius:999px;padding:8px 18px;font:800 13.5px system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
     ".av-modal-btns button:hover,.av-modal-btns button:focus-visible{background:" + TAB_BG_HOVER + ";color:#2fd8e8;-webkit-text-fill-color:#2fd8e8;outline:none}",
     ".av-modal-btns .av-modal-ok{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%);color:#0a1433;-webkit-text-fill-color:#0a1433}",
-    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important}#av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}"
+    "@media(max-height:500px) and (orientation:landscape){#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important;max-height:calc(100dvh - 96px)!important;bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}#av-chat.av-expanded#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:auto!important}#av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:min(calc(100dvh - 96px),520px)!important}}",
+    /* Last message never hides under composer/keys (Arin 2026-12-31
+       screenshot): panel itself does NOT scroll; only #av-log
+       scrolls, with bottom padding + scroll-padding so the final
+       bubble sits fully above the composer. Composer is a normal
+       flex row (not sticky overlay). Launcher hides while panel
+       open — no duplicate Message Agent Vahagn underneath. */
+    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;display:none}",
+    "#av-chat.open#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{display:flex!important}",
+    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:0!important;min-height:0!important}",
+    "#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log#av-log{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:8px 8px 22px!important;scroll-padding-bottom:22px!important}",
+    "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat form{position:static!important;flex:0 0 auto!important;z-index:auto!important}",
+    "body.av-panel-open #av-chat-launcher{display:none!important}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -199,6 +212,7 @@
     "<label>Generate <select id='av-gen-kind'><option value='image'>Picture</option><option value='video'>Video</option><option value='audio'>Audio</option></select></label></div>" +
     "<div class='av-row'><label>Voice gender <select id='av-gender'><option value='any'>Any</option><option value='female'>Female</option><option value='male'>Male</option></select></label>" +
     "<label>Voice <select id='av-voice'></select></label><button type='button' id='av-test-voice'>Test voice</button>" +
+    "<button type='button' id='av-piper-load'>Load Piper voice</button><button type='button' id='av-piper-delete'>Delete Piper voice</button>" +
     "<label><input type='checkbox' id='av-talk' checked> Talk back</label>" +
     "<div id='av-voice-status' role='status' aria-live='polite'></div></div>" +
     "<details><summary>Connections (API / MCP / Hugging Face)</summary>" +
@@ -492,7 +506,16 @@
      consent dialog (exact size/repo/dtype) before any download.
      Whisper/Kokoro load for dictation/talk-back and chat selection
      returns to the previous chat model. Cancel restores previous. */
-  var prevChatModel = "cloud-chat";
+  /* Mode -> model auto-mapping (Arin 2026-12-31): small local model
+     always selected by default, not cloud. Chat=SmolLM2-135M,
+     Code=Qwen2.5-Coder-0.5B, Plan/Act=SmolLM2-360M,
+     Generate=Cloud Generate (picture/audio/video routes).
+     Explicit user model choice stays until mode changes. Local
+     mapped model not loaded -> consent dialog, never silent cloud. */
+  var MODE_MODEL = { Chat: "smollm2-135m", Code: "qwen25-coder-05b",
+    Plan: "smollm2-360m", Act: "smollm2-360m", Generate: "cloud-generate" };
+  var prevChatModel = MODE_MODEL[mode] || "smollm2-135m";
+  modelSel.value = prevChatModel;
   if (window.__avLocalModels) window.__avLocalModels.setStatusFn(setStatus);
   modelSel.addEventListener("change", function () {
     var id = modelSel.value;
@@ -514,16 +537,24 @@
       }
     });
   });
+  function applyModeModel(promptConsent) {
+    var id = MODE_MODEL[mode] || "smollm2-135m";
+    modelSel.value = id; prevChatModel = id;
+    var m = MODELS.filter(function (x) { return x.id === id; })[0];
+    setStatus("Mode: " + mode + " — model: " + (m ? m.name : id) +
+      (mode === "Generate" ? " (picture/audio/video)." :
+       mode === "Act" ? ". You will be asked to approve before anything is sent." : "."));
+    if (promptConsent && m && m.local && window.__avLocalModels &&
+        !window.__avLocalModels.isLoaded(id)) {
+      window.__avLocalModels.select(id).then(function (ok) {
+        if (ok) setStatus(m.name + " loaded locally — " + mode + " answers run on this device.");
+        else setStatus(m.name + " selected but not loaded. Send will ask again — nothing goes to cloud silently.");
+      });
+    }
+  }
   modeSel.addEventListener("change", function () {
     mode = modeSel.value;
-    var curLocal = window.__avLocalModels && window.__avLocalModels.isLoaded(modelSel.value) &&
-      modelSel.value !== "whisper-tiny" && modelSel.value !== "kokoro";
-    if (!curLocal) {
-      if (mode === "Code" || mode === "Plan") { modelSel.value = "cloud-code"; prevChatModel = "cloud-code"; }
-      if (mode === "Chat" || mode === "Act" || mode === "Generate") { modelSel.value = "cloud-chat"; prevChatModel = "cloud-chat"; }
-    }
-    setStatus("Mode: " + mode + (mode === "Generate" ? " — picture/audio/video via Agent Vahagn Cloud (or your HF endpoint in Settings)." :
-      mode === "Act" ? " — you will be asked to approve before anything is sent to MCP/API." : ""));
+    applyModeModel(true);
   });
   var settingsBox = panel.querySelector("#av-settings");
   var settingsBtn = panel.querySelector("#av-settings-btn");
@@ -884,6 +915,8 @@
       ]).catch(function () { return text; });
       translated.then(function (spoken) {
         if (!force && !talkBox.checked) { done(); return; }
+        speakPiper(spoken || text, lang, want, done).then(function (playedPiper) {
+          if (playedPiper) return;
         speakKokoro(spoken || text, lang, want, done).then(function (playedLocal) {
           if (playedLocal) return;
           speakServer(spoken || text, lang, want, force, done).then(function (played) {
@@ -891,8 +924,46 @@
             speakBrowser(spoken, lang, want, force, done);
           });
         });
+        });
       });
     });
+  }
+
+  /* Browser Piper talk-back when the visitor consented to download the
+     selected language/gender voice from the GitHub Release bank
+     (piper-voices.js). Never downloads here; uncached -> fall through. */
+  function speakPiper(spoken, lang, want, done) {
+    var base = String(lang || "").toLowerCase().split("-")[0];
+    if (!window.__avPiper) return Promise.resolve(false);
+    return window.__avPiper.speak(String(spoken || "").slice(0, 600), base, want)
+      .then(function (m) {
+        if (!m) return false;
+        var samples = new Float32Array(m.audio), rate = m.samplingRate || 22050;
+        var wav = new DataView(new ArrayBuffer(44 + samples.length * 2));
+        function wstr(off, s) { for (var i = 0; i < s.length; i++) wav.setUint8(off + i, s.charCodeAt(i)); }
+        wstr(0, "RIFF"); wav.setUint32(4, 36 + samples.length * 2, true); wstr(8, "WAVEfmt ");
+        wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true);
+        wav.setUint32(24, rate, true); wav.setUint32(28, rate * 2, true);
+        wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); wstr(36, "data");
+        wav.setUint32(40, samples.length * 2, true);
+        for (var i = 0; i < samples.length; i++) {
+          var v = Math.max(-1, Math.min(1, samples[i]));
+          wav.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true);
+        }
+        pauseMusicForSpeech();
+        try { if (serverAudio) serverAudio.pause(); } catch (e) {}
+        if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+        serverAudio = new Audio(URL.createObjectURL(new Blob([wav.buffer], { type: "audio/wav" })));
+        var label = "Piper voice (" + m.entry.voice + ", " + m.entry.gender + ")";
+        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); if (done) done(); };
+        serverAudio.onerror = function () { resumeMusicAfterSpeech(); if (done) done(); };
+        setVoiceStatus(label + " — speaking…");
+        return serverAudio.play().then(function () { return true; })
+          .catch(function () { resumeMusicAfterSpeech(); if (done) done(); return false; });
+      }).catch(function (e) {
+        setVoiceStatus("Piper voice failed: " + (e.message || e) + " Falling back.");
+        return false;
+      });
   }
   /* Local Kokoro talk-back when loaded (real male/female voices).
      Language coverage: en/es/fr/hi/it/pt/ja/zh voices; others fall
@@ -998,12 +1069,42 @@
       (want === "any" ? "" : want + " ") + "voice test.", true);
   });
 
+  if (window.__avPiper) window.__avPiper.setStatusFn(setVoiceStatus);
+  panel.querySelector("#av-piper-load").addEventListener("click", function () {
+    if (!window.__avPiper) { setVoiceStatus("Piper voice bank is still loading. Try again."); return; }
+    window.__avPiper.setStatusFn(setVoiceStatus);
+    var lang = baseLangCode(siteLang()), want = genderSel.value;
+    var entry = window.__avPiper.entryFor(lang, want);
+    if (!entry) { setVoiceStatus("No Piper voice for this language."); return; }
+    window.__avPiper.isCached(entry).then(function (cached) {
+      if (cached) {
+        setVoiceStatus("Piper voice " + entry.voice + " (" + entry.gender + ") already downloaded. Test voice uses it.");
+        return;
+      }
+      window.__avPiper.consentDownload(entry);
+    });
+  });
+  panel.querySelector("#av-piper-delete").addEventListener("click", function () {
+    if (!window.__avPiper) return;
+    var entry = window.__avPiper.entryFor(baseLangCode(siteLang()), genderSel.value);
+    if (entry) window.__avPiper.deleteCached(entry);
+  });
+
+  function syncLauncher() {
+    document.body.classList.toggle("av-panel-open", panel.classList.contains("open"));
+    if (panel.classList.contains("open") && log) {
+      requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; });
+    }
+  }
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(syncLauncher).observe(panel, { attributes: true, attributeFilter: ["class"] });
+  }
   launcher.addEventListener("click", function () {
-    panel.classList.toggle("open");
+    panel.classList.toggle("open"); syncLauncher();
     refreshPanelSize();
     if (panel.classList.contains("open")) input.focus();
   });
-  panel.querySelector("#av-close").addEventListener("click", function () { panel.classList.remove("open"); });
+  panel.querySelector("#av-close").addEventListener("click", function () { panel.classList.remove("open"); syncLauncher(); });
   panel.querySelector("#av-load").addEventListener("click", function () {
     var m = MODELS.filter(function (x) { return x.id === modelSel.value; })[0];
     if (m.cloud) {
@@ -1165,6 +1266,19 @@
       if (voiceMode && gen === voiceGen) listenOnce(gen);
     }, 350);
   }
+  function scriptLanguage(t) {
+    t = String(t || "");
+    var n = function (re) { return (t.match(re) || []).length; };
+    if (n(/[԰-֏]/g) >= 2) return "hy";
+    if (n(/[Ѐ-ӿ]/g) >= 2) return /[іїєґІЇЄҐ]/.test(t) ? "uk" : "ru";
+    if (n(/[؀-ۿ]/g) >= 2) return /[پچژگ]/.test(t) || /[یک]/.test(t) ? "fa" : "ar";
+    if (n(/[ऀ-ॿ]/g) >= 2) return "hi";
+    if (n(/[฀-๿]/g) >= 2) return "th";
+    if (n(/[가-힣]/g) >= 2) return "ko";
+    if (n(/[぀-ヿ]/g) >= 2) return "ja";
+    if (n(/[一-鿿]/g) >= 2) return "zh-CN";
+    return "";
+  }
   function onVoiceTranscript(text, detectedRaw, gen) {
     var clean = String(text || "").trim();
     if (!voiceMode || gen !== voiceGen) return;
@@ -1175,7 +1289,7 @@
       voiceTurnDone(gen); return;
     }
     voiceFailures = 0;
-    var lang = setActiveLanguage(detectedRaw) || siteLang();
+    var lang = setActiveLanguage(scriptLanguage(clean) || detectedRaw) || siteLang();
     say(clean, true);
     input.value = "";
     try { sessionStorage.removeItem("av-chat-draft"); } catch (e) {}
@@ -1197,31 +1311,30 @@
     fr: "french", de: "german", ru: "russian", ar: "arabic", "zh-CN": "chinese", ja: "japanese",
     hi: "hindi", pt: "portuguese", it: "italian", ko: "korean", tr: "turkish", nl: "dutch",
     pl: "polish", uk: "ukrainian", vi: "vietnamese", th: "thai" };
-  function transcribeBlob(blob, mime, gen) {
-    if (window.__avLocalModels && window.__avLocalModels.isLoaded("whisper-tiny")) {
-      /* Local Whisper tiny: no reliable auto-detect in this runtime;
-         use active language honestly, cloud Whisper auto-detects. */
-      var lang = siteLang();
-      setDictStatus("Transcribing locally (Whisper tiny, " + lang + ")…");
-      var AC = window.AudioContext || window.webkitAudioContext;
-      blob.arrayBuffer().then(function (buf) {
-        var ctx = new AC();
-        return ctx.decodeAudioData(buf).then(function (decoded) {
-          var frames = Math.ceil(decoded.duration * 16000);
-          var off = new OfflineAudioContext(1, frames, 16000);
-          var src = off.createBufferSource(); src.buffer = decoded;
-          src.connect(off.destination); src.start();
-          return off.startRendering();
-        }).then(function (rendered) {
-          return window.__avLocalModels.transcribe(
-            rendered.getChannelData(0), WHISPER_LANG_NAMES[lang]);
-        });
-      }).then(function (text) { onVoiceTranscript(text, lang, gen); })
-        .catch(function (e) {
-          onVoiceError("Local Whisper failed: " + (e.message || e) + ".", gen);
-        });
-      return;
+  function transcribeLocalFallback(blob, gen, cloudErr) {
+    if (!(window.__avLocalModels && window.__avLocalModels.isLoaded("whisper-tiny"))) {
+      onVoiceError(cloudErr, gen); return;
     }
+    /* Local Whisper tiny only when cloud auto-detect fails, and
+       with NO forced language (undefined = auto-detect), never the
+       selector language — that forced wrong replies (Arin bug). */
+    setDictStatus("Cloud dictation unavailable — transcribing locally, detecting language…");
+    var AC = window.AudioContext || window.webkitAudioContext;
+    blob.arrayBuffer().then(function (buf) {
+      var ctx = new AC();
+      return ctx.decodeAudioData(buf).then(function (decoded) {
+        var frames = Math.ceil(decoded.duration * 16000);
+        var off = new OfflineAudioContext(1, frames, 16000);
+        var src = off.createBufferSource(); src.buffer = decoded;
+        src.connect(off.destination); src.start();
+        return off.startRendering();
+      }).then(function (rendered) {
+        return window.__avLocalModels.transcribe(rendered.getChannelData(0), undefined);
+      });
+    }).then(function (text) { onVoiceTranscript(text, scriptLanguage(text), gen); })
+      .catch(function () { onVoiceError(cloudErr, gen); });
+  }
+  function transcribeBlob(blob, mime, gen) {
     var ext = mime.indexOf("mp4") >= 0 ? "m4a" : mime.indexOf("ogg") >= 0 ? "ogg" : "webm";
     var fd = new FormData();
     fd.append("file", blob, "dictation." + ext);
@@ -1238,12 +1351,13 @@
           return;
         }
         var err = (data && data.error) || {};
-        onVoiceError(err.message || ("Dictation failed: HTTP " + r.status + "."), gen);
+        transcribeLocalFallback(blob, gen,
+          err.message || ("Dictation failed: HTTP " + r.status + "."));
       });
     }).catch(function (e) {
-      onVoiceError((e && e.name === "AbortError")
+      transcribeLocalFallback(blob, gen, (e && e.name === "AbortError")
         ? "Dictation timed out."
-        : "Dictation service unreachable (" + (e && e.message ? e.message : e) + ").", gen);
+        : "Dictation service unreachable (" + (e && e.message ? e.message : e) + ").");
     }).then(function () { if (fetchTimer) clearTimeout(fetchTimer); });
   }
   function startBrowserVoice(gen) {
@@ -1292,14 +1406,14 @@
       startBrowserVoice(gen); return;
     }
     setDictStatus("Listening — speak any language… tap ⏹ to end.");
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } }).then(function (stream) {
       if (!voiceMode || gen !== voiceGen) {
         stream.getTracks().forEach(function (t) { t.stop(); }); return;
       }
       mediaStream = stream; mediaChunks = [];
       var mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
         .filter(function (m) { return !MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(m); })[0] || "";
-      try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); }
       catch (e) { mediaRec = new MediaRecorder(stream); }
       var usedMime = mediaRec.mimeType || mime || "audio/webm";
       mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) mediaChunks.push(e.data); };
@@ -1323,7 +1437,7 @@
       var AC = window.AudioContext || window.webkitAudioContext;
       var actx = null, analyser = null;
       try {
-        actx = new AC();
+        actx = new AC(); if (actx.resume) actx.resume();
         var srcNode = actx.createMediaStreamSource(stream);
         analyser = actx.createAnalyser(); analyser.fftSize = 2048;
         srcNode.connect(analyser);
@@ -1344,9 +1458,9 @@
           var v = (levelData[i] - 128) / 128; sum += v * v;
         }
         var rms = Math.sqrt(sum / levelData.length);
-        if (rms > 0.035) { speechAt = now; quietSince = 0; }
-        else if (speechAt && now - speechAt > 1600) { mediaRec.stop(); }
-        else if (!speechAt && now - startedAt > 15000) { mediaRec.stop(); }
+        if (rms > 0.018) { speechAt = now; quietSince = 0; }
+        else if (speechAt && now - speechAt > 2200 && now - startedAt > 2500) { mediaRec.stop(); }
+        else if (!speechAt && now - startedAt > 20000) { mediaRec.stop(); }
       }, 120);
       mediaTimer = setTimeout(function () {
         if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
@@ -1636,6 +1750,16 @@
     if(genPoll){ genPoll.cancelled=true; if(genPoll._wake) genPoll._wake(); }
     if(text&&!isRegen) lastUserText=text;
     var localId=modelSel.value;
+    var localEntry=MODELS.filter(function(x){return x.id===localId;})[0];
+    if(localEntry&&localEntry.local&&localId!=="whisper-tiny"&&localId!=="kokoro"&&mode!=="Generate"&&
+       !(window.__avLocalModels&&window.__avLocalModels.isLoaded(localId))){
+      if(!window.__avLocalModels){ setStatus("Local model loader unavailable. Nothing sent to cloud."); return Promise.resolve(); }
+      setStatus(localEntry.name+" selected — consent needed to download/load it locally.");
+      return window.__avLocalModels.select(localId).then(function(ok){
+        if(!ok){ setStatus(localEntry.name+" not loaded. Nothing sent — cloud was not used silently."); return; }
+        return sendMessage(text,isRegen,actApproved,opts);
+      });
+    }
     if(window.__avLocalModels&&window.__avLocalModels.isLoaded(localId)&&
        localId!=="whisper-tiny"&&localId!=="kokoro"&&mode!=="Generate"){
       var lmsgs=[{role:"system",content:"Reply in the language with code "+replyLang+" unless the user asks otherwise."}]
@@ -1705,10 +1829,14 @@
             buf+=dec.decode(res.value,{stream:true});
             var lines=buf.split("\n"); buf=lines.pop();
             lines.forEach(function(line){
+              line=line.trim();
+              /* SSE framing never enters the bubble (Arin screenshot:
+                 "event: citationsevent: citations" leaked twice). */
+              if(!line||line==="[DONE]"||/^(event|id|retry):/.test(line)) return;
               line=line.replace(/^data:\s*/,"").trim();
-              if(!line||line==="[DONE]") return;
+              if(!line||line==="[DONE]"||/^(event|id|retry):/.test(line)) return;
               try{ var j=JSON.parse(line); acc+=extractReply(j)||""; if(j.citations||j.sources) finalJson=j; }
-              catch(e){ acc+=line; }
+              catch(e){ acc+=line.replace(/event:\s*citations/g,""); }
             });
             if(acc) updateMsg(out,acc);
             return pump();
@@ -1740,6 +1868,7 @@
     })
     .then(function(){
       stopBtn.classList.remove("on"); aborter=null;
+      acc=String(acc||"").replace(/event:\s*citations/g,"").trim();
       if(!acc) acc="(empty reply from endpoint)";
       updateMsg(out,acc);
       history.push({t:acc,me:false}); saveHistory(); translateEl(out);
