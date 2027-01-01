@@ -472,7 +472,7 @@
     ["Share on Telegram", "https://t.me/share/url?url=" + U + "&text=" + T],
     ["Share on Reddit", "https://www.reddit.com/submit?url=" + U + "&title=" + T],
     ["Pin on Pinterest", "https://pinterest.com/pin/create/button/?url=" + U +
-      "&media=" + encodeURIComponent(SITE + "/assets/icon-512.png") + "&description=" + T],
+      "&media=" + encodeURIComponent(SITE + "/globe-dog.webp") + "&description=" + T],
     ["Share by Email", "mailto:?subject=" + encodeURIComponent("Meet Agent Vahagn \u2014 The Dragon-Slayer. AI Agent by Arin") + "&body=" + T]
   ];
   var cluster = document.createElement("div");
