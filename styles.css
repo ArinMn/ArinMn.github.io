@@ -1031,3 +1031,23 @@ body.music-open #music-track-menu{bottom:calc(224px + var(--av-kb,0px))!importan
   body.music-open #lang-menu{bottom:calc(224px + var(--av-kb,0px))!important}
   body.music-open #music-track-menu{bottom:calc(64px + var(--av-kb,0px))!important;left:64px!important}
 }
+
+/* T and B open upward (Arin 2026-12-31): vertical pills growing
+   up from bottom anchor, never sideways over Message/music. */
+#font-size-control,#bg-toggle{transition:height .32s ease,width .32s ease,bottom .18s ease!important}
+#font-size-control:hover,#font-size-control:focus-within{
+  width:52px!important;max-width:52px!important;height:224px!important;min-height:224px!important;
+  flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-start!important;
+  padding:10px 4px!important;gap:10px!important;border-radius:26px!important;overflow:hidden!important}
+#font-size-control:hover .fs-label,#font-size-control:focus-within .fs-label{
+  font-size:13px!important;white-space:normal!important;text-align:center!important;line-height:1.15!important}
+#font-size-control:hover .fs-btn,#font-size-control:focus-within .fs-btn{
+  min-width:40px!important;width:40px!important;min-height:40px!important;padding:8px 2px!important}
+#bg-toggle:hover,#bg-toggle:focus{
+  width:52px!important;max-width:52px!important;height:176px!important;min-height:176px!important;
+  white-space:normal!important;text-align:center!important;line-height:1.25!important;
+  padding:12px 6px!important;border-radius:26px!important;font-size:14px!important}
+@media(max-height:500px) and (orientation:landscape){
+  #font-size-control:hover,#font-size-control:focus-within{height:196px!important;min-height:196px!important}
+  #bg-toggle:hover,#bg-toggle:focus{height:152px!important;min-height:152px!important}
+}
