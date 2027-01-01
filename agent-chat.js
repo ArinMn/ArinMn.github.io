@@ -178,6 +178,8 @@
     "#av-chat,#av-chat-launcher{transition:bottom .18s ease}",
     "body.av-kb-open #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:calc(58px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important;max-height:calc(var(--av-vvh) - 66px)!important}",
     "body.av-kb-open #av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:calc(var(--av-vvh) - 66px)!important}",
+    "body.av-kb-open.av-panel-open #av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{bottom:var(--av-kb)!important;max-height:calc(var(--av-vvh) - 70px)!important}",
+    "body.av-kb-open.av-panel-open #av-chat.av-tall#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{height:calc(var(--av-vvh) - 70px)!important}",
     "body.av-kb-open #av-chat-launcher{bottom:calc(6px + var(--av-kb) + env(safe-area-inset-bottom,0px))!important}",
     "body.av-kb-open .av-modal{max-height:calc(var(--av-vvh) - 32px)}"
   ].join("\n");
@@ -1035,8 +1037,13 @@
       (want === "any" ? "" : want + " ") + "voice test.", true);
   });
 
+  function syncPanelH() {
+    document.documentElement.style.setProperty("--av-panel-h", Math.round(panel.getBoundingClientRect().height) + "px");
+  }
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(syncPanelH).observe(panel);
   function syncLauncher() {
     document.body.classList.toggle("av-panel-open", panel.classList.contains("open"));
+    syncPanelH();
     if (panel.classList.contains("open") && log) {
       requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; });
     }

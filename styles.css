@@ -1107,3 +1107,24 @@ body.av-panel-open #av-share-cluster{display:none!important}
 #robot-dog,#dog-bubble,#dog-sound{z-index:15!important}
 #av-share-cluster{z-index:500!important}
 #av-share-panel{z-index:501!important}
+
+
+/* Chat open + keyboard (Arin 2026-12-31 17:08): chat settles directly
+   on keyboard; music/language/T/B move to one row on top of chat box.
+   --av-panel-h measured by ResizeObserver in agent-chat.js. Closed
+   chat/keyboard restores normal bottom row. */
+body.av-kb-open.av-panel-open #music-player{left:6px!important;right:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 6px)!important;z-index:2147483002!important}
+body.av-kb-open.av-panel-open #lang-select{left:64px!important;right:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 14px)!important;z-index:2147483002!important}
+body.av-kb-open.av-panel-open #lang-menu{left:64px!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 52px)!important;
+  max-height:calc(var(--av-vvh,100dvh) - var(--av-panel-h,300px) - 64px)!important}
+body.av-kb-open.av-panel-open #font-size-control{right:64px!important;left:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 6px)!important;z-index:2147483002!important}
+body.av-kb-open.av-panel-open #bg-toggle{right:6px!important;left:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 6px)!important;z-index:2147483002!important}
+body.av-kb-open.av-panel-open.music-open #lang-select{
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 14px)!important}
+body.av-kb-open.av-panel-open #music-track-menu{left:64px!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 64px)!important}
