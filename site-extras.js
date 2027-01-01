@@ -594,4 +594,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var l=document.createElement("script");l.src="local-models.js?v=20261231langfix";l.onload=l.onerror=function(){var pv=document.createElement("script");pv.src="piper-voices.js?v=20261231langfix";pv.onload=pv.onerror=function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231langfix";s.defer=true;document.body.appendChild(s);};document.body.appendChild(pv);};document.body.appendChild(l);})();
+(function(){var l=document.createElement("script");l.src="local-models.js?v=20261231voicefix";l.onload=l.onerror=function(){var pv=document.createElement("script");pv.src="piper-voices.js?v=20261231voicefix";pv.onload=pv.onerror=function(){var s=document.createElement("script");s.src="agent-chat.js?v=20261231voicefix";s.defer=true;document.body.appendChild(s);};document.body.appendChild(pv);};document.body.appendChild(l);})();

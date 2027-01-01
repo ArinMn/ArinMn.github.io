@@ -815,17 +815,50 @@
     var lang = siteLang();
     var list = sortedVoices(lang, want);
     voiceSel.innerHTML = "";
+    /* Distinct male/female choices first (Arin 2026-12-31): real
+       server voices en/es, Piper bank voice for other languages.
+       Clear labels only: Male/Female + language + voice name.
+       No "unknown"/garbled text, no same voice labeled both. */
+    var LANG_LABEL = { en: "English", hy: "Armenian", fa: "Persian", es: "Spanish",
+      fr: "French", de: "German", ru: "Russian", ar: "Arabic", zh: "Chinese",
+      ja: "Japanese", hi: "Hindi", pt: "Portuguese", it: "Italian", ko: "Korean",
+      tr: "Turkish", nl: "Dutch", pl: "Polish", uk: "Ukrainian", vi: "Vietnamese", th: "Thai" };
+    var base = baseLangCode(lang);
+    var distinct = [];
+    if (base === "en") distinct = [["male", "Male — English — Orion (server)"],
+      ["female", "Female — English — Asteria (server)"]];
+    else if (base === "es") distinct = [["male", "Male — Spanish — Alvaro (server)"],
+      ["female", "Female — Spanish — Diana (server)"]];
+    else if (window.__avPiper && window.__avPiper.entryFor) {
+      ["male", "female"].forEach(function (g) {
+        var e = window.__avPiper.entryFor(base, g);
+        if (e && e.gender === g) distinct.push([g,
+          (g === "male" ? "Male" : "Female") + " — " + (LANG_LABEL[base] || base) +
+          " — " + e.voice + " (Piper, load to use)"]);
+      });
+    }
+    distinct.forEach(function (pair) {
+      var o = document.createElement("option");
+      o.value = "__distinct_" + pair[0]; o.textContent = pair[1];
+      voiceSel.appendChild(o);
+    });
     list.forEach(function (v) {
       var o = document.createElement("option"); o.value = v.name;
       var g = genderOf(v);
-      o.textContent = v.name + " (" + v.lang + (g !== "any" ? ", " + g : "") + ")";
+      var gLabel = g === "male" ? "Male — " : g === "female" ? "Female — " : "Voice — ";
+      o.textContent = gLabel + (LANG_LABEL[baseLangCode(v.lang)] || v.lang) +
+        " — " + v.name + " (" + v.lang + ")";
       voiceSel.appendChild(o);
     });
     if (!voiceSel.children.length) {
       var o = document.createElement("option"); o.value = ""; o.textContent = "Default browser voice"; voiceSel.appendChild(o);
     }
-    var keepOk = list.some(function (v) { return v.name === keep; });
-    voiceSel.value = keepOk ? keep : (list.length ? list[0].name : "");
+    var keepOk = list.some(function (v) { return v.name === keep; }) ||
+      /^__distinct_(male|female)$/.test(keep || "");
+    voiceSel.value = keepOk ? keep :
+      (want === "male" || want === "female" ? "__distinct_" + want :
+       (list.length ? list[0].name : ""));
+    if (!voiceSel.value && voiceSel.children.length) voiceSel.selectedIndex = 0;
     var chosen = list.filter(function (v) { return v.name === voiceSel.value; })[0] || list[0] || null;
     setVoiceStatus(describeVoice(chosen, lang, want));
     try {
@@ -836,7 +869,10 @@
   }
   genderSel.addEventListener("change", fillVoices);
   voiceSel.addEventListener("change", function () {
-    try { sessionStorage.setItem("av-voice", voiceSel.value); } catch (e) {}
+    var dm = /^__distinct_(male|female)$/.exec(voiceSel.value || "");
+    if (dm) { genderSel.value = dm[1]; }
+    try { sessionStorage.setItem("av-voice", voiceSel.value);
+      sessionStorage.setItem("av-gender", genderSel.value); } catch (e) {}
     var lang = siteLang(), want = genderSel.value;
     var v = allVoices().filter(function (x) { return x.name === voiceSel.value; })[0] || null;
     setVoiceStatus(describeVoice(v, lang, want));
