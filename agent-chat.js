@@ -785,17 +785,31 @@
       ja: "Japanese", hi: "Hindi", pt: "Portuguese", it: "Italian", ko: "Korean",
       tr: "Turkish", nl: "Dutch", pl: "Polish", uk: "Ukrainian", vi: "Vietnamese", th: "Thai" };
     var base = baseLangCode(lang);
+    /* Selectable distinct SERVER voices, no visitor download (Arin
+       2026-12-31: at least 4 male + 4 female English). Aura+Orpheus. */
+    var SERVER_VOICES = {
+      en: { male: ["Orion","Arcas","Perseus","Angus","Orpheus","Helios","Zeus"],
+            female: ["Asteria","Luna","Stella","Athena","Hera"] },
+      es: { male: ["Alvaro","Sirio","Nestor","Javier"],
+            female: ["Diana","Carina","Celeste","Aquila","Selena","Estrella"] }
+    };
     var distinct = [];
-    if (base === "en") distinct = [["male", "Male — English — Orion (server)"],
-      ["female", "Female — English — Asteria (server)"]];
-    else if (base === "es") distinct = [["male", "Male — Spanish — Alvaro (server)"],
-      ["female", "Female — Spanish — Diana (server)"]];
+    if (SERVER_VOICES[base]) {
+      ["male","female"].forEach(function (g) {
+        SERVER_VOICES[base][g].forEach(function (name, i) {
+          var provider = "aura";
+          distinct.push([g, (g === "male" ? "Male" : "Female") + " — " +
+            LANG_LABEL[base] + " — " + name + " (server)",
+            "__server_" + provider + ":" + name.toLowerCase()]);
+        });
+      });
+    }
     /* other languages: browser voice until server Piper approved; no device download */
     if (want === "male" || want === "female")
       distinct = distinct.filter(function (pair) { return pair[0] === want; });
     distinct.forEach(function (pair) {
       var o = document.createElement("option");
-      o.value = "__distinct_" + pair[0]; o.textContent = pair[1];
+      o.value = pair[2]; o.textContent = pair[1];
       voiceSel.appendChild(o);
     });
     list.filter(function (v) {
@@ -814,10 +828,9 @@
       var o = document.createElement("option"); o.value = ""; o.textContent = "Default browser voice"; voiceSel.appendChild(o);
     }
     var keepOk = list.some(function (v) { return v.name === keep; }) ||
-      /^__distinct_(male|female)$/.test(keep || "");
-    voiceSel.value = keepOk ? keep :
-      (want === "male" || want === "female" ? "__distinct_" + want :
-       (list.length ? list[0].name : ""));
+      /^__server_(aura|orpheus):[a-z]+$/.test(keep || "");
+    var firstServer = distinct.length ? distinct[0][2] : "";
+    voiceSel.value = keepOk ? keep : (firstServer || (list.length ? list[0].name : ""));
     if (!voiceSel.value && voiceSel.children.length) voiceSel.selectedIndex = 0;
     var chosen = list.filter(function (v) { return v.name === voiceSel.value; })[0] || list[0] || null;
     setVoiceStatus(describeVoice(chosen, lang, want));
@@ -829,8 +842,9 @@
   }
   genderSel.addEventListener("change", fillVoices);
   voiceSel.addEventListener("change", function () {
-    var dm = /^__distinct_(male|female)$/.exec(voiceSel.value || "");
-    if (dm) { genderSel.value = dm[1]; }
+    var dm = /^__server_(aura|orpheus):([a-z]+)$/.exec(voiceSel.value || "");
+    if (dm) { var lbl = voiceSel.options[voiceSel.selectedIndex].textContent;
+      genderSel.value = /^Female/.test(lbl) ? "female" : "male"; }
     try { sessionStorage.setItem("av-voice", voiceSel.value);
       sessionStorage.setItem("av-gender", genderSel.value); } catch (e) {}
     var lang = siteLang(), want = genderSel.value;
@@ -868,9 +882,11 @@
     var base = String(lang || "").toLowerCase().split("-")[0];
     if (base !== "en" && base !== "es" && base !== "ar") return Promise.resolve(false);
     if (typeof fetch === "undefined") return Promise.resolve(false);
+    var sel = /^__server_((?:aura|orpheus):[a-z]+)$/.exec(voiceSel.value || "");
+    if (!sel && voiceSel.value) return Promise.resolve(false); /* browser voice chosen */
     return fetch(VOICE_ENDPOINT + "/tts", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: String(spoken || "").slice(0, 600), language: base, gender: want })
+      body: JSON.stringify({ text: String(spoken || "").slice(0, 600), language: base, gender: want, voice: sel ? sel[1] : "" })
     }).then(function (res) {
       if (!res.ok) return false;
       var voiceName = res.headers.get("X-Agent-Vahagn-Voice") || "server voice";
