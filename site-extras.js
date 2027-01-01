@@ -473,6 +473,9 @@
     ["Share on Reddit", "https://www.reddit.com/submit?url=" + U + "&title=" + T],
     ["Pin on Pinterest", "https://pinterest.com/pin/create/button/?url=" + U +
       "&media=" + encodeURIComponent(SITE + "/globe-dog.webp") + "&description=" + T],
+    ["Share on Threads", "https://www.threads.com/intent/post?text=" + T + "&url=" + U],
+    ["Share on Bluesky", "https://bsky.app/intent/compose?text=" + T],
+    ["Share on Mastodon", "https://share.joinmastodon.org/?text=" + T],
     ["Share by Email", "mailto:?subject=" + encodeURIComponent("Meet Agent Vahagn \u2014 The Dragon-Slayer. AI Agent by Arin") + "&body=" + T]
   ];
   var cluster = document.createElement("div");
@@ -495,6 +498,15 @@
     } else if (window.__avThemedPrompt) window.__avThemedPrompt("Copy this link:", TEXT);
   });
   panel.appendChild(copyBtn);
+  var discordBtn = document.createElement("button");
+  discordBtn.type = "button"; discordBtn.textContent = "Copy for Discord";
+  discordBtn.addEventListener("click", function () {
+    function done() { discordBtn.textContent = "Copied for Discord \u2713"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(TEXT).then(done).catch(function () { if (window.__avThemedPrompt) window.__avThemedPrompt("Copy for Discord:", TEXT); });
+    } else if (window.__avThemedPrompt) window.__avThemedPrompt("Copy for Discord:", TEXT);
+  });
+  panel.appendChild(discordBtn);
   if (navigator.share) {
     var natBtn = document.createElement("button");
     natBtn.type = "button"; natBtn.textContent = "Share\u2026";
