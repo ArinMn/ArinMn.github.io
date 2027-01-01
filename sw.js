@@ -2,13 +2,13 @@
    Caches only the small app shell. Background videos and music load
    from GitHub Releases and are deliberately NOT cached. */
 "use strict";
-var CACHE = "agent-vahagn-shell-v14-voicefix";
+var CACHE = "agent-vahagn-shell-v15-nodownload";
 var SHELL = [
   "/", "/index.html", "/agent-vahagn.html", "/features.html",
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",
   "/changelog.html", "/404.html", "/styles.css", "/anim.js",
-  "/site-extras.js", "/agent-chat.js", "/local-models.js", "/piper-voices.js", "/piper-worker.js",
-  "/local-model-worker.js", "/manifest.webmanifest",
+  "/site-extras.js", "/agent-chat.js", 
+  "/manifest.webmanifest",
   "/assets/icon.svg", "/globe-dog.webp"
 ];
 self.addEventListener("install", function (e) {

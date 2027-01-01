@@ -23,21 +23,17 @@
   "use strict";
   if (document.getElementById("av-chat-launcher")) return;
   var MODELS = [
+    { id: "cloud-small", name: "Agent Vahagn Small (Cloudflare Llama 3.1 8B Fast, server)", role: "Chat", cloud: true },
     { id: "cloud-chat", name: "Agent Vahagn Cloud (Groq Qwen3.8-27B)", role: "Chat", cloud: true },
     { id: "cloud-code", name: "Agent Vahagn Cloud Code (GPT-OSS-120B)", role: "Code / Plan", cloud: true },
-    { id: "cloud-generate", name: "Agent Vahagn Cloud Generate (picture/audio/video)", role: "Generate", cloud: true },
-    { id: "smollm2-135m", name: "SmolLM2-135M", role: "Fast chat", mb: 121, local: true },
-    { id: "smollm2-360m", name: "SmolLM2-360M", role: "Chat", mb: 276, local: true },
-    { id: "qwen25-coder-05b", name: "Qwen2.5-Coder-0.5B", role: "Code / math", mb: 570, local: true },
-    { id: "whisper-tiny", name: "Whisper tiny", role: "Dictation", mb: 44, local: true },
-    { id: "kokoro", name: "Kokoro", role: "Voice talk-back", mb: 92, local: true }
-  ]; /* 887/900 MB budget, 93 MB reserve untouched */
+    { id: "cloud-generate", name: "Agent Vahagn Cloud Generate (picture/audio/video)", role: "Generate", cloud: true }
+  ]; /* Arin rule: NO download into visitor phone/PC. Server/cloud only. */
   var MODES = ["Plan", "Act", "Chat", "Code", "Generate"];
   /* Browser voices carry no gender metadata, and Android/Google/Samsung
      names often omit it entirely — classify broadly by known voice
      names, and fall back to pitch when no exact-gender voice exists. */
   var FEMALE = /zira|samantha|victoria|karen|moira|fiona|veena|tessa|aria|jenny|michelle|sara|elena|lucia|paulina|amelie|anna|katja|yuki|kyoko|mei|priya|alice|alva|carmit|damayanti|ellen|ioana|joana|kanya|laura|lekha|luciana|mariska|melina|milena|monica|nora|satu|ximena|yelda|yuna|zosia|zuzana|allison|ava|catherine|joelle|kathy|nicky|shelley|susan|emma|joanna|salli|ivy|kendra|kimberly|amy|nicole|francisca|paloma|sabina|elvira|amala|salome|ekaterina|irina|natasha|sevim|filiz|aylin|dilara|hana|jiwoo|seoyeon|xiaoxiao|xiaoyi|yaoyao|hanhan|huihui|swara|kalpana|hemantika|ananya|aditi|raveena|lekha|heera|zira/i;
-  var MALE = /david|daniel|alex|fred|bruce|junior|ralph|jorge|diego|carlos|juan|thomas|yuri|pavel|kenji|ravi|rishi|george|ryan|christopher|eric|mark|guy|brian|matthew|justin|joey|russell|aaron|arthur|gordon|jamie|oliver|xander|stefan|conrad|dmitry|boris|ivan|ahmet|emre|mustafa|kenan|injoon|minjun|jihoon|yunyang|yunjian|kangkang|danny|hemant|prabhat|madhur|valluvar|gagan/i;
+  var MALE = /david|daniel|alex|fred|bruce|junior|ralph|jorge|diego|carlos|juan|thomas|yuri|pavel|kenji|ravi|rishi|george|ryan|christopher|eric|mark|guy|brian|matthew|justin|joey|russell|aaron|arthur|gordon|jamie|oliver|xander|stefan|conrad|dmitry|boris|ivan|ahmet|emre|mustafa|kenan|injoon|minjun|jihoon|yunyang|yunjian|kangkang|danny|hemant|prabhat|madhur|valluvar|gagan|vernon/i;
 
   /* Fixed bottom bar + panel, tab-matching style (Arin 2026-12-31):
      dark-blue glossy gradient, 2px gold outline, gold lettering,
@@ -201,7 +197,6 @@
     "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
     "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings</div>" +
-    "<div class='av-row'><button type='button' id='av-load'>Load model</button></div>" +
     "<div class='av-toolbar'><button type='button' id='av-memory-btn'>Memory</button><button type='button' id='av-canvas-btn'>Canvas</button><button type='button' id='av-share'>Share chat link</button><button type='button' id='av-export'>Export</button><button type='button' id='av-regen'>↻ Regenerate</button><button type='button' id='av-stop'>■ Stop</button></div>" +
     "<div class='av-row'><label>Download notify (Coming Soon) <input type='email' id='av-notify-email' placeholder='you@example.com' autocomplete='email'></label>" +
     "<button type='button' id='av-notify-btn'>Notify me</button>" +
@@ -212,7 +207,6 @@
     "<label>Generate <select id='av-gen-kind'><option value='image'>Picture</option><option value='video'>Video</option><option value='audio'>Audio</option></select></label></div>" +
     "<div class='av-row'><label>Voice gender <select id='av-gender'><option value='any'>Any</option><option value='female'>Female</option><option value='male'>Male</option></select></label>" +
     "<label>Voice <select id='av-voice'></select></label><button type='button' id='av-test-voice'>Test voice</button>" +
-    "<button type='button' id='av-piper-load'>Load Piper voice</button><button type='button' id='av-piper-delete'>Delete Piper voice</button>" +
     "<label><input type='checkbox' id='av-talk' checked> Talk back</label>" +
     "<div id='av-voice-status' role='status' aria-live='polite'></div></div>" +
     "<details><summary>Connections (API / MCP / Hugging Face)</summary>" +
@@ -502,59 +496,25 @@
     modeSel.appendChild(o);
   });
   modeSel.value = mode;
-  /* Local model loader (Arin 2026-12-31): local entries selectable;
-     consent dialog (exact size/repo/dtype) before any download.
-     Whisper/Kokoro load for dictation/talk-back and chat selection
-     returns to the previous chat model. Cancel restores previous. */
-  /* Mode -> model auto-mapping (Arin 2026-12-31): small local model
-     always selected by default, not cloud. Chat=SmolLM2-135M,
-     Code=Qwen2.5-Coder-0.5B, Plan/Act=SmolLM2-360M,
-     Generate=Cloud Generate (picture/audio/video routes).
-     Explicit user model choice stays until mode changes. Local
-     mapped model not loaded -> consent dialog, never silent cloud. */
-  var MODE_MODEL = { Chat: "smollm2-135m", Code: "qwen25-coder-05b",
-    Plan: "smollm2-360m", Act: "smollm2-360m", Generate: "cloud-generate" };
-  var prevChatModel = MODE_MODEL[mode] || "smollm2-135m";
+  /* Mode -> server model (Arin 2026-12-31 NO device download):
+     Chat=small server model, Code/Plan/Act=server code/chat,
+     Generate=cloud generate. No consent/download ever. */
+  var MODE_MODEL = { Chat: "cloud-small", Code: "cloud-code",
+    Plan: "cloud-code", Act: "cloud-chat", Generate: "cloud-generate" };
+  var prevChatModel = MODE_MODEL[mode] || "cloud-small";
   modelSel.value = prevChatModel;
-  if (window.__avLocalModels) window.__avLocalModels.setStatusFn(setStatus);
-  modelSel.addEventListener("change", function () {
-    var id = modelSel.value;
-    var m = MODELS.filter(function (x) { return x.id === id; })[0];
-    if (!m || m.cloud) { prevChatModel = id; return; }
-    if (!window.__avLocalModels) {
-      setStatus("Local model loader unavailable on this page. Cloud models still work.");
-      modelSel.value = prevChatModel; return;
-    }
-    window.__avLocalModels.select(id).then(function (ok) {
-      if (!ok) { modelSel.value = prevChatModel; return; }
-      if (id === "whisper-tiny" || id === "kokoro") {
-        modelSel.value = prevChatModel;
-        setStatus(m.name + " loaded locally for " + m.role.toLowerCase() +
-          ". Chat model unchanged.");
-      } else {
-        prevChatModel = id;
-        setStatus(m.name + " loaded locally — answers now run on this device.");
-      }
-    });
-  });
-  function applyModeModel(promptConsent) {
-    var id = MODE_MODEL[mode] || "smollm2-135m";
+  modelSel.addEventListener("change", function () { prevChatModel = modelSel.value; });
+  function applyModeModel() {
+    var id = MODE_MODEL[mode] || "cloud-small";
     modelSel.value = id; prevChatModel = id;
     var m = MODELS.filter(function (x) { return x.id === id; })[0];
     setStatus("Mode: " + mode + " — model: " + (m ? m.name : id) +
       (mode === "Generate" ? " (picture/audio/video)." :
        mode === "Act" ? ". You will be asked to approve before anything is sent." : "."));
-    if (promptConsent && m && m.local && window.__avLocalModels &&
-        !window.__avLocalModels.isLoaded(id)) {
-      window.__avLocalModels.select(id).then(function (ok) {
-        if (ok) setStatus(m.name + " loaded locally — " + mode + " answers run on this device.");
-        else setStatus(m.name + " selected but not loaded. Send will ask again — nothing goes to cloud silently.");
-      });
-    }
   }
   modeSel.addEventListener("change", function () {
     mode = modeSel.value;
-    applyModeModel(true);
+    applyModeModel();
   });
   var settingsBox = panel.querySelector("#av-settings");
   var settingsBtn = panel.querySelector("#av-settings-btn");
@@ -829,23 +789,22 @@
       ["female", "Female — English — Asteria (server)"]];
     else if (base === "es") distinct = [["male", "Male — Spanish — Alvaro (server)"],
       ["female", "Female — Spanish — Diana (server)"]];
-    else if (window.__avPiper && window.__avPiper.entryFor) {
-      ["male", "female"].forEach(function (g) {
-        var e = window.__avPiper.entryFor(base, g);
-        if (e && e.gender === g) distinct.push([g,
-          (g === "male" ? "Male" : "Female") + " — " + (LANG_LABEL[base] || base) +
-          " — " + e.voice + " (Piper, load to use)"]);
-      });
-    }
+    /* other languages: browser voice until server Piper approved; no device download */
+    if (want === "male" || want === "female")
+      distinct = distinct.filter(function (pair) { return pair[0] === want; });
     distinct.forEach(function (pair) {
       var o = document.createElement("option");
       o.value = "__distinct_" + pair[0]; o.textContent = pair[1];
       voiceSel.appendChild(o);
     });
-    list.forEach(function (v) {
+    list.filter(function (v) {
+      var g = genderOf(v);
+      return voiceLangMatches(v.lang, lang) && g !== "any" &&
+        (want === "any" || g === want);
+    }).forEach(function (v) {
       var o = document.createElement("option"); o.value = v.name;
       var g = genderOf(v);
-      var gLabel = g === "male" ? "Male — " : g === "female" ? "Female — " : "Voice — ";
+      var gLabel = g === "male" ? "Male — " : "Female — ";
       o.textContent = gLabel + (LANG_LABEL[baseLangCode(v.lang)] || v.lang) +
         " — " + v.name + " (" + v.lang + ")";
       voiceSel.appendChild(o);
@@ -965,85 +924,9 @@
     });
   }
 
-  /* Browser Piper talk-back when the visitor consented to download the
-     selected language/gender voice from the GitHub Release bank
-     (piper-voices.js). Never downloads here; uncached -> fall through. */
-  function speakPiper(spoken, lang, want, done) {
-    var base = String(lang || "").toLowerCase().split("-")[0];
-    if (!window.__avPiper) return Promise.resolve(false);
-    return window.__avPiper.speak(String(spoken || "").slice(0, 600), base, want)
-      .then(function (m) {
-        if (!m) return false;
-        var samples = new Float32Array(m.audio), rate = m.samplingRate || 22050;
-        var wav = new DataView(new ArrayBuffer(44 + samples.length * 2));
-        function wstr(off, s) { for (var i = 0; i < s.length; i++) wav.setUint8(off + i, s.charCodeAt(i)); }
-        wstr(0, "RIFF"); wav.setUint32(4, 36 + samples.length * 2, true); wstr(8, "WAVEfmt ");
-        wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true);
-        wav.setUint32(24, rate, true); wav.setUint32(28, rate * 2, true);
-        wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); wstr(36, "data");
-        wav.setUint32(40, samples.length * 2, true);
-        for (var i = 0; i < samples.length; i++) {
-          var v = Math.max(-1, Math.min(1, samples[i]));
-          wav.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true);
-        }
-        pauseMusicForSpeech();
-        try { if (serverAudio) serverAudio.pause(); } catch (e) {}
-        if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
-        serverAudio = new Audio(URL.createObjectURL(new Blob([wav.buffer], { type: "audio/wav" })));
-        var label = "Piper voice (" + m.entry.voice + ", " + m.entry.gender + ")";
-        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); if (done) done(); };
-        serverAudio.onerror = function () { resumeMusicAfterSpeech(); if (done) done(); };
-        setVoiceStatus(label + " — speaking…");
-        return serverAudio.play().then(function () { return true; })
-          .catch(function () { resumeMusicAfterSpeech(); if (done) done(); return false; });
-      }).catch(function (e) {
-        setVoiceStatus("Piper voice failed: " + (e.message || e) + " Falling back.");
-        return false;
-      });
-  }
-  /* Local Kokoro talk-back when loaded (real male/female voices).
-     Language coverage: en/es/fr/hi/it/pt/ja/zh voices; others fall
-     through to server/browser honestly. */
-  var KOKORO_VOICES = {
-    en: { male: "am_michael", female: "af_heart", any: "af_heart" },
-    es: { male: "em_alex", female: "ef_dora", any: "ef_dora" },
-    fr: { male: "ff_siwis", female: "ff_siwis", any: "ff_siwis" },
-    hi: { male: "hm_omega", female: "hf_alpha", any: "hf_alpha" },
-    it: { male: "im_nicola", female: "if_sara", any: "if_sara" },
-    pt: { male: "pm_alex", female: "pf_dora", any: "pf_dora" },
-    ja: { male: "jm_kumo", female: "jf_alpha", any: "jf_alpha" },
-    zh: { male: "zm_yunjian", female: "zf_xiaobei", any: "zf_xiaobei" }
-  };
-  function speakKokoro(spoken, lang, want, done) {
-    var base = String(lang || "").toLowerCase().split("-")[0];
-    if (!window.__avLocalModels || !window.__avLocalModels.isLoaded("kokoro") ||
-        !KOKORO_VOICES[base]) return Promise.resolve(false);
-    var voice = KOKORO_VOICES[base][want] || KOKORO_VOICES[base].any;
-    return window.__avLocalModels.speak(String(spoken || "").slice(0, 600), voice)
-      .then(function (m) {
-        var samples = new Float32Array(m.audio), rate = m.samplingRate || 24000;
-        var wav = new DataView(new ArrayBuffer(44 + samples.length * 2));
-        function wstr(off, s) { for (var i = 0; i < s.length; i++) wav.setUint8(off + i, s.charCodeAt(i)); }
-        wstr(0, "RIFF"); wav.setUint32(4, 36 + samples.length * 2, true); wstr(8, "WAVEfmt ");
-        wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true);
-        wav.setUint32(24, rate, true); wav.setUint32(28, rate * 2, true);
-        wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); wstr(36, "data");
-        wav.setUint32(40, samples.length * 2, true);
-        for (var i = 0; i < samples.length; i++) {
-          var v = Math.max(-1, Math.min(1, samples[i]));
-          wav.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true);
-        }
-        pauseMusicForSpeech();
-        try { if (serverAudio) serverAudio.pause(); } catch (e) {}
-        serverAudio = new Audio(URL.createObjectURL(new Blob([wav.buffer], { type: "audio/wav" })));
-        var label = "Local Kokoro voice (" + voice + ")";
-        serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); if (done) done(); };
-        serverAudio.onerror = function () { resumeMusicAfterSpeech(); if (done) done(); };
-        setVoiceStatus(label + " — speaking…");
-        return serverAudio.play().then(function () { return true; })
-          .catch(function () { resumeMusicAfterSpeech(); if (done) done(); return false; });
-      }).catch(function () { return false; });
-  }
+  /* No device-download voices (Arin rule): server/browser only. */
+  function speakPiper(){ return Promise.resolve(false); }
+  function speakKokoro(){ return Promise.resolve(false); }
   function speakBrowser(spoken, lang, want, force, done) {
       if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
         setVoiceStatus("Voice is not available in this browser and server voice was unavailable.");
@@ -1105,27 +988,6 @@
       (want === "any" ? "" : want + " ") + "voice test.", true);
   });
 
-  if (window.__avPiper) window.__avPiper.setStatusFn(setVoiceStatus);
-  panel.querySelector("#av-piper-load").addEventListener("click", function () {
-    if (!window.__avPiper) { setVoiceStatus("Piper voice bank is still loading. Try again."); return; }
-    window.__avPiper.setStatusFn(setVoiceStatus);
-    var lang = baseLangCode(siteLang()), want = genderSel.value;
-    var entry = window.__avPiper.entryFor(lang, want);
-    if (!entry) { setVoiceStatus("No Piper voice for this language."); return; }
-    window.__avPiper.isCached(entry).then(function (cached) {
-      if (cached) {
-        setVoiceStatus("Piper voice " + entry.voice + " (" + entry.gender + ") already downloaded. Test voice uses it.");
-        return;
-      }
-      window.__avPiper.consentDownload(entry);
-    });
-  });
-  panel.querySelector("#av-piper-delete").addEventListener("click", function () {
-    if (!window.__avPiper) return;
-    var entry = window.__avPiper.entryFor(baseLangCode(siteLang()), genderSel.value);
-    if (entry) window.__avPiper.deleteCached(entry);
-  });
-
   function syncLauncher() {
     document.body.classList.toggle("av-panel-open", panel.classList.contains("open"));
     if (panel.classList.contains("open") && log) {
@@ -1141,17 +1003,6 @@
     if (panel.classList.contains("open")) input.focus();
   });
   panel.querySelector("#av-close").addEventListener("click", function () { panel.classList.remove("open"); syncLauncher(); });
-  panel.querySelector("#av-load").addEventListener("click", function () {
-    var m = MODELS.filter(function (x) { return x.id === modelSel.value; })[0];
-    if (m.cloud) {
-      var loaded = window.__avLocalModels && window.__avLocalModels.loadedId();
-      if (loaded) { window.__avLocalModels.manage(loaded); return; }
-      setStatus(m.name + " ready — runs server-side, nothing downloaded. Pick a local model above to load it on this device.");
-      return;
-    }
-    if (window.__avLocalModels) window.__avLocalModels.manage(m.id);
-  });
-
   /* Attachments + file upload */
   function renderAttachments() {
     attachBox.innerHTML = "";
@@ -1347,29 +1198,7 @@
     fr: "french", de: "german", ru: "russian", ar: "arabic", "zh-CN": "chinese", ja: "japanese",
     hi: "hindi", pt: "portuguese", it: "italian", ko: "korean", tr: "turkish", nl: "dutch",
     pl: "polish", uk: "ukrainian", vi: "vietnamese", th: "thai" };
-  function transcribeLocalFallback(blob, gen, cloudErr) {
-    if (!(window.__avLocalModels && window.__avLocalModels.isLoaded("whisper-tiny"))) {
-      onVoiceError(cloudErr, gen); return;
-    }
-    /* Local Whisper tiny only when cloud auto-detect fails, and
-       with NO forced language (undefined = auto-detect), never the
-       selector language — that forced wrong replies (Arin bug). */
-    setDictStatus("Cloud dictation unavailable — transcribing locally, detecting language…");
-    var AC = window.AudioContext || window.webkitAudioContext;
-    blob.arrayBuffer().then(function (buf) {
-      var ctx = new AC();
-      return ctx.decodeAudioData(buf).then(function (decoded) {
-        var frames = Math.ceil(decoded.duration * 16000);
-        var off = new OfflineAudioContext(1, frames, 16000);
-        var src = off.createBufferSource(); src.buffer = decoded;
-        src.connect(off.destination); src.start();
-        return off.startRendering();
-      }).then(function (rendered) {
-        return window.__avLocalModels.transcribe(rendered.getChannelData(0), undefined);
-      });
-    }).then(function (text) { onVoiceTranscript(text, scriptLanguage(text), gen); })
-      .catch(function () { onVoiceError(cloudErr, gen); });
-  }
+  function transcribeLocalFallback(blob, gen, cloudErr) { onVoiceError(cloudErr, gen); }
   function transcribeBlob(blob, mime, gen) {
     var ext = mime.indexOf("mp4") >= 0 ? "m4a" : mime.indexOf("ogg") >= 0 ? "ogg" : "webm";
     var fd = new FormData();
@@ -1785,35 +1614,6 @@
   function sendMessage(text,isRegen,actApproved,opts){ opts=opts||{}; var replyLang=opts.lang||siteLang();
     if(genPoll){ genPoll.cancelled=true; if(genPoll._wake) genPoll._wake(); }
     if(text&&!isRegen) lastUserText=text;
-    var localId=modelSel.value;
-    var localEntry=MODELS.filter(function(x){return x.id===localId;})[0];
-    if(localEntry&&localEntry.local&&localId!=="whisper-tiny"&&localId!=="kokoro"&&mode!=="Generate"&&
-       !(window.__avLocalModels&&window.__avLocalModels.isLoaded(localId))){
-      if(!window.__avLocalModels){ setStatus("Local model loader unavailable. Nothing sent to cloud."); return Promise.resolve(); }
-      setStatus(localEntry.name+" selected — consent needed to download/load it locally.");
-      return window.__avLocalModels.select(localId).then(function(ok){
-        if(!ok){ setStatus(localEntry.name+" not loaded. Nothing sent — cloud was not used silently."); return; }
-        return sendMessage(text,isRegen,actApproved,opts);
-      });
-    }
-    if(window.__avLocalModels&&window.__avLocalModels.isLoaded(localId)&&
-       localId!=="whisper-tiny"&&localId!=="kokoro"&&mode!=="Generate"){
-      var lmsgs=[{role:"system",content:"Reply in the language with code "+replyLang+" unless the user asks otherwise."}]
-        .concat(history.slice(-12).map(function(h){return {role:h.me?"user":"assistant",content:h.t};}));
-      if(text&&(!lmsgs.length||lmsgs[lmsgs.length-1].content!==text||lmsgs[lmsgs.length-1].role!=="user"))
-        lmsgs.push({role:"user",content:text});
-      var lout=say("…"); history.pop(); saveHistory();
-      setStatus("Thinking locally ("+localId+") on this device…");
-      return window.__avLocalModels.generate(lmsgs).then(function(acc){
-        acc=acc||"(empty reply from local model)";
-        updateMsg(lout,acc); history.push({t:acc,me:false}); saveHistory(); translateEl(lout);
-        setStatus("Local model answered on this device. Nothing was sent to the cloud.");
-        return speak(acc.slice(0,600), !!opts.voiceLoop, replyLang);
-      }).catch(function(err){
-        updateMsg(lout,"Local model failed: "+err.message+" Nothing was sent to the cloud.");
-        setStatus("Local model failed: "+err.message);
-      });
-    }
     var searchOn=panel.querySelector("#av-search").checked;
     var deep=panel.querySelector("#av-deep").checked;
     /* Generate: custom HF endpoint if set, else Worker /generate. */
