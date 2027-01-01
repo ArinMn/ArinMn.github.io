@@ -487,7 +487,7 @@
     panel.style.removeProperty("height");
     panel.classList.toggle("av-expanded", expanded);
     panel.classList.toggle("av-tall", tall);
-    if (expanded && log) log.scrollTop = log.scrollHeight;
+    if (expanded && log && !panel.classList.contains("av-history")) log.scrollTop = log.scrollHeight;
     if (wasOpen && oldH) {
       var newH = panel.getBoundingClientRect().height;
       if (Math.abs(newH - oldH) > 4) {
@@ -496,7 +496,7 @@
         panel.style.setProperty("height", newH + "px", "important");
         clearTimeout(panel._avSizeT);
         panel._avSizeT = setTimeout(function () { panel.style.removeProperty("height"); }, 300);
-        if (log) log.scrollTop = log.scrollHeight;
+        if (log && !panel.classList.contains("av-history")) log.scrollTop = log.scrollHeight;
       }
     }
   }
