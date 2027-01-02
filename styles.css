@@ -1357,33 +1357,41 @@ body.av-panel-open #font-size-control{right:122px!important}
 }
 
 
-/* Compact share menu, no flicker (Arin 2027-01-01 TV screenshot):
-   huge bright panel, duplicated/ghost text, More buttons and
-   hover-open animation caused TV repaint flicker. Click-only
-   (site-extras.js), no animation/transform/text-shadow, solid
-   navy, short labels, tidy two-column grid, capped size. */
+/* Scrolling share menu (Arin 2027-01-01): compact box, FULL
+   wording (Share on X etc.), items scroll inside the box.
+   Fixed \u25b2/\u25bc bars (hover-hold/click on TV mouse), drag, wheel
+   and D-pad focus scroll the list. No animation/flicker. */
 #av-share-panel.av-open{
   animation:none!important;transform:none!important;transition:none!important;
-  display:grid!important;grid-template-columns:1fr 1fr!important;
-  width:min(340px,calc(100vw - 16px))!important;
-  max-height:min(420px,calc(100dvh - 84px))!important;
-  overflow-y:auto!important;gap:5px!important;padding:8px!important;
+  display:flex!important;flex-direction:column!important;
+  width:min(262px,calc(100vw - 16px))!important;
+  max-height:min(400px,calc(100dvh - 84px))!important;
+  overflow:hidden!important;gap:5px!important;padding:8px!important;
   background:#0a1433!important;border:2px solid rgba(232,185,62,.95)!important;
-  border-radius:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.7)!important;
-  scrollbar-width:none!important}
-#av-share-panel.av-open::-webkit-scrollbar{display:none!important;width:0!important}
+  border-radius:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.7)!important}
+#av-share-panel .av-share-scrollarea{
+  display:flex!important;flex-direction:column!important;gap:5px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;
+  scrollbar-width:thin!important;scrollbar-color:#e8b34b #0a1433!important;
+  -webkit-overflow-scrolling:touch!important;padding-right:2px!important}
+#av-share-panel .av-share-scrollarea::-webkit-scrollbar{width:8px!important;display:block!important}
+#av-share-panel .av-share-scrollarea::-webkit-scrollbar-thumb{background:#e8b34b!important;border-radius:8px!important}
+#av-share-panel .av-share-scrollarea::-webkit-scrollbar-track{background:#0a1433!important}
 #av-share-panel a,#av-share-panel button{
   position:static!important;transform:none!important;animation:none!important;
   transition:none!important;text-shadow:none!important;white-space:nowrap!important;
-  overflow:hidden!important;text-overflow:ellipsis!important;
-  padding:6px 10px!important;font-size:13px!important;line-height:1.25!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;flex:0 0 auto!important;
+  padding:7px 12px!important;font-size:14px!important;line-height:1.3!important;
   background:#101f49!important;color:#ffd97a!important;
   -webkit-text-fill-color:#ffd97a!important}
 #av-share-panel a:hover,#av-share-panel button:hover,
 #av-share-panel a:focus,#av-share-panel button:focus{
   background:#1c2f63!important;color:#ffffff!important;
   -webkit-text-fill-color:#ffffff!important;text-shadow:none!important}
-#av-share-panel .av-share-scroll,#av-share-panel .av-offline-note{display:none!important}
+#av-share-panel .av-share-scroll{
+  display:block!important;position:static!important;text-align:center!important;
+  font-weight:900!important;background:linear-gradient(180deg,#2a4488,#16265c)!important}
+#av-share-panel .av-offline-note{display:block!important;flex:0 0 auto!important}
 @media(max-width:420px){
-  #av-share-panel.av-open{width:min(300px,calc(100vw - 16px))!important}
+  #av-share-panel.av-open{width:min(248px,calc(100vw - 16px))!important}
 }

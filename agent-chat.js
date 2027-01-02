@@ -283,7 +283,7 @@
     "<button type='button' data-av-prompt='Help me code'>Help me code</button></div>" +
     "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
-    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings <span style='font-size:10px;opacity:.75'>build sharecompact1</span></div>" +
+    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings <span style='font-size:10px;opacity:.75'>build sharescroll1</span></div>" +
     "<div class='av-toolbar'><button type='button' id='av-saved-btn'>Saved chats</button><span>✓ on a message = saved on this device</span></div>" +
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
