@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101chatlabel1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101tabsfit1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -66,6 +66,50 @@
     document.documentElement.dir = (l === "fa" || l === "ar") ? "rtl" : "ltr";
   }
   applyDir(saved);
+
+  /* Top tabs auto-fit (Arin 2027-01-01): long translated words
+     (Armenian etc.) stuck out of the squeezed circle pills.
+     Shrink each tab font until its text fits inside its pill,
+     wrapping long words; refit on translation/resize/text-size. */
+  var fitTimer=null;
+  function fitTabs(){
+    var nav=document.querySelector("header nav"); if(!nav)return;
+    var scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--av-text-scale"))||1;
+    var mobile=window.innerWidth<=700;
+    var base=Math.min(14,(mobile?12:14)*scale);
+    nav.querySelectorAll("a").forEach(function(a){
+      var size=base;
+      a.style.setProperty("font-size",size+"px","important");
+      var guard=0;
+      while(guard++<24&&size>6){
+        var over=mobile?(a.scrollHeight>56||a.scrollWidth>a.clientWidth+1)
+                       :(a.scrollWidth>a.clientWidth+1);
+        if(!over)break;
+        size-=0.5;
+        a.style.setProperty("font-size",size+"px","important");
+      }
+    });
+    if(!mobile){
+      var guard2=0;
+      while(guard2++<16&&nav.scrollWidth>nav.clientWidth+1){
+        var shrunk=false;
+        nav.querySelectorAll("a").forEach(function(a){
+          var cur=parseFloat(a.style.fontSize)||base;
+          if(cur>8){a.style.setProperty("font-size",(cur-0.5)+"px","important");shrunk=true;}
+        });
+        if(!shrunk)break;
+      }
+    }
+  }
+  function fitTabsSoon(){clearTimeout(fitTimer);fitTimer=setTimeout(fitTabs,60);}
+  window.__avFitTabs=fitTabs;
+  fitTabsSoon();
+  window.addEventListener("resize",fitTabsSoon);
+  window.addEventListener("orientationchange",fitTabsSoon);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTabsSoon);
+  var navEl=document.querySelector("header nav");
+  if(navEl)new MutationObserver(fitTabsSoon).observe(navEl,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(fitTabsSoon).observe(document.documentElement,{attributes:true,attributeFilter:["style","lang","dir"]});
   /* Own page translator (Google widget never translated, Arin
      2026-12-30): batch every visible text node through the free
      Google translate endpoint and replace in place. */

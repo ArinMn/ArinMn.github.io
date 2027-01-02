@@ -1144,3 +1144,19 @@ h3{font-size:calc(1.18rem * var(--av-text-scale))!important}
 header nav a{font-size:calc(14px * var(--av-text-scale))!important}
 #av-chat .av-msg,#av-chat textarea{font-size:calc(14px * var(--av-text-scale))!important}
 @media(max-width:640px){.logo{font-size:calc(44px * var(--av-text-scale))!important}header nav a{font-size:calc(12px * var(--av-text-scale))!important}}
+
+/* Top tabs long translated words fit (Arin 2027-01-01): equal
+   squeezed pills, long single words wrap inside instead of
+   sticking out; site-extras.js auto-shrinks each tab font. */
+header nav{overflow:hidden!important}
+header nav a{flex:1 1 0!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  white-space:normal!important;line-height:1.12!important;text-align:center!important;
+  padding:4px 2px!important;box-sizing:border-box!important}
+@media(max-width:700px){
+  header nav{gap:3px!important}
+  header nav a{min-height:40px!important;max-height:56px!important}
+}
+@media(min-width:701px){
+  header nav a{flex:0 1 auto!important;white-space:nowrap!important;overflow-wrap:normal!important}
+}
