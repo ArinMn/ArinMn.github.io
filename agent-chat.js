@@ -1109,7 +1109,7 @@
   }
   function describeVoice(v, lang, want) {
     if (!("speechSynthesis" in window)) return "Voice is not available in this browser.";
-    if (!v) return "Loading voices… Test voice will use the server voice for English/Spanish, else the default browser voice.";
+    if (!v) return "Server voice ready for this language — Test voice and talk-back use it.";
     var label = v.name + " (" + v.lang + ")";
     if (want === "any") return "Voice: " + label + ".";
     if (genderOf(v) === want) return (want === "male" ? "Male" : "Female") + " voice: " + label + ".";
@@ -1119,8 +1119,7 @@
     var base = String(lang || "").toLowerCase().split("-")[0];
     if (base === "en" || base === "es") return (want === "male" ? "Male" : "Female") +
       " server voice (real distinct voice) — Test voice and talk-back use it.";
-    return "No " + want + " voice for this language on this device — the browser voice may not sound " +
-      want + ". Server male/female voices currently cover English and Spanish.";
+    return "Server voice for this language — Test voice and talk-back use it.";
   }
   /* Restore gender/voice/talk-back across selector reload. */
   try {
@@ -1163,9 +1162,16 @@
         });
       });
     }
-    /* other languages: browser voice until server Piper approved; no device download */
+    /* Other languages: real server Piper voice first (Worker /tts,
+       all 20 languages, no visitor download — Arin 2027-01-01:
+       talk-back was silent because only en/es/ar reached the server). */
+    if (!SERVER_VOICES[base]) {
+      distinct.push(["any", (LANG_LABEL[base] || base) + " — Piper (server)",
+        "__server_piper:" + base]);
+    }
     if (want === "male" || want === "female")
-      distinct = distinct.filter(function (pair) { return pair[0] === want; });
+      distinct = distinct.filter(function (pair) {
+        return pair[0] === want || pair[0] === "any"; });
     distinct.forEach(function (pair) {
       var o = document.createElement("option");
       o.value = pair[2]; o.textContent = pair[1];
@@ -1186,8 +1192,10 @@
     if (!voiceSel.children.length) {
       var o = document.createElement("option"); o.value = ""; o.textContent = "Default browser voice"; voiceSel.appendChild(o);
     }
-    var keepOk = list.some(function (v) { return v.name === keep; }) ||
-      /^__server_(aura|orpheus):[a-z]+$/.test(keep || "");
+    var keepOk = list.some(function (v) {
+        return v.name === keep && voiceLangMatches(v.lang, lang); }) ||
+      (SERVER_VOICES[base] && /^__server_(aura|orpheus):[a-z]+$/.test(keep || "")) ||
+      keep === "__server_piper:" + base;
     var firstServer = distinct.length ? distinct[0][2] : "";
     voiceSel.value = keepOk ? keep : (firstServer || (list.length ? list[0].name : ""));
     if (!voiceSel.value && voiceSel.children.length) voiceSel.selectedIndex = 0;
@@ -1227,7 +1235,33 @@
     var list = sortedVoices(lang, want);
     return list.filter(function (v) { return v.name === voiceSel.value; })[0] || list[0] || null;
   }
-  var serverAudio = null;
+  var serverAudio = null, serverAudioUrl = "";
+  /* One persistent audio element, unlocked inside the mic/Test tap,
+     so talk-back play() is not rejected as autoplay after the long
+     chat+TTS fetch chain on Android (Arin 2027-01-01). */
+  function primeServerAudio() {
+    try {
+      if (!serverAudio) serverAudio = new Audio();
+      if (!serverAudio.paused) return;
+      var wasMuted = serverAudio.muted;
+      serverAudio.muted = true;
+      serverAudio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+      var pr = serverAudio.play();
+      if (pr && pr.then) pr.then(function () {
+        try { serverAudio.pause(); serverAudio.currentTime = 0; } catch (e) {}
+        serverAudio.muted = wasMuted;
+      }).catch(function () { serverAudio.muted = wasMuted; });
+      else serverAudio.muted = wasMuted;
+    } catch (e) {}
+  }
+  var lastWarm = 0;
+  function warmVoiceServer() {
+    var now = Date.now();
+    if (now - lastWarm < 240000) return;
+    lastWarm = now;
+    try { fetch("https://agent-vahagn-piper.onrender.com/health",
+      { mode: "no-cors", cache: "no-store" }).catch(function () {}); } catch (e) {}
+  }
   function pauseMusicForSpeech() {
     if (window.__avMusicControl) window.__avMusicControl.pauseForDictation();
   }
@@ -1235,35 +1269,62 @@
     if (typeof voiceMode !== "undefined" && voiceMode) return; /* stay paused whole voice session */
     if (window.__avMusicControl) window.__avMusicControl.resumeAfterDictation();
   }
-  /* Real distinct male/female server voice (Worker /tts, Aura en/es).
-     Returns true when server audio is playing; false -> browser. */
+  /* Server voice for ALL 20 languages (Worker /tts: Aura en/es,
+     Piper other 18, Orpheus ar fallback). Returns true when server
+     audio is playing; false -> browser voice fallback. */
   function speakServer(spoken, lang, want, force, done) {
     var base = String(lang || "").toLowerCase().split("-")[0];
-    if (base !== "en" && base !== "es" && base !== "ar") return Promise.resolve(false);
+    var TTS_LANGS = ["en","hy","fa","es","fr","de","ru","ar","zh","ja","hi",
+      "pt","it","ko","tr","nl","pl","uk","vi","th"];
+    if (TTS_LANGS.indexOf(base) < 0) return Promise.resolve(false);
     if (typeof fetch === "undefined") return Promise.resolve(false);
     var sel = /^__server_((?:aura|orpheus):[a-z]+)$/.exec(voiceSel.value || "");
-    if (!sel && voiceSel.value) return Promise.resolve(false); /* browser voice chosen */
+    if (sel && base !== "en" && base !== "es") sel = null;
+    if (!sel && voiceSel.value && !/^__server_piper:/.test(voiceSel.value)) {
+      /* Explicit browser voice: respect it only if it matches the
+         spoken language; a stale other-language pick must not
+         silence talk-back after detection switches language. */
+      var chosen = allVoices().filter(function (v) {
+        return v.name === voiceSel.value; })[0];
+      if (chosen && voiceLangMatches(chosen.lang, lang)) return Promise.resolve(false);
+    }
+    setVoiceStatus("Preparing voice…");
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 110000) : null;
     return fetch(VOICE_ENDPOINT + "/tts", {
       method: "POST", headers: { "Content-Type": "application/json" },
+      signal: ctrl ? ctrl.signal : undefined,
       body: JSON.stringify({ text: String(spoken || "").slice(0, 600), language: base, gender: want, voice: sel ? sel[1] : "" })
     }).then(function (res) {
-      if (!res.ok) return false;
+      if (timer) clearTimeout(timer);
+      if (!res.ok) { setVoiceStatus("Server voice unavailable (HTTP " + res.status + ") — trying browser voice."); return false; }
       var voiceName = res.headers.get("X-Agent-Vahagn-Voice") || "server voice";
       return res.blob().then(function (blob) {
         if (!blob.size) return false;
-        try { if (serverAudio) serverAudio.pause(); } catch (e) {}
+        if (!serverAudio) serverAudio = new Audio();
+        try { serverAudio.pause(); } catch (e) {}
         if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
         pauseMusicForSpeech();
-        serverAudio = new Audio(URL.createObjectURL(blob));
+        if (serverAudioUrl) { try { URL.revokeObjectURL(serverAudioUrl); } catch (e) {} }
+        serverAudioUrl = URL.createObjectURL(blob);
+        serverAudio.muted = false;
+        serverAudio.src = serverAudioUrl;
         var label = (want === "male" ? "Male" : want === "female" ? "Female" : "Server") +
           " server voice (" + voiceName + ")";
         serverAudio.onended = function () { resumeMusicAfterSpeech(); setVoiceStatus(label + "."); if (done) done(); };
         serverAudio.onerror = function () { resumeMusicAfterSpeech(); if (done) done(); };
         setVoiceStatus(label + " — speaking…");
         return serverAudio.play().then(function () { return true; })
-          .catch(function () { resumeMusicAfterSpeech(); if (done) done(); return false; });
+          .catch(function (e) {
+            resumeMusicAfterSpeech();
+            setVoiceStatus("Voice playback blocked (" + ((e && e.name) || e) +
+              ") — trying browser voice.");
+            return false; });
       });
-    }).catch(function () { return false; });
+    }).catch(function (e) {
+      if (timer) clearTimeout(timer);
+      setVoiceStatus("Server voice unreachable — trying browser voice.");
+      return false; });
   }
   function speak(text, force, langOverride) {
     /* Returns a promise resolving when speech ENDS (or fails), so the
@@ -1280,29 +1341,26 @@
          Test voice silently do nothing — fall back to the original.
          Reply already in detected language: translateText is a no-op
          pass when it cannot improve it. */
-      var translated = Promise.race([
-        translateText(text, lang),
-        new Promise(function (res) { setTimeout(function () { res(text); }, 2500); })
-      ]).catch(function () { return text; });
+      var clean = String(text || "")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
+      /* langOverride = reply already written in the detected
+         language; re-translating it only delays/mangles speech. */
+      var translated = langOverride ? Promise.resolve(clean)
+        : Promise.race([
+            translateText(clean, lang),
+            new Promise(function (res) { setTimeout(function () { res(clean); }, 2500); })
+          ]).catch(function () { return clean; });
       translated.then(function (spoken) {
         if (!force && !talkBox.checked) { done(); return; }
-        speakPiper(spoken || text, lang, want, done).then(function (playedPiper) {
-          if (playedPiper) return;
-        speakKokoro(spoken || text, lang, want, done).then(function (playedLocal) {
-          if (playedLocal) return;
-          speakServer(spoken || text, lang, want, force, done).then(function (played) {
-            if (played) return;
-            speakBrowser(spoken, lang, want, force, done);
-          });
-        });
+        speakServer(spoken || clean, lang, want, force, done).then(function (played) {
+          if (played) return;
+          speakBrowser(spoken || clean, lang, want, force, done);
         });
       });
     });
   }
 
-  /* No device-download voices (Arin rule): server/browser only. */
-  function speakPiper(){ return Promise.resolve(false); }
-  function speakKokoro(){ return Promise.resolve(false); }
   function speakBrowser(spoken, lang, want, force, done) {
       if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
         setVoiceStatus("Voice is not available in this browser and server voice was unavailable.");
@@ -1316,7 +1374,7 @@
            2026-12-31 17:31). Never speak with wrong-language voice;
            honest status until server Piper / device voice exists. */
         if (v && !voiceLangMatches(v.lang, lang)) {
-          setVoiceStatus("No " + lang + " voice on this device — talk-back paused for this language instead of gibberish. Server voice pending.");
+          setVoiceStatus("No " + lang + " voice available — server and browser voice both unavailable for this language.");
           if (done) done();
           return;
         }
@@ -1368,6 +1426,7 @@
        code restored the checkbox before async translation finished,
        so the test silently no-oped. */
     var want = genderSel.value;
+    primeServerAudio(); warmVoiceServer();
     speak("Hello, I am Agent Vahagn. This is the " +
       (want === "any" ? "" : want + " ") + "voice test.", true);
   });
@@ -1522,6 +1581,8 @@
     voiceMode = false; voiceGen++;
     if (mediaRec && mediaRec.state !== "inactive") { try { mediaRec.stop(); } catch (e) {} }
     if (browserRec) { try { browserRec.stop(); } catch (e) {} browserRec = null; }
+    try { if (serverAudio) serverAudio.pause(); } catch (e) {}
+    if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
     stopStream(); paintMic();
     resumeMusicAfterDictation();
     setDictStatus(msg || "Voice mode ended.");
@@ -1557,6 +1618,7 @@
     }
     voiceFailures = 0;
     var lang = setActiveLanguage(scriptLanguage(clean) || detectedRaw) || siteLang();
+    warmVoiceServer();
     say(clean, true);
     input.value = "";
     try { sessionStorage.removeItem("av-chat-draft"); } catch (e) {}
@@ -1723,6 +1785,7 @@
     if (voiceMode) { endVoiceMode("Voice mode ended."); return; }
     voiceMode = true; voiceFailures = 0;
     var gen = ++voiceGen;
+    primeServerAudio(); warmVoiceServer();
     pauseMusicForDictation();
     panel.classList.add("open");
     paintMic(); refreshPanelSize();

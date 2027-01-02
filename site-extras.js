@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101settings2").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101voice1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -33,7 +33,7 @@
   langMenu.style.cssText = "position:fixed;top:118px;right:14px;left:auto;z-index:2147483001;display:none;flex-direction:row;flex-wrap:wrap;gap:4px;background:linear-gradient(180deg,#1c2f63,#0a1433);border:2px solid rgba(232,185,62,.9);border-radius:20px;padding:10px;box-shadow:0 0 18px rgba(47,216,232,.35),0 14px 36px rgba(0,0,0,.7);width:min(300px,86vw)";
   LANGS.forEach(function (o) {
     var b = document.createElement("button");
-    b.type = "button"; b.textContent = o[1];
+    b.type = "button"; b.textContent = o[1]; b.dataset.lang = o[0];
     b.style.cssText = "background:" + (o[0] === saved ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.07)") + ";color:#ffffff;-webkit-text-fill-color:#ffffff;border:1px solid rgba(232,185,62,.55);border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;flex:1 1 42%";
     b.addEventListener("mouseenter", function () {
       if (o[0] !== saved) { b.style.color = "#2fd8e8"; b.style.webkitTextFillColor = "#2fd8e8"; }
@@ -71,43 +71,96 @@
      Google translate endpoint and replace in place. */
   try{Object.keys(localStorage).forEach(function(k){if(/^tr-cache[^-]/.test(k)||/^tr-cache[12]-/.test(k))localStorage.removeItem(k);});}catch(e){}
   function stripMarkers(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){var n=w.currentNode;if(/\[\[+\s*\d+\s*\]+/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\[\[+\s*\d+\s*\]+\]?/g," ").replace(/\s+/g," ");}document.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(function(el){["title","aria-label","placeholder","alt"].forEach(function(a){var v=el.getAttribute(a);if(v&&/\[\[+\s*\d+\s*\]+/.test(v))el.setAttribute(a,v.replace(/\[\[+\s*\d+\s*\]+\]?/g," ").trim());});});}
-  var trSeen = new WeakMap(), trBusy = false, trPending = false;
-  function applyLang(l) {
-    if (!l || l === "en") return;
-    if (trBusy) { trPending = true; return; }
-    trBusy = true;
-    var items = []; /* {get,set,src} text nodes + attributes */
-    function skipEl(el) {
-      return !el || /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(el.tagName) ||
-        el.closest("#lang-menu,#google_translate_element,.av-msg,.av-log,[data-no-translate]");
+  var trSeen = new WeakMap(), trBusy = false, trPendingLang = null, trGen = 0;
+  /* Original English text/attributes/title, so switching language
+     mid-session (spoken-language detection, Arin 2027-01-01) always
+     translates FROM the original, never from a translation, and
+     English restores exactly. Top tabs included. */
+  var trOriginals = new WeakMap(), trApplied = new WeakMap();
+  var trAttrOriginals = new WeakMap(), trAttrApplied = new WeakMap();
+  var trTitleOriginal = null;
+  function trSkipEl(el) {
+    return !el || /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(el.tagName) ||
+      el.closest("#lang-menu,#google_translate_element,.av-msg,.av-log,[data-no-translate]");
+  }
+  function restoreOriginals() {
+    trGen++;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      var n = w.currentNode, orig = trOriginals.get(n);
+      if (orig != null && n.nodeValue !== orig) n.nodeValue = orig;
+      trSeen.delete(n); trApplied.delete(n);
     }
+    document.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(function (el) {
+      var origs = trAttrOriginals.get(el); if (!origs) return;
+      Object.keys(origs).forEach(function (a) { el.setAttribute(a, origs[a]); });
+      trAttrApplied.delete(el);
+      if (el.dataset) delete el.dataset.trSeen;
+    });
+    if (trTitleOriginal != null) document.title = trTitleOriginal;
+    trSeen.delete(document);
+  }
+  function applyLang(l) {
+    if (!l) return;
+    if (l === "en") { restoreOriginals(); return; }
+    if (trBusy) { trPendingLang = l; return; }
+    trBusy = true;
+    var gen = ++trGen;
+    var items = []; /* {get,set,src} text nodes + attributes */
+    function skipEl(el) { return trSkipEl(el); }
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
-        if (!n.nodeValue || !/[A-Za-z]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (!trOriginals.has(n) && !/[A-Za-z]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
         return skipEl(n.parentElement) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
       }
     });
     while (walker.nextNode()) (function (n) {
+      var orig = trOriginals.get(n), applied = trApplied.get(n);
+      if (orig != null && applied != null && n.nodeValue !== applied &&
+          /[A-Za-z]/.test(n.nodeValue) && n.nodeValue.trim() !== orig.trim()) {
+        orig = n.nodeValue; trOriginals.set(n, orig); trSeen.delete(n);
+      }
+      if (orig == null) { orig = n.nodeValue; trOriginals.set(n, orig); }
       if (trSeen.get(n) === l) return;
-      var src = n.nodeValue.trim();
+      var src = orig.trim();
       if (!src || /^[\w.+-]+@[\w.-]+$/.test(src) || /^https?:/.test(src)) return;
+      var at = orig.indexOf(src);
+      var lead = orig.slice(0, at), trail = orig.slice(at + src.length);
       items.push({ src: src, set: function (dst) {
-        n.nodeValue = n.nodeValue.replace(src, dst); trSeen.set(n, l); } });
+        n.nodeValue = lead + dst + trail;
+        trSeen.set(n, l); trApplied.set(n, n.nodeValue); } });
     })(walker.currentNode);
     document.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(function (el) {
       if (skipEl(el)) return;
       ["title","aria-label","placeholder","alt"].forEach(function (a) {
-        var src = (el.getAttribute(a) || "").trim();
-        if (!src || !/[A-Za-z]/.test(src)) return;
+        var cur = el.getAttribute(a) || "";
+        var origs = trAttrOriginals.get(el) || {};
+        var applieds = trAttrApplied.get(el) || {};
+        if (origs[a] != null && applieds[a] != null && cur !== applieds[a] &&
+            /[A-Za-z]/.test(cur) && cur.trim() !== origs[a].trim()) {
+          origs[a] = cur; delete applieds[a];
+          trAttrOriginals.set(el, origs); trAttrApplied.set(el, applieds);
+          if (el.dataset) delete el.dataset.trSeen;
+        }
+        if (origs[a] == null) {
+          if (!cur.trim() || !/[A-Za-z]/.test(cur)) return;
+          origs[a] = cur; trAttrOriginals.set(el, origs);
+        }
+        var src = origs[a].trim();
+        if (!src) return;
         var key = a + ":" + src;
         if (el.dataset && el.dataset.trSeen === l + "|" + key) return;
         items.push({ src: src, set: function (dst) {
           el.setAttribute(a, dst);
+          var ap = trAttrApplied.get(el) || {}; ap[a] = dst; trAttrApplied.set(el, ap);
           if (el.dataset) el.dataset.trSeen = l + "|" + key; } });
       });
     });
-    if (document.title && /[A-Za-z]/.test(document.title) && trSeen.get(document) !== l) {
-      var tsrc = document.title.trim();
+    if (trTitleOriginal == null && document.title && /[A-Za-z]/.test(document.title))
+      trTitleOriginal = document.title;
+    if (trTitleOriginal && trSeen.get(document) !== l) {
+      var tsrc = trTitleOriginal.trim();
       items.push({ src: tsrc, set: function (dst) { document.title = dst; trSeen.set(document, l); } });
     }
     var cache = {};
@@ -125,9 +178,12 @@
     function done() {
       try { localStorage.setItem("tr-cache4-" + l, JSON.stringify(cache)); } catch (e) {}
       stripMarkers(); trBusy = false;
-      if (trPending) { trPending = false; applyLang(l); }
+      var pending = trPendingLang; trPendingLang = null;
+      if (pending && pending !== l) applyLang(pending);
+      else if (pending === l && gen !== trGen) applyLang(l);
     }
     function applyBatch(srcs, dsts) {
+      if (gen !== trGen || saved !== l) return; /* language changed mid-batch */
       srcs.forEach(function (src, i) {
         var dst = brandify(cleanDst(dsts[i] || ""));
         if (dst && dst !== src) { cache[src] = dst; bySrc[src].forEach(function (it) { it.set(dst); }); }
@@ -153,6 +209,7 @@
       });
     }
     function batch() {
+      if (gen !== trGen || saved !== l) { done(); return; }
       if (idx >= uniq.length) { done(); return; }
       var srcs = uniq.slice(idx, idx + 20); idx += 20;
       var marked = srcs.map(function (s, i) { return "[[[" + i + "]]] " + s.replace(/\n/g, " "); }).join("\n");
@@ -184,33 +241,39 @@
        saved language applies on load. */
     location.reload();
   }
-  /* Auto-detected voice language (Arin 2026-12-31): update selector,
-     storage and direction WITHOUT reload — a reload would kill the
-     hands-free voice loop. Page text keeps its current translation
-     until next load; chat UI/voice/RTL switch immediately. Manual
-     selector choice still reloads via chooseLang and overrides. */
+  /* Auto-detected voice language: update selector, storage and
+     direction WITHOUT reload — a reload would kill the hands-free
+     voice loop — and translate the page INCLUDING top tabs right
+     now from preserved English originals (Arin 2027-01-01: tabs
+     stayed English after spoken detection). Manual selector choice
+     still reloads via chooseLang and overrides. */
   window.__avSetSiteLang = function (code) {
     var ok = LANGS.some(function (o) { return o[0] === code; });
-    if (!ok || code === saved) return saved;
+    if (!ok) return saved;
     saved = code;
     sel.textContent = langName(code) + " \u25be";
+    langMenu.querySelectorAll("button[data-lang]").forEach(function (b) {
+      b.style.background = (b.dataset.lang === code)
+        ? "linear-gradient(90deg,#f0b93e,#2fd8e8)" : "rgba(255,255,255,.07)";
+    });
     try { localStorage.setItem("site-lang", code); } catch (e) {}
     document.cookie = "googtrans=/en/" + code + ";path=/";
     applyDir(code);
     document.documentElement.lang = code;
+    applyLang(code);
     return saved;
   };
-  if (saved !== "en") {
-    setTimeout(function () { applyLang(saved); }, 300);
-    /* Dynamic/late text (chat/share/music/T/B built after load):
-       observe and translate new nodes, debounced. */
-    var trTimer = null;
-    new MutationObserver(function () {
-      clearTimeout(trTimer);
-      trTimer = setTimeout(function () { stripMarkers(); applyLang(saved); }, 600);
-    }).observe(document.body, { childList: true, subtree: true,
-      attributes: true, attributeFilter: ["title","aria-label","placeholder","alt"] });
-  }
+  if (saved !== "en") setTimeout(function () { applyLang(saved); }, 300);
+  /* Dynamic/late text (chat/share/music/T/B built after load):
+     observe ALWAYS — starting in English then detecting a spoken
+     language must still translate late nodes (Arin 2027-01-01). */
+  var trTimer = null;
+  new MutationObserver(function () {
+    if (saved === "en") return;
+    clearTimeout(trTimer);
+    trTimer = setTimeout(function () { stripMarkers(); applyLang(saved); }, 600);
+  }).observe(document.body, { childList: true, subtree: true,
+    attributes: true, attributeFilter: ["title","aria-label","placeholder","alt"] });
   var gs = document.createElement("script");
   gs.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
   document.body.appendChild(gs);
@@ -732,4 +795,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101settings2";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101voice1";s.defer=true;document.body.appendChild(s);})();
