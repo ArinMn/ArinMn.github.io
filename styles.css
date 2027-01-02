@@ -1464,3 +1464,11 @@ main [tabindex],header a,header button,header nav,footer a,footer button,
 footer p,footer span{pointer-events:auto!important}
 #dog-hover-grid{z-index:1!important}
 .dog-hover-tile{pointer-events:auto!important}
+
+/* Share minimal width (Arin 2027-01-01): fit-content, panel hugs
+   longest FULL label exactly, no fixed empty right space. */
+#av-share-panel.av-open{width:max-content!important;max-width:calc(100vw - 12px)!important;padding:4px!important;gap:3px!important}
+#av-share-panel .av-share-scrollarea{gap:3px!important;padding-right:0!important;scrollbar-width:thin!important}
+#av-share-panel .av-share-scrollarea::-webkit-scrollbar{width:6px!important}
+#av-share-panel a,#av-share-panel button{padding:5px 7px!important;font-size:12px!important;white-space:nowrap!important}
+#av-share-panel .av-offline-note{display:none!important}
