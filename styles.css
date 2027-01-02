@@ -1395,3 +1395,14 @@ body.av-panel-open #font-size-control{right:122px!important}
 @media(max-width:420px){
   #av-share-panel.av-open{width:min(248px,calc(100vw - 16px))!important}
 }
+
+/* Stable share scroll (Arin 2027-01-01): fixed panel height, instant
+   non-anchored scrolling, no hover repaint tricks — TV More click
+   must move the list once and stay still. */
+#av-share-panel.av-open{height:min(400px,calc(100dvh - 84px))!important}
+#av-share-panel .av-share-scrollarea{scroll-behavior:auto!important;
+  overflow-anchor:none!important;overscroll-behavior:contain!important}
+#av-share-panel .av-share-scroll{scroll-behavior:auto!important}
+#av-share-panel .av-share-scroll:hover,#av-share-panel .av-share-scroll:focus{
+  background:linear-gradient(180deg,#2a4488,#16265c)!important;color:#ffd97a!important;
+  -webkit-text-fill-color:#ffd97a!important}

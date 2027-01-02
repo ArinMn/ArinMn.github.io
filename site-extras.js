@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101sharescroll1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101sharescroll2").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -779,43 +779,64 @@
      hover-hold; wheel and D-pad focus scroll too. On wide/TV screens
      styles.css lays the panel out in two columns so it fits with
      no scrolling at all. */
+  /* Stable TV scroll (Arin 2027-01-01): click ONLY, one step per
+     click. The old hover-hold intervals (mouseenter + pointerenter
+     both firing, timers leaking) plus focus scrollIntoView made
+     the menu flicker up/down continuously on the TV browser. */
+  var scrollBtns = [];
+  function paintScrollBtns() {
+    var max = Math.max(0, scrollArea.scrollHeight - scrollArea.clientHeight);
+    scrollBtns.forEach(function (o) {
+      var off = o.dir < 0 ? scrollArea.scrollTop <= 1
+                          : scrollArea.scrollTop >= max - 1;
+      o.b.setAttribute("aria-disabled", off ? "true" : "false");
+      o.b.style.setProperty("opacity", off ? ".45" : "1", "important");
+    });
+  }
   function makeScrollBtn(dir, label) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "av-share-scroll";
     b.textContent = label;
     b.setAttribute("aria-label", dir < 0 ? "Scroll share menu up" : "Scroll share menu down");
-    var timer = null;
-    function step() { scrollArea.scrollTop += dir * 72; }
-    b.addEventListener("click", function (e) { e.preventDefault(); step(); });
-    b.addEventListener("mouseenter", function () {
-      step(); timer = setInterval(step, 220);
+    scrollBtns.push({ b: b, dir: dir });
+    /* No focus on pointer press: focusing scrolled the page/panel
+       (smooth scrollIntoView) and fought the list on TV. */
+    ["pointerdown", "mousedown"].forEach(function (ev) {
+      b.addEventListener(ev, function (e) { e.preventDefault(); });
     });
-    b.addEventListener("mouseleave", function () {
-      if (timer) { clearInterval(timer); timer = null; }
-    });
-    b.addEventListener("pointerenter", function () {
-      if (!timer) { step(); timer = setInterval(step, 220); }
-    });
-    b.addEventListener("pointerleave", function () {
-      if (timer) { clearInterval(timer); timer = null; }
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var page = Math.max(120, Math.floor(scrollArea.clientHeight * 0.75));
+      var max = Math.max(0, scrollArea.scrollHeight - scrollArea.clientHeight);
+      var next = scrollArea.scrollTop + dir * page;
+      scrollArea.scrollTop = Math.max(0, Math.min(max, next));
+      paintScrollBtns();
     });
     return b;
   }
+  scrollArea.addEventListener("scroll", paintScrollBtns);
   panel.addEventListener("wheel", function (e) {
     scrollArea.scrollTop += (e.deltaY || 0);
     e.preventDefault();
   }, { passive: false });
   panel.addEventListener("focusin", function (e) {
-    if (e.target && e.target.scrollIntoView) {
-      try { e.target.scrollIntoView({ block: "nearest" }); } catch (err) {}
-    }
+    /* Never scrollIntoView the More bars (outside the list): that
+       smooth-scrolled the whole page up/down on TV. List items
+       only, instant, inside the scroll area. */
+    var t = e.target;
+    if (!t || !scrollArea.contains(t)) return;
+    var top = t.offsetTop, bottom = top + t.offsetHeight;
+    if (top < scrollArea.scrollTop) scrollArea.scrollTop = top;
+    else if (bottom > scrollArea.scrollTop + scrollArea.clientHeight)
+      scrollArea.scrollTop = bottom - scrollArea.clientHeight;
   });
-  /* TV mouse scroll: hover-hold / click the fixed \u25b2 \u25bc bars,
+  /* TV mouse scroll: click the fixed \u25b2 \u25bc bars,
      drag the list, wheel, or D-pad focus. Bars are fixed header/
      footer (not sticky) so TV repaint does not flicker/duplicate. */
   panel.appendChild(makeScrollBtn(-1, "\u25b2 More"));
   panel.appendChild(scrollArea);
   panel.appendChild(makeScrollBtn(1, "\u25bc More"));
+  paintScrollBtns();
   (function () {
     var dragY = null, dragTop = 0, dragged = false;
     scrollArea.addEventListener("pointerdown", function (e) {
@@ -1128,4 +1149,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101sharescroll1";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101sharescroll2";s.defer=true;document.body.appendChild(s);})();
