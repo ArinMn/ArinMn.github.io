@@ -1263,6 +1263,23 @@
     try { fetch("https://agent-vahagn-piper.onrender.com/health",
       { mode: "no-cors", cache: "no-store" }).catch(function () {}); } catch (e) {}
   }
+  /* Preload the Piper voice for the current language in parallel
+     with listening, so the first talk-back does not wait 7-14s for
+     the voice model to load/switch on the free server. */
+  var lastTtsWarm = 0, lastTtsWarmLang = "";
+  function warmTtsVoice() {
+    var lang = String(siteLang() || "en").toLowerCase().split("-")[0];
+    if (lang === "en" || lang === "es") return; /* Aura is already fast */
+    var now = Date.now();
+    if (lang === lastTtsWarmLang && now - lastTtsWarm < 240000) return;
+    lastTtsWarm = now; lastTtsWarmLang = lang;
+    try {
+      fetch(VOICE_ENDPOINT + "/tts", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: ".", language: lang }) })
+        .then(function (r) { return r.arrayBuffer(); }).catch(function () {});
+    } catch (e) {}
+  }
   function pauseMusicForSpeech() {
     if (window.__avMusicControl) window.__avMusicControl.pauseForDictation();
   }
@@ -1530,9 +1547,34 @@
     if (voiceMode) return; /* endVoiceMode clears voiceMode first, then resumes */
     if (window.__avMusicControl) window.__avMusicControl.resumeAfterDictation();
   }
+  /* Persistent mic stream + AudioContext for the whole voice session
+     (Arin 2027-01-01: answer took 3-4 repeats). Root cause: a NEW
+     AudioContext was created per turn inside the getUserMedia promise,
+     outside any user gesture — on Android it starts "suspended", the
+     analyser reads flat silence (rms=0), speech is never detected, and
+     every turn recorded the full 20s no-speech window before STT even
+     started. Repeats during those 20s landed in the same recording;
+     only the first question got answered. Fix: create/resume the
+     context inside the 🎤 tap, keep stream+analyser alive across
+     turns, and only restart the MediaRecorder per turn. */
+  var voiceStream = null, voiceCtx = null, voiceAnalyser = null;
+  function ensureVoiceCtx() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!voiceCtx || voiceCtx.state === "closed") voiceCtx = new AC();
+      if (voiceCtx.state === "suspended" && voiceCtx.resume) voiceCtx.resume();
+      return voiceCtx;
+    } catch (e) { return null; }
+  }
   function stopStream() {
+    /* Per-turn stop: timer only. The mic stream stays open for the
+       next turn (no getUserMedia latency, no clipped first words). */
     if (mediaTimer) { clearTimeout(mediaTimer); mediaTimer = null; }
-    if (mediaStream) { mediaStream.getTracks().forEach(function (t) { t.stop(); }); mediaStream = null; }
+  }
+  function releaseVoiceStream() {
+    if (voiceStream) { voiceStream.getTracks().forEach(function (t) { t.stop(); }); voiceStream = null; }
+    mediaStream = null; voiceAnalyser = null;
   }
   /* ---- Auto-language hands-free voice (Arin 2026-12-31) ----
      Press 🎤 once: listen in ANY language (Whisper auto-detect, no
@@ -1584,7 +1626,7 @@
     if (browserRec) { try { browserRec.stop(); } catch (e) {} browserRec = null; }
     try { if (serverAudio) serverAudio.pause(); } catch (e) {}
     if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
-    stopStream(); paintMic();
+    stopStream(); releaseVoiceStream(); paintMic();
     resumeMusicAfterDictation();
     setDictStatus(msg || "Voice mode ended.");
   }
@@ -1713,18 +1755,24 @@
       onVoiceError("Dictation could not start: " + (e && e.message ? e.message : e), gen, true);
     }
   }
+  var LISTEN_MSG = "Listening — speak any language. I answer out loud, then keep listening. Tap ⏹ to end.";
   function listenOnce(gen) {
     if (!voiceMode || gen !== voiceGen || voiceTurnActive) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
         typeof MediaRecorder === "undefined") {
       startBrowserVoice(gen); return;
     }
-    setDictStatus("Listening — speak any language… tap ⏹ to end.");
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } }).then(function (stream) {
+    ensureVoiceCtx();
+    var haveStream = voiceStream && voiceStream.getAudioTracks().some(function (t) { return t.readyState === "live"; });
+    if (!haveStream) setDictStatus("Starting microphone…");
+    var streamP = haveStream ? Promise.resolve(voiceStream)
+      : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    streamP.then(function (stream) {
       if (!voiceMode || gen !== voiceGen) {
-        stream.getTracks().forEach(function (t) { t.stop(); }); return;
+        if (stream !== voiceStream) stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
       }
-      mediaStream = stream; mediaChunks = [];
+      voiceStream = stream; mediaStream = stream; mediaChunks = [];
       var mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
         .filter(function (m) { return !MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(m); })[0] || "";
       try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); }
@@ -1742,43 +1790,61 @@
         if (!blob.size) { onVoiceTranscript("", "", gen); return; }
         transcribeBlob(blob, usedMime, gen);
       };
-      mediaRec.start();
-      setDictStatus("Listening — speak any language… tap ⏹ to end.");
-      /* Silence / end-of-speech: RMS level via AnalyserNode. Speech
-         above threshold, then ~1.6s quiet ends the turn. No speech
-         in 15s ends the turn (loop retries, then stops). 60s cap. */
-      var startedAt = Date.now(), speechAt = 0, quietSince = 0;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      var actx = null, analyser = null;
-      try {
-        actx = new AC(); if (actx.resume) actx.resume();
-        var srcNode = actx.createMediaStreamSource(stream);
-        analyser = actx.createAnalyser(); analyser.fftSize = 2048;
-        srcNode.connect(analyser);
-      } catch (e) { analyser = null; }
+      /* Analyser on the persistent, gesture-resumed context. */
+      var analyser = voiceAnalyser;
+      if (!analyser) {
+        try {
+          var actx = ensureVoiceCtx();
+          if (actx) {
+            var srcNode = actx.createMediaStreamSource(stream);
+            analyser = actx.createAnalyser(); analyser.fftSize = 2048;
+            srcNode.connect(analyser);
+            voiceAnalyser = analyser;
+          }
+        } catch (e) { analyser = null; }
+      }
+      mediaRec.start(250);
+      setDictStatus(LISTEN_MSG);
+      /* End-of-speech: adaptive RMS threshold. Speech, then ~0.9s
+         quiet ends the turn. No speech in 12s ends the turn (loop
+         retries, then stops). 30s hard cap. Flat analyser (rms
+         exactly 0, suspended context) caps the turn at 10s instead
+         of silently recording the full window. */
+      var startedAt = Date.now(), speechAt = 0, loudTicks = 0;
+      var floor = 0.004, flatSince = 0;
       var levelData = analyser ? new Uint8Array(analyser.fftSize) : null;
       var tick = setInterval(function () {
         if (!mediaRec || mediaRec.state === "inactive" || !voiceMode || gen !== voiceGen) {
-          clearInterval(tick);
-          if (actx) { try { actx.close(); } catch (e) {} }
-          return;
+          clearInterval(tick); return;
         }
-        var now = Date.now();
-        if (now - startedAt > 60000) { mediaRec.stop(); return; }
-        if (!analyser) return; /* cap only; user taps ⏹ */
+        var now = Date.now(), elapsed = now - startedAt;
+        if (elapsed > 30000) { mediaRec.stop(); return; }
+        if (!analyser) { if (elapsed > 12000) mediaRec.stop(); return; }
+        if (voiceCtx && voiceCtx.state === "suspended" && voiceCtx.resume) voiceCtx.resume();
         analyser.getByteTimeDomainData(levelData);
         var sum = 0;
         for (var i = 0; i < levelData.length; i++) {
           var v = (levelData[i] - 128) / 128; sum += v * v;
         }
         var rms = Math.sqrt(sum / levelData.length);
-        if (rms > 0.018) { speechAt = now; quietSince = 0; }
-        else if (speechAt && now - speechAt > 1100 && now - startedAt > 1600) { mediaRec.stop(); }
-        else if (!speechAt && now - startedAt > 20000) { mediaRec.stop(); }
-      }, 120);
+        if (rms === 0) {
+          if (!flatSince) flatSince = now;
+          if (now - flatSince > 10000) { mediaRec.stop(); return; }
+        } else flatSince = 0;
+        var threshold = Math.max(0.010, Math.min(0.028, floor * 3));
+        if (rms > threshold) {
+          if (++loudTicks >= 2) speechAt = now;
+        } else {
+          loudTicks = 0;
+          if (rms > 0 && rms < floor) floor = rms;
+          else if (rms > 0) floor = floor * 0.98 + rms * 0.02;
+          if (speechAt && now - speechAt > 900 && elapsed > 1400) { mediaRec.stop(); return; }
+          if (!speechAt && elapsed > 12000) { mediaRec.stop(); return; }
+        }
+      }, 100);
       mediaTimer = setTimeout(function () {
         if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
-      }, 65000);
+      }, 32000);
     }).catch(function (e) {
       var name = (e && e.name) || "";
       var fatal = name === "NotAllowedError" || name === "SecurityError" || name === "NotFoundError";
@@ -1792,7 +1858,10 @@
     if (voiceMode) { endVoiceMode("Voice mode ended."); return; }
     voiceMode = true; voiceFailures = 0;
     var gen = ++voiceGen;
-    primeServerAudio(); warmVoiceServer();
+    /* Inside the tap gesture: resume the persistent AudioContext so
+       the analyser actually reads levels on later turns too. */
+    ensureVoiceCtx();
+    primeServerAudio(); warmVoiceServer(); warmTtsVoice();
     pauseMusicForDictation();
     panel.classList.add("open");
     paintMic(); refreshPanelSize();
