@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101retract1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101tvfix2").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -465,7 +465,15 @@
   paintButtons();
   function ensureAudio() {
     if (audio) return true;
-    audio = new Audio();
+    /* Real <audio autoplay> element in the DOM: several TV browsers
+       honour the autoplay attribute / media-engagement allowlist for
+       element media but block a detached new Audio() (Arin TV). */
+    audio = document.createElement("audio");
+    audio.setAttribute("autoplay", "");
+    audio.setAttribute("playsinline", "");
+    audio.setAttribute("preload", "auto");
+    audio.style.display = "none";
+    document.body.appendChild(audio);
     audio.loop = false;
     audio.volume = savedVol / 100;
     audio.muted = wantMuted;
@@ -496,6 +504,59 @@
     document.addEventListener("pointerdown", soundOn, true);
     document.addEventListener("keydown", soundOn, true);
   }
+  /* TV autoplay deep fix (Arin 2027-01-01): unmuted autoplay is
+     policy-blocked on a fresh page/tab until the viewer interacts —
+     no site can bypass that. What we CAN do: start muted instantly,
+     retry unmuted (TV allowlists / media engagement sometimes allow
+     it seconds later or on return to the tab), and unmute on the
+     FIRST remote click / OK key / any key anywhere, every page.
+     Manual pause/mute and dictation hold always win. */
+  var musicRetryTimer = null, musicRetries = 0;
+  function musicAudible() {
+    return !!(audio && !audio.paused && !audio.muted && Number(vol.value) > 0);
+  }
+  function tryMusicAudible() {
+    if (!audio || dictationHold || wantPaused || wantMuted) return;
+    if (musicAudible()) { stopMusicRetry(); return; }
+    audio.muted = false;
+    audio.volume = Number(vol.value) / 100;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {
+      /* Still blocked: keep it playing muted so unmute is instant. */
+      if (!wantMuted && audio.paused) {
+        audio.muted = true;
+        var p2 = audio.play();
+        if (p2 && p2.catch) p2.catch(function () {});
+      }
+    });
+  }
+  function stopMusicRetry() {
+    if (musicRetryTimer) { clearInterval(musicRetryTimer); musicRetryTimer = null; }
+  }
+  function armMusicRetry() {
+    if (musicRetryTimer) return;
+    musicRetries = 0;
+    musicRetryTimer = setInterval(function () {
+      musicRetries++;
+      if (musicAudible() || wantPaused || wantMuted || musicRetries > 20) {
+        stopMusicRetry(); return;
+      }
+      tryMusicAudible();
+    }, 2000);
+  }
+  ["pointerdown","pointerup","mousedown","mouseup","click","keydown",
+   "keyup","touchstart","touchend","wheel"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (dictationHold || wantPaused || wantMuted) return;
+      if (e.target && e.target.closest && e.target.closest("#av-mic")) return;
+      if (audio && (audio.paused || audio.muted)) tryMusicAudible();
+    }, true);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) tryMusicAudible();
+  });
+  window.addEventListener("pageshow", tryMusicAudible);
+  window.addEventListener("focus", tryMusicAudible);
   function playTrack(num, pos) {
     ensureAudio();
     currentTrack = num;
@@ -526,8 +587,10 @@
         var p2 = audio.play();
         if (p2 && p2.catch) p2.catch(function () {});
         armFirstGestureSound();
+        armMusicRetry();
       }
     });
+    armMusicRetry();
     paintButtons();
     saveMusicState();
   }
@@ -707,6 +770,46 @@
       panel.classList.remove("open"); toggle.setAttribute("aria-expanded", "false");
     }
   }, true);
+  /* TV share scroll (Arin 2027-01-01): TV mouse has no usable wheel
+     over this panel. Sticky More buttons scroll on click AND on
+     hover-hold; wheel and D-pad focus scroll too. On wide/TV screens
+     styles.css lays the panel out in two columns so it fits with
+     no scrolling at all. */
+  function makeScrollBtn(dir, label) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "av-share-scroll";
+    b.textContent = label;
+    b.setAttribute("aria-label", dir < 0 ? "Scroll share menu up" : "Scroll share menu down");
+    var timer = null;
+    function step() { panel.scrollTop += dir * 56; }
+    b.addEventListener("click", function (e) { e.preventDefault(); step(); });
+    b.addEventListener("mouseenter", function () {
+      step(); timer = setInterval(step, 220);
+    });
+    b.addEventListener("mouseleave", function () {
+      if (timer) { clearInterval(timer); timer = null; }
+    });
+    b.addEventListener("pointerenter", function () {
+      if (!timer) { step(); timer = setInterval(step, 220); }
+    });
+    b.addEventListener("pointerleave", function () {
+      if (timer) { clearInterval(timer); timer = null; }
+    });
+    return b;
+  }
+  var scrollUpBtn = makeScrollBtn(-1, "\u25b2 More");
+  var scrollDownBtn = makeScrollBtn(1, "\u25bc More");
+  panel.insertBefore(scrollUpBtn, panel.firstChild);
+  panel.appendChild(scrollDownBtn);
+  panel.addEventListener("wheel", function (e) {
+    panel.scrollTop += (e.deltaY || 0);
+    e.preventDefault();
+  }, { passive: false });
+  panel.addEventListener("focusin", function (e) {
+    if (e.target && e.target.scrollIntoView) {
+      try { e.target.scrollIntoView({ block: "nearest" }); } catch (err) {}
+    }
+  });
   /* Inline !important paint: nuclear see-through rule out-specifies
      stylesheet panel rules, so paint box/pills inline (Arin screenshot). */
   function paint(el, props){ for (var k in props) el.style.setProperty(k, props[k], "important"); }
@@ -721,6 +824,10 @@
       "padding":"8px 13px","background":"rgba(10,20,51,.95)","color":"#ffd97a",
       "-webkit-text-fill-color":"#ffd97a","font-size":"14px","font-weight":"700",
       "text-decoration":"none","opacity":"1","visibility":"visible"});
+  });
+  [scrollUpBtn, scrollDownBtn].forEach(function (b) {
+    paint(b, {"text-align":"center","background":"linear-gradient(180deg,#2a4488,#16265c)",
+      "font-weight":"900"});
   });
   paint(note, {"color":"#b9c6ee","-webkit-text-fill-color":"#b9c6ee","opacity":"1","background":"transparent","border":"0"});
   paint(toggle, {"background":"linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)",
@@ -992,4 +1099,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101retract1";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101tvfix2";s.defer=true;document.body.appendChild(s);})();

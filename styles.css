@@ -1299,3 +1299,29 @@ main .card:hover,main .step:hover,footer:hover *{
 @media (hover:none){
   .logo,.eyebrow,.tag{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
 }
+
+/* TV deep fix (Arin 2027-01-01): dog follows TV pointer, share menu
+   fits/scrolls on TV, music autoplay handled in site-extras.js.
+   Empty areas of main/header/footer pass pointer through to the
+   dog hover-tile grid (anim.js); every real element inside keeps
+   pointer events, so text hover-reveal and links are unchanged. */
+main,header,footer{pointer-events:none!important}
+main *,header *,footer *{pointer-events:auto!important}
+#dog-hover-grid{z-index:0!important}
+#av-share-panel{scrollbar-width:thin!important;scrollbar-color:#e8b34b #0a1433!important}
+#av-share-panel::-webkit-scrollbar{width:8px!important}
+#av-share-panel::-webkit-scrollbar-thumb{background:#e8b34b!important;border-radius:8px!important}
+#av-share-panel::-webkit-scrollbar-track{background:#0a1433!important}
+#av-share-panel .av-share-scroll{position:sticky!important;z-index:2!important;
+  text-align:center!important;background:linear-gradient(180deg,#2a4488,#16265c)!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important;font-weight:900!important}
+#av-share-panel .av-share-scroll:first-child{top:-10px!important}
+#av-share-panel .av-share-scroll:last-child{bottom:-10px!important}
+@media(min-width:900px){
+  /* TV/desktop: two columns, whole share menu visible, no scroll. */
+  #av-share-panel.av-open{display:grid!important;grid-template-columns:1fr 1fr!important;
+    width:min(500px,calc(100vw - 24px))!important;right:-116px!important;
+    max-height:calc(100dvh - 84px)!important}
+  #av-share-panel .av-share-scroll,#av-share-panel .av-offline-note{
+    grid-column:1/-1!important}
+}

@@ -109,6 +109,45 @@
       if (Math.abs(cx - mx) > 4 || Math.abs(cy - my) > 4) onMove(cx, cy);
     } catch (e) {}
   }, 150);
+  /* TV deep fix (Arin 2027-01-01): TV browsers (LG Magic Remote /
+     Samsung pointer) move a system cursor and update CSS :hover,
+     but do NOT dispatch continuous mousemove to the page — click
+     was the only event with coordinates, so the dog jumped only on
+     click. The :hover poll above also failed over the background
+     because the hovered element there is one huge container.
+     Solution: an invisible tile grid behind the content. Wherever
+     the TV pointer rests, either a small UI element or one small
+     tile is hovered; tile mouseenter + the :hover poll both report
+     the tile centre, so the dog follows the pointer with no click.
+     Tiles sit above the background video, below main/header/footer
+     content (styles.css lets empty content areas pass through), and
+     below every control, so nothing clickable is blocked. */
+  (function buildHoverGrid() {
+    if (!document.body) return;
+    var grid = document.createElement("div");
+    grid.id = "dog-hover-grid";
+    grid.setAttribute("aria-hidden", "true");
+    grid.style.cssText = "position:fixed;inset:0;z-index:0;display:grid;" +
+      "grid-template-columns:repeat(24,1fr);grid-template-rows:repeat(14,1fr);" +
+      "overflow:hidden;background:transparent;touch-action:pan-y";
+    for (var i = 0; i < 24 * 14; i++) {
+      var tile = document.createElement("div");
+      tile.className = "dog-hover-tile";
+      tile.style.cssText = "background:transparent";
+      (function (t) {
+        function hit() {
+          var r = t.getBoundingClientRect();
+          if (r.width && r.height) onMove(r.left + r.width / 2, r.top + r.height / 2);
+        }
+        t.addEventListener("mouseenter", hit);
+        t.addEventListener("pointerenter", hit);
+        t.addEventListener("mouseover", hit);
+        t.addEventListener("pointerover", hit);
+      })(tile);
+      grid.appendChild(tile);
+    }
+    document.body.appendChild(grid);
+  })();
   ["touchstart","touchmove"].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
