@@ -274,7 +274,7 @@
     "<button type='button' class='av-topbtn' id='av-new' title='New chat' aria-label='New chat'>＋</button>" +
     "<button type='button' class='av-topbtn' id='av-history-btn' title='Expand chat history' aria-label='Expand or squeeze chat history' aria-pressed='false'>History ⤢</button>" +
     "<button type='button' class='av-topbtn' id='av-settings-btn' title='Settings' aria-label='Settings' aria-expanded='false'>⚙</button>" +
-    "<button type='button' class='av-topbtn' id='av-close' title='Close chat' aria-label='Close chat'>✕</button></header>" +
+    "<button type='button' class='av-topbtn' id='av-close' title='Close chat' aria-label='Close chat' style='background:radial-gradient(circle at 35% 30%,#ff5a5a,#c8102e 70%)!important;color:#fff!important;border:2px solid #7f0d20!important;box-shadow:0 0 8px rgba(200,16,46,.75)!important'>✕</button></header>" +
     "<div id='av-log' aria-live='polite'></div>" +
     "<div id='av-chips' aria-label='Try asking'>" +
     "<button type='button' data-av-prompt='What is Agent Vahagn?'>What is Agent Vahagn?</button>" +
@@ -283,7 +283,7 @@
     "<button type='button' data-av-prompt='Help me code'>Help me code</button></div>" +
     "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
-    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings</div>" +
+    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings <span style='font-size:10px;opacity:.75'>build langlock1</span></div>" +
     "<div class='av-toolbar'><button type='button' id='av-saved-btn'>Saved chats</button><span>✓ on a message = saved on this device</span></div>" +
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
@@ -1612,6 +1612,11 @@
     return code;
   }
   var voiceMode = false, voiceFailures = 0, voiceGen = 0, voiceTurnActive = false;
+  /* Session language lock: selector language at mic start (if not
+     English) or first detected language locks the session; turns
+     transcribe forced in it so detection cannot jump ja/ru/fa/en
+     between repeats (Arin 2027-01-01, Armenian president x6). */
+  var voiceLockLang = "";
   var micBtn = panel.querySelector("#av-mic");
   function paintMic() {
     micBtn.textContent = voiceMode ? "⏹" : "🎤";
@@ -1662,10 +1667,32 @@
       setDictStatus("Heard no words. Listening again — speak any language…");
       voiceTurnDone(gen); return;
     }
+    /* Garbage guard: locked script language but transcript mostly
+       other scripts = mis-heard. Ask again, never answer unrelated. */
+    if (voiceLockLang && ["hy","fa","ru","ar","uk","hi","th","ko","ja","zh-CN"].indexOf(voiceLockLang) >= 0) {
+      var letters = clean.replace(/[^\p{L}]/gu, "");
+      var scriptRe = { hy:/[԰-֏]/g, fa:/[؀-ۿ]/g, ar:/[؀-ۿ]/g, ru:/[Ѐ-ӿ]/g, uk:/[Ѐ-ӿ]/g,
+        hi:/[ऀ-ॿ]/g, th:/[฀-๿]/g, ko:/[가-힣]/g, ja:/[぀-ヿ]/g, "zh-CN":/[一-鿿]/g }[voiceLockLang];
+      var inScript = scriptRe ? (clean.match(scriptRe) || []).length : 0;
+      if (letters.length >= 4 && inScript / letters.length < 0.5) {
+        voiceFailures++;
+        if (voiceFailures >= 3) { endVoiceMode("Voice mode ended — could not hear clearly. Tap 🎤 to try again."); return; }
+        setDictStatus("Heard unclear — listening again, please repeat…");
+        voiceTurnDone(gen); return;
+      }
+    }
     if (voiceTurnActive) return; /* drop duplicates, never queue */
     voiceTurnActive = true;
     voiceFailures = 0;
-    var lang = setActiveLanguage(scriptLanguage(clean) || detectedRaw) || siteLang();
+    var scriptLang = scriptLanguage(clean);
+    var detected = normalizeDetectedLang(detectedRaw);
+    var chosen = scriptLang || detected;
+    /* No jumping: if locked and neither script nor Worker lock-switch
+       confirms a new language, stay locked. Worker only returns a
+       different language on a clear-margin switch, so trust it then. */
+    if (voiceLockLang && chosen && chosen !== voiceLockLang && !scriptLang && detected === voiceLockLang) chosen = voiceLockLang;
+    var lang = setActiveLanguage(chosen || voiceLockLang) || siteLang();
+    voiceLockLang = lang;
     warmVoiceServer();
     say(clean, true);
     input.value = "";
@@ -1694,7 +1721,9 @@
     var ext = mime.indexOf("mp4") >= 0 ? "m4a" : mime.indexOf("ogg") >= 0 ? "ogg" : "webm";
     var fd = new FormData();
     fd.append("file", blob, "dictation." + ext);
-    fd.append("language", "auto"); /* Whisper auto-detects spoken language */
+    fd.append("language", voiceLockLang || "auto");
+    fd.append("preferred", voiceLockLang || normalizeDetectedLang(siteLang()) || "");
+    fd.append("allow_switch", "1");
     fd.append("task", "transcribe");
     setDictStatus("Transcribing — detecting language…");
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
@@ -1857,6 +1886,8 @@
   micBtn.addEventListener("click", function () {
     if (voiceMode) { endVoiceMode("Voice mode ended."); return; }
     voiceMode = true; voiceFailures = 0;
+    var startLang = normalizeDetectedLang(siteLang());
+    voiceLockLang = (startLang && startLang !== "en") ? startLang : "";
     var gen = ++voiceGen;
     /* Inside the tap gesture: resume the persistent AudioContext so
        the analyser actually reads levels on later turns too. */
