@@ -71,7 +71,7 @@ def _synthesize_warm(model, speaker_id, text):
     with wave.open(buf, "wb") as wf:
         try:
             from piper.config import SynthesisConfig
-            cfg = SynthesisConfig(speaker_id=speaker_id) if speaker_id is not None else None
+            cfg = SynthesisConfig(speaker_id=speaker_id, length_scale=0.9)
             voice.synthesize_wav(text, wf, syn_config=cfg)
         except TypeError:
             voice.synthesize_wav(text, wf)
