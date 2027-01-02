@@ -1406,3 +1406,15 @@ body.av-panel-open #font-size-control{right:122px!important}
 #av-share-panel .av-share-scroll:hover,#av-share-panel .av-share-scroll:focus{
   background:linear-gradient(180deg,#2a4488,#16265c)!important;color:#ffd97a!important;
   -webkit-text-fill-color:#ffd97a!important}
+
+/* B key single circle (Arin 2027-01-01): one click toggles
+   Pause/Resume inside the same 52px circle. No pop-up, no
+   retract, no extra clicks. Icon + name inside the circle. */
+#bg-toggle,#bg-toggle:hover,#bg-toggle:focus,#bg-toggle.av-open{
+  width:52px!important;height:52px!important;min-height:52px!important;
+  border-radius:50%!important;transition:bottom .18s ease!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  font-size:9px!important;font-weight:800!important;line-height:1.15!important;
+  white-space:pre-line!important;text-align:center!important;padding:2px!important}
+#bg-toggle::before{content:""!important;display:none!important}

@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101sharescroll2").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101bkey1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -1011,8 +1011,7 @@
     { key: "lang", root: byId("lang-select"), menu: byId("lang-menu") },
     { key: "share", root: byId("av-share-cluster"), menu: byId("av-share-panel"),
       toggle: byId("av-share-toggle") },
-    { key: "text", root: byId("font-size-control") },
-    { key: "bg", root: byId("bg-toggle") }
+    { key: "text", root: byId("font-size-control") }
   ].filter(function (d) { return d.root; });
   defs.forEach(function (d) {
     d.open = false; d.pinned = false; d.suppressed = false;
@@ -1091,11 +1090,6 @@
       return; /* track choice acts, player stays open */
     }
     if (!d) { defs.forEach(function (o) { close(o, false); }); return; }
-    if (d.key === "bg") {
-      if (!d.open) { e.preventDefault(); e.stopPropagation(); open(d, true); }
-      else setTimeout(function () { close(d, true); d.suppressed = true; }, 0);
-      return;
-    }
     if (d.key === "music") {
       if (!d.open) { e.preventDefault(); e.stopPropagation(); open(d, true); return; }
       if (t === d.root) { toggle(d); return; }
@@ -1149,4 +1143,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101sharescroll2";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101bkey1";s.defer=true;document.body.appendChild(s);})();
