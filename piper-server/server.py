@@ -60,6 +60,7 @@ def ensure_voice(voice_id: str) -> Path:
 
 
 _voice_cache = {}
+_diag = {"path": None, "error": None, "load_s": None, "synth_s": None}
 
 def _synthesize_warm(model, speaker_id, text):
     """Keep ONE Piper voice loaded in memory. Reloading the 63 MB
@@ -67,11 +68,14 @@ def _synthesize_warm(model, speaker_id, text):
     free 0.1 CPU (measured 2027-01-01); warm synthesis is ~1-3 s."""
     from piper import PiperVoice
     key = str(model)
+    import time as _t
     voice = _voice_cache.get(key)
     if voice is None:
         _voice_cache.clear()
-        voice = PiperVoice.load(key)
+        _t0 = _t.time(); voice = PiperVoice.load(key); _diag["load_s"] = round(_t.time()-_t0,2)
         _voice_cache[key] = voice
+    else:
+        _diag["load_s"] = 0
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
         try:
@@ -80,6 +84,8 @@ def _synthesize_warm(model, speaker_id, text):
             voice.synthesize_wav(text, wf, syn_config=cfg)
         except TypeError:
             voice.synthesize_wav(text, wf)
+    _diag["synth_s"] = round(_t.time()-_t0,2) if "_t0" in dir() else None
+    _diag["path"] = "warm"; _diag["error"] = None
     return buf.getvalue()
 
 def synthesize(language: str, gender: str, text: str) -> tuple[bytes, str]:
@@ -87,7 +93,8 @@ def synthesize(language: str, gender: str, text: str) -> tuple[bytes, str]:
     model = ensure_voice(voice_id)
     try:
         return _synthesize_warm(model, speaker_id, text), voice_id
-    except Exception:
+    except Exception as exc:
+        _diag["path"] = "subprocess"; _diag["error"] = type(exc).__name__ + ": " + str(exc)[:160]
         _voice_cache.clear()  # fall through to subprocess path
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as fh:
         out = fh.name
@@ -118,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             cached = sorted(p.stem for p in VOICE_DIR.glob("*.onnx")) if VOICE_DIR.exists() else []
-            self._json(200, {"ok": True, "version": "threads1", "languages": sorted(VOICES), "voices_cached": cached})
+            self._json(200, {"ok": True, "version": "threads1", "languages": sorted(VOICES), "voices_cached": cached, "diag": _diag})
         else:
             self._json(404, {"error": "not_found"})
 
