@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101voicediag1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101tabs1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -67,39 +67,18 @@
   }
   applyDir(saved);
 
-  /* Top tabs auto-fit (Arin 2027-01-01): long translated words
-     (Armenian etc.) stuck out of the squeezed circle pills.
-     Shrink each tab font until its text fits inside its pill,
-     wrapping long words; refit on translation/resize/text-size. */
+  /* Top tabs widen, never shrink (Arin 2027-01-01): each tab keeps
+     its readable default font and grows to its word; the row wraps
+     to extra rows on Android instead of stacking letters vertically
+     or shrinking text unreadable. No font-size is set here — CSS in
+     styles.css (tabs1) owns the readable size. This only clears any
+     inline shrink left by the old auto-fit code. */
   var fitTimer=null;
   function fitTabs(){
     var nav=document.querySelector("header nav"); if(!nav)return;
-    var scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--av-text-scale"))||1;
-    var mobile=window.innerWidth<=700;
-    var base=Math.min(14,(mobile?12:14)*scale);
     nav.querySelectorAll("a").forEach(function(a){
-      var size=base;
-      a.style.setProperty("font-size",size+"px","important");
-      var guard=0;
-      while(guard++<24&&size>6){
-        var over=mobile?(a.scrollHeight>56||a.scrollWidth>a.clientWidth+1)
-                       :(a.scrollWidth>a.clientWidth+1);
-        if(!over)break;
-        size-=0.5;
-        a.style.setProperty("font-size",size+"px","important");
-      }
+      if(a.style.fontSize)a.style.removeProperty("font-size");
     });
-    if(!mobile){
-      var guard2=0;
-      while(guard2++<16&&nav.scrollWidth>nav.clientWidth+1){
-        var shrunk=false;
-        nav.querySelectorAll("a").forEach(function(a){
-          var cur=parseFloat(a.style.fontSize)||base;
-          if(cur>8){a.style.setProperty("font-size",(cur-0.5)+"px","important");shrunk=true;}
-        });
-        if(!shrunk)break;
-      }
-    }
   }
   function fitTabsSoon(){clearTimeout(fitTimer);fitTimer=setTimeout(fitTabs,60);}
   window.__avFitTabs=fitTabs;
@@ -1143,4 +1122,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101voicediag1";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101tabs1";s.defer=true;document.body.appendChild(s);})();

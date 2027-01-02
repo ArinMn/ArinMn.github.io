@@ -1472,3 +1472,43 @@ footer p,footer span{pointer-events:auto!important}
 #av-share-panel .av-share-scrollarea::-webkit-scrollbar{width:6px!important}
 #av-share-panel a,#av-share-panel button{padding:5px 7px!important;font-size:12px!important;white-space:nowrap!important}
 #av-share-panel .av-offline-note{display:none!important}
+
+
+/* Top tabs widen, readable font, no stacked letters (Arin
+   2027-01-01, tabs1): Android showed Home/Agent Vahagn/etc.
+   stacked letter-by-letter in narrow ovals because tabs were
+   flex:1 1 0 with overflow-wrap:anywhere and JS shrank fonts.
+   Now each tab is its natural word width at readable size,
+   white-space:nowrap, never breaks a word; the nav wraps to
+   extra centered rows when the words do not fit one row
+   (phone portrait / long translations). Desktop/TV keep one
+   row when they fit. Text-size A+/A- still scales via
+   --av-text-scale. */
+header .wrap{max-width:none!important;width:100%!important;margin:0!important;
+  padding:4px 6px!important;box-sizing:border-box!important}
+header nav,nav[aria-label="Main"]{
+  display:flex!important;flex-wrap:wrap!important;gap:5px!important;
+  align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:100%!important;margin:0!important;
+  padding:0!important;overflow:visible!important;box-sizing:border-box!important}
+header nav a,nav[aria-label="Main"] a{
+  flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+  max-width:calc(100vw - 16px)!important;min-height:36px!important;
+  max-height:none!important;height:auto!important;
+  padding:7px 14px!important;box-sizing:border-box!important;
+  font-size:calc(14px * var(--av-text-scale,1))!important;
+  line-height:1.2!important;letter-spacing:normal!important;
+  white-space:nowrap!important;overflow:visible!important;
+  overflow-wrap:normal!important;word-break:normal!important;
+  text-align:center!important}
+@media(max-width:700px){
+  header nav,nav[aria-label="Main"]{gap:5px!important}
+  header nav a,nav[aria-label="Main"] a{
+    padding:7px 12px!important;min-height:36px!important;
+    font-size:calc(14px * var(--av-text-scale,1))!important}
+}
+@media(min-width:701px){
+  header nav a,nav[aria-label="Main"] a{
+    padding:8px 16px!important;
+    font-size:calc(15px * var(--av-text-scale,1))!important}
+}
