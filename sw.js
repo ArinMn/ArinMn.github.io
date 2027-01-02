@@ -2,7 +2,7 @@
    Caches only the small app shell. Background videos and music load
    from GitHub Releases and are deliberately NOT cached. */
 "use strict";
-var CACHE = "agent-vahagn-shell-v42-voice1";
+var CACHE = "agent-vahagn-shell-v43-chatlabel1";
 var SHELL = [
   "/", "/index.html", "/agent-vahagn.html", "/features.html",
   "/downloads.html", "/directory.html", "/privacy.html", "/contact.html",

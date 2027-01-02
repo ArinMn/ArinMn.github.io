@@ -178,7 +178,7 @@
        scrolls, with bottom padding + scroll-padding so the final
        bubble sits fully above the composer. Composer is a normal
        flex row (not sticky overlay). Launcher hides while panel
-       open — no duplicate Message Agent Vahagn underneath. */
+       open — no duplicate Chat launcher underneath. */
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{overflow:hidden!important;display:none}",
     "#av-chat.open#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat{display:flex!important}",
     "#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat#av-chat>*{flex-shrink:0!important;min-height:0!important}",
@@ -262,7 +262,7 @@
 
   var launcher = document.createElement("button");
   launcher.id = "av-chat-launcher"; launcher.type = "button";
-  launcher.textContent = "Message Agent Vahagn"; launcher.setAttribute("aria-haspopup", "dialog");
+  launcher.textContent = "Chat"; /* Arin 2027-01-01: just "Chat", every language (translators localize the short word; long name overflowed) */ launcher.setAttribute("aria-haspopup", "dialog");
 
   var panel = document.createElement("section");
   panel.id = "av-chat"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Agent Vahagn chat");
@@ -302,7 +302,7 @@
     "<input type='file' id='av-file' hidden multiple accept='image/*,audio/*,video/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.pdf,.doc,.docx,.zip'>" +
     "<button type='button' id='av-upload-btn' title='Upload attached files' aria-label='Upload attached files'>⬆</button>" +
     "<button type='button' id='av-mic' title='Dictation' aria-label='Dictation'>🎤</button>" +
-    "<textarea id='av-input' rows='1' placeholder='Message Agent Vahagn…'></textarea>" +
+    "<textarea id='av-input' rows='1' placeholder='Chat…'></textarea>" +
     "<button type='button' id='av-stop' title='Stop generating' aria-label='Stop generating'>■ Stop</button>" +
     "<button type='submit'>Send</button></form>";
   document.body.appendChild(launcher); document.body.appendChild(panel);
