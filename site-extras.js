@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101tvdog1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101bottomkeys1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -367,10 +367,10 @@
   /* Player opens UPWARD (Arin 2026-12-31): body.music-open lifts
      the language selector with it; closing returns it. */
   function setMusicOpen(on) { document.body.classList.toggle("music-open", !!on); }
-  wrap.addEventListener("mouseenter", function () { setMusicOpen(true); });
-  wrap.addEventListener("mouseleave", function () { if (!wrap.contains(document.activeElement)) setMusicOpen(false); });
-  wrap.addEventListener("focusin", function () { setMusicOpen(true); });
-  wrap.addEventListener("focusout", function () { setTimeout(function () { if (!wrap.contains(document.activeElement)) setMusicOpen(false); }, 60); });
+  /* Open/close is owned by the bottom-keys controller below
+     (hover open, click toggle close); it calls setMusicOpen via
+     body.music-open sync. No hover/focus handlers here — they
+     kept the player open after a click-close (Arin 2027-01-01). */
   document.body.appendChild(trackMenu);
   var audio = null;
   var musicState = null;
@@ -838,5 +838,158 @@
   }
 })();
 
+/* Bottom keys unified open/close (Arin 2027-01-01): T, B, music,
+   share and language all behave the same — hover (fine pointer)
+   or D-pad focus opens upward, click toggles open/closed, leaving
+   closes a hover-open, Escape/outside click closes, and only one
+   key is open at a time so pills never mangle/overlap on TV,
+   phone or desktop. Expansion is driven ONLY by .av-open (see
+   styles.css final block); :hover/:focus-within no longer expand,
+   which is why click-close previously did nothing. */
+(function () {
+  "use strict";
+  var fineHover = window.matchMedia &&
+    window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  function byId(id) { return document.getElementById(id); }
+  var defs = [
+    { key: "music", root: byId("music-player") },
+    { key: "lang", root: byId("lang-select"), menu: byId("lang-menu") },
+    { key: "share", root: byId("av-share-cluster"), menu: byId("av-share-panel"),
+      toggle: byId("av-share-toggle") },
+    { key: "text", root: byId("font-size-control") },
+    { key: "bg", root: byId("bg-toggle") }
+  ].filter(function (d) { return d.root; });
+  defs.forEach(function (d) {
+    d.open = false; d.pinned = false; d.suppressed = false;
+    d.hoverEl = d.root;
+    if (d.toggle) d.toggle.setAttribute("aria-expanded", "false");
+    if (d.key === "lang") d.root.setAttribute("aria-expanded", "false");
+  });
+  function paint(d) {
+    d.root.classList.toggle("av-open", d.open);
+    if (d.menu) d.menu.classList.toggle("av-open", d.open);
+    if (d.key === "music") {
+      document.body.classList.toggle("music-open", d.open);
+      if (!d.open) { var tm = byId("music-track-menu");
+        if (tm) tm.classList.remove("av-open"); }
+    }
+    if (d.toggle) d.toggle.setAttribute("aria-expanded", d.open ? "true" : "false");
+    if (d.key === "lang") d.root.setAttribute("aria-expanded", d.open ? "true" : "false");
+  }
+  function close(d, blur) {
+    if (!d.open) return;
+    d.open = false; d.pinned = false; paint(d);
+    if (blur && d.root.contains(document.activeElement)) {
+      try { document.activeElement.blur(); } catch (e) {}
+    }
+  }
+  function open(d, pinned) {
+    defs.forEach(function (o) { if (o !== d) close(o, false); });
+    d.open = true; d.pinned = !!pinned; d.suppressed = false; paint(d);
+  }
+  function toggle(d) {
+    if (d.open) { close(d, true); d.suppressed = true; }
+    else open(d, true);
+  }
+  defs.forEach(function (d) {
+    var els = [d.root]; if (d.menu) els.push(d.menu);
+    els.forEach(function (el) {
+      if (fineHover) {
+        el.addEventListener("mouseenter", function () {
+          if (!d.suppressed && !d.open) open(d, false);
+        });
+        el.addEventListener("mouseleave", function () {
+          d.suppressed = false;
+          /* Moving between the key and its menu is not leaving. */
+          setTimeout(function () {
+            var hov = els.some(function (x) { return x.matches(":hover"); });
+            if (!hov && !d.pinned) close(d, false);
+          }, 30);
+        });
+      }
+      el.addEventListener("focusin", function () {
+        if (!d.suppressed && !d.open) open(d, false);
+      });
+      el.addEventListener("focusout", function () {
+        setTimeout(function () {
+          var inside = els.some(function (x) {
+            return x.contains(document.activeElement); });
+          if (!inside && !d.pinned) close(d, false);
+        }, 30);
+      });
+    });
+  });
+  /* Click handling in capture phase so a closed key's first click
+     only opens it (B must not pause, music must not pause) and a
+     second click closes it, instead of the action firing twice. */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var d = null;
+    for (var i = 0; i < defs.length; i++) {
+      if (defs[i].root.contains(t) ||
+          (defs[i].menu && defs[i].menu.contains(t))) { d = defs[i]; break; }
+    }
+    if (t.closest("#music-track-menu")) {
+      var tm0 = byId("music-track-menu");
+      if (tm0) tm0.classList.remove("av-open");
+      return; /* track choice acts, player stays open */
+    }
+    if (!d) { defs.forEach(function (o) { close(o, false); }); return; }
+    if (d.key === "bg") {
+      if (!d.open) { e.preventDefault(); e.stopPropagation(); open(d, true); }
+      else setTimeout(function () { close(d, true); d.suppressed = true; }, 0);
+      return;
+    }
+    if (d.key === "music") {
+      if (!d.open) { e.preventDefault(); e.stopPropagation(); open(d, true); return; }
+      if (t === d.root) { toggle(d); return; }
+      if (t.id === "music-track") {
+        var tm = byId("music-track-menu");
+        if (tm) tm.classList.toggle("av-open");
+        return;
+      }
+      if (t.closest("#music-track-menu")) {
+        var tm2 = byId("music-track-menu");
+        if (tm2) tm2.classList.remove("av-open");
+      }
+      return; /* pause/mute/volume/track act, player stays open */
+    }
+    if (d.key === "text") {
+      if (t.closest(".fs-btn")) {
+        if (!d.open) { e.preventDefault(); e.stopPropagation(); open(d, true); }
+        return; /* A-/A/A+ act, control stays open */
+      }
+      toggle(d); return;
+    }
+    if (d.key === "lang") {
+      if (d.menu && d.menu.contains(t)) return; /* choice reloads */
+      toggle(d); return;
+    }
+    if (d.key === "share") {
+      if (d.menu && d.menu.contains(t)) return; /* link/button acts */
+      toggle(d); return;
+    }
+  }, true);
+  /* Track menu is a sibling of the player: hovering it must not
+     count as leaving the music key. */
+  var trackMenuEl = byId("music-track-menu");
+  var musicDef = defs.filter(function (d) { return d.key === "music"; })[0];
+  if (trackMenuEl && musicDef && fineHover) {
+    trackMenuEl.addEventListener("mouseenter", function () {
+      if (!musicDef.open && !musicDef.suppressed) open(musicDef, false);
+    });
+    trackMenuEl.addEventListener("mouseleave", function () {
+      setTimeout(function () {
+        if (!musicDef.root.matches(":hover") && !musicDef.pinned)
+          close(musicDef, false);
+      }, 30);
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") defs.forEach(function (o) { close(o, true); });
+  }, true);
+})();
+
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101tvdog1";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101bottomkeys1";s.defer=true;document.body.appendChild(s);})();

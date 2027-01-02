@@ -1160,3 +1160,105 @@ header nav a{flex:1 1 0!important;min-width:0!important;max-width:100%!important
 @media(min-width:701px){
   header nav a{flex:0 1 auto!important;white-space:nowrap!important;overflow-wrap:normal!important}
 }
+
+/* Bottom keys hover-open/click-close, no mangle (Arin 2027-01-01):
+   T/B/music/share/language expand ONLY via .av-open from the
+   site-extras.js controller. :hover/:focus-within expansion is
+   neutralized (click focused the key, so click-close did nothing;
+   on TV B's tall pill grew over T stacked above it). One bottom
+   row at every width: music | Chat | share | T | B, language
+   above music; open pills grow upward in their own column. */
+#music-player,#font-size-control,#bg-toggle{
+  width:52px!important;max-width:52px!important;height:52px!important;min-height:52px!important;
+  border-radius:999px!important;overflow:hidden!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;padding:0!important;gap:8px!important;
+  bottom:calc(6px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important;
+  z-index:2147483002!important;transition:height .28s ease,bottom .18s ease!important}
+#music-player{left:calc(6px + env(safe-area-inset-left,0px))!important;right:auto!important}
+#font-size-control{right:calc(64px + env(safe-area-inset-right,0px))!important;left:auto!important}
+#bg-toggle{right:calc(6px + env(safe-area-inset-right,0px))!important;left:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:0!important}
+#bg-toggle::before{content:"B"!important;font-size:19px!important;font-weight:900!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+#av-share-cluster{right:calc(122px + env(safe-area-inset-right,0px))!important;left:auto!important;
+  bottom:calc(6px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important;
+  width:52px!important;height:52px!important;z-index:2147483002!important}
+#lang-select{left:calc(6px + env(safe-area-inset-left,0px))!important;right:auto!important;top:auto!important;
+  bottom:calc(64px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important;z-index:2147483002!important}
+#lang-menu{left:calc(6px + env(safe-area-inset-left,0px))!important;right:auto!important;top:auto!important;
+  bottom:calc(100px + var(--av-kb,0px))!important;z-index:2147483003!important}
+#av-chat-launcher{left:calc(64px + env(safe-area-inset-left,0px))!important;
+  right:calc(180px + env(safe-area-inset-right,0px))!important;width:auto!important;transform:none!important;
+  bottom:calc(6px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important;min-height:52px!important}
+/* Collapsed: icon only, inner controls fully hidden (no clipped
+   half-buttons mangling the circle). */
+#music-player:not(.av-open) #music-track,
+#music-player:not(.av-open) #music-mute,
+#music-player:not(.av-open) input[type=range]{display:none!important}
+#music-player:not(.av-open) #music-pause{font-size:0!important}
+#music-player:not(.av-open) #music-pause::before{content:"\266A"!important;font-size:22px!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+#font-size-control:not(.av-open) .fs-btn{display:none!important}
+#font-size-control:not(.av-open) .fs-label{font-size:0!important;opacity:1!important}
+#font-size-control:not(.av-open) .fs-label::before{content:"T"!important;font-size:19px!important;
+  font-weight:900!important;color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+/* Open: upward pill in its own column, readable, nothing overlapped. */
+#music-player.av-open{height:212px!important;min-height:212px!important;flex-direction:column-reverse!important;
+  justify-content:flex-start!important;padding:10px 4px!important;gap:10px!important;border-radius:26px!important}
+#music-player.av-open button{font-size:13px!important;white-space:normal!important;
+  text-align:center!important;line-height:1.15!important}
+#music-player.av-open input[type=range]{writing-mode:vertical-lr!important;direction:rtl!important;
+  width:24px!important;height:64px!important}
+body.music-open #lang-select{bottom:calc(224px + var(--av-kb,0px))!important}
+body.music-open #lang-menu{bottom:calc(260px + var(--av-kb,0px))!important;
+  max-height:calc(var(--av-vvh,100dvh) - 272px)!important}
+body.music-open #music-track-menu{bottom:calc(224px + var(--av-kb,0px))!important;
+  left:calc(64px + env(safe-area-inset-left,0px))!important}
+#font-size-control.av-open{height:224px!important;min-height:224px!important;flex-direction:column-reverse!important;
+  justify-content:flex-start!important;padding:10px 4px!important;gap:10px!important;border-radius:26px!important}
+#font-size-control.av-open .fs-label{font-size:13px!important;white-space:normal!important;
+  text-align:center!important;line-height:1.15!important;opacity:1!important}
+#font-size-control.av-open .fs-label::before{content:""!important}
+#font-size-control.av-open .fs-btn{display:block!important;min-width:40px!important;width:40px!important;
+  min-height:40px!important;padding:8px 2px!important}
+#bg-toggle.av-open{height:132px!important;min-height:132px!important;border-radius:26px!important;justify-content:center!important;
+  white-space:pre-line!important;text-align:center!important;line-height:1.3!important;
+  padding:12px 2px!important;font-size:13px!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important}
+#bg-toggle.av-open::before{content:""!important}
+/* Menus show only via .av-open (inline display from old handlers
+   and share .open class can no longer stick them open). */
+#lang-menu:not(.av-open){display:none!important}
+#lang-menu.av-open{display:flex!important}
+#music-track-menu:not(.av-open){display:none!important}
+#music-track-menu.av-open{display:grid!important;z-index:2147483003!important}
+#av-share-panel:not(.av-open){display:none!important}
+#av-share-panel.av-open{display:flex!important;animation:av-share-up .22s ease!important;
+  right:-116px!important;bottom:64px!important;z-index:2147483003!important}
+@media(max-height:500px) and (orientation:landscape){
+  #music-player.av-open{height:176px!important;min-height:176px!important}
+  #music-player.av-open input[type=range]{height:36px!important}
+  body.music-open #lang-select{bottom:calc(188px + var(--av-kb,0px))!important}
+  body.music-open #lang-menu{bottom:calc(224px + var(--av-kb,0px))!important}
+  body.music-open #music-track-menu{bottom:calc(64px + var(--av-kb,0px))!important}
+  #font-size-control.av-open{height:196px!important;min-height:196px!important}
+  #bg-toggle.av-open{height:116px!important;min-height:116px!important}
+  #lang-menu{max-height:calc(var(--av-vvh,100dvh) - 112px)!important}
+  #av-share-panel.av-open{max-height:calc(var(--av-vvh,100dvh) - 76px)!important}
+}
+/* Chat open: keys ride on top of chat box in one row (existing
+   layout kept); open pills grow upward from there, share hidden. */
+body.av-panel-open #music-player{left:6px!important;right:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 6px)!important}
+body.av-panel-open #font-size-control{right:64px!important;left:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 6px)!important}
+body.av-panel-open #bg-toggle{right:6px!important;left:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 6px)!important}
+body.av-panel-open #lang-select{left:64px!important;right:auto!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 14px)!important}
+body.av-panel-open.music-open #lang-select{
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 14px)!important}
+body.av-panel-open #lang-menu{left:64px!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 52px)!important}
+body.av-panel-open #music-track-menu{left:64px!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 64px)!important}
