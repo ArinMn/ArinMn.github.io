@@ -4,7 +4,7 @@
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var root = document.documentElement;
-  var mx = 80, my = window.innerHeight - 80; // cursor starts corner with dog
+  var mx = Math.max(60, window.innerWidth - 60), my = Math.max(60, window.innerHeight - 60); // cursor starts bottom-right corner with dog, clear of language selector
   var tx = mx, ty = my; // dog target
   var lastMove = Date.now();
   /* Pause-background preference (shared; "bg-paused" in localStorage). */
@@ -66,10 +66,36 @@
     var glow = document.getElementById("eye-glow");
     if (glow) { glow.style.left = x + "px"; glow.style.top = y + "px"; }
   }
-  window.addEventListener("mousemove", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
-  window.addEventListener("touchmove", function (e) {
-    if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
+  /* TV browsers/remotes may send pointer events, mouseover only, focus
+     navigation, or arrow keys instead of desktop mousemove. Listen in
+     capture phase on document so overlays cannot swallow the pointer. */
+  function onPointer(e) {
+    if (typeof e.clientX === "number" && typeof e.clientY === "number" && (e.clientX || e.clientY)) onMove(e.clientX, e.clientY);
+  }
+  ["pointermove","mousemove","pointerover","mouseover","pointerdown","mousedown","click"].forEach(function (type) {
+    document.addEventListener(type, onPointer, { passive: true, capture: true });
+    window.addEventListener(type, onPointer, { passive: true, capture: true });
+  });
+  ["touchstart","touchmove"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+      if (t) onMove(t.clientX, t.clientY);
+    }, { passive: true, capture: true });
+  });
+  document.addEventListener("focusin", function (e) {
+    var el = e.target;
+    if (el && el.getBoundingClientRect && el !== document.body) {
+      var r = el.getBoundingClientRect();
+      if (r.width && r.height) onMove(r.left + r.width / 2, r.top + r.height / 2);
+    }
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    var step = Math.max(60, Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.12));
+    if (e.key === "ArrowLeft") onMove(Math.max(0, mx - step), my);
+    else if (e.key === "ArrowRight") onMove(Math.min(window.innerWidth, mx + step), my);
+    else if (e.key === "ArrowUp") onMove(mx, Math.max(0, my - step));
+    else if (e.key === "ArrowDown") onMove(mx, Math.min(window.innerHeight, my + step));
+  }, true);
 
   /* ---------- Contact form: opens visitor's own email app (no backend) ---------- */
   var form = document.getElementById("contact-form");
@@ -102,7 +128,8 @@
   dog.insertBefore(dogImg, bubble || null);
   var muteBtn = document.getElementById("dog-sound");
   if (muteBtn) muteBtn.remove(); /* bark sound removed 2026-12-30: visual Woof bubble only */
-  var dx = 80, dy = window.innerHeight - 140; // dog position
+  var dx = Math.max(0, window.innerWidth - 120), dy = Math.max(0, window.innerHeight - 110); // dog starts bottom-right corner, clear of language selector
+  dog.style.zIndex = "2147483003"; dog.style.pointerEvents = "none";
   var facing = 1, state = "idle", stateUntil = 0, nextBark = Date.now() + 7000;
 
   // Keep the speech bubble fully on screen: flip it to the dog's other
@@ -185,9 +212,17 @@
     dog.style.setProperty("--face", facing);
     dog.style.transform =
       "translate(" + dx + "px," + (dy - bob) + "px) scaleX(" + facing + ")";
-    requestAnimationFrame(frame);
+    scheduleFrame();
   }
-  requestAnimationFrame(frame);
+  var frameQueued = false;
+  function scheduleFrame() {
+    if (frameQueued) return; frameQueued = true;
+    var ran = false;
+    function run() { if (ran) return; ran = true; frameQueued = false; frame(); }
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    setTimeout(run, 50); /* TV browsers may throttle/pause rAF */
+  }
+  scheduleFrame();
 
 })();
 
