@@ -227,7 +227,8 @@
     ".av-dd-av-model{max-width:280px}.av-dd-av-mode{max-width:76px}",
     "#av-chat .av-topbtn{padding:5px 7px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     "#av-settings-btn{width:30px;height:30px;padding:0!important;border-radius:50%!important;font-size:14px!important;line-height:1;text-align:center}",
-    "#av-close{position:static!important;width:34px;height:34px;padding:0!important;border-radius:50%!important;font-size:15px!important;line-height:1;text-align:center}",
+    "#av-close{position:static!important;width:34px;height:34px;padding:0!important;border-radius:50%!important;font-size:15px!important;line-height:1;text-align:center;background:radial-gradient(circle at 35% 30%,#ff5a5a,#c8102e 70%)!important;color:#fff!important;border:2px solid #f0b93e!important;box-shadow:0 0 8px rgba(200,16,46,.75)!important;font-weight:700}",
+    "#av-close:hover,#av-close:focus-visible{background:radial-gradient(circle at 35% 30%,#ff7a7a,#e01434 70%)!important;color:#fff!important}",
     "#av-history-btn[aria-pressed=true]{background:linear-gradient(90deg,#f0b93e 0%,#a8d8a8 55%,#2fd8e8 100%)!important;color:#0a1433!important}",
     "@media(max-width:640px) and (orientation:portrait){#av-chat .av-topbar{grid-template-columns:minmax(0,1fr) minmax(0,58px) 26px minmax(0,auto) 28px 32px;gap:3px;padding:6px}#av-chat .av-topbar .av-title,#av-chat .av-topbar #av-status-dot{display:none}.av-dd-av-mode{max-width:58px}#av-chat .av-topbtn{padding:5px 5px;font-size:11.5px}#av-chat .av-topbar .av-dd-btn{padding:5px 5px;font-size:11.5px}#av-settings-btn{width:28px;height:28px}#av-close{width:32px;height:32px}}",
     /* Compact chat (Arin 2026-12-31 17:34): always small, one
