@@ -357,12 +357,12 @@
   btt.id = "back-to-top";
   btt.type = "button";
   btt.className = "site-ctrl";
-  btt.setAttribute("aria-label", "Back to top");
+  btt.setAttribute("aria-label", "Back to top"); btt.title = "Page up — back to top";
   btt.textContent = "Top";
   document.body.appendChild(btt);
   btt.style.display = "none";
   window.addEventListener("scroll", function () {
-    btt.style.display = (window.scrollY > 300 ? "block" : "none");
+    btt.style.display = (window.scrollY > 300 ? "flex" : "none"); /* circle beside B (Arin 2027-01-01) */
   }, { passive: true });
   btt.addEventListener("click", function () {
     window.scrollTo({ top: 0, behavior: "smooth" });

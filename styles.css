@@ -1325,3 +1325,33 @@ main *,header *,footer *{pointer-events:auto!important}
   #av-share-panel .av-share-scroll,#av-share-panel .av-offline-note{
     grid-column:1/-1!important}
 }
+
+/* Mail share + page-up beside B (Arin 2027-01-01): share key is a
+   mail icon (site-extras.js); back-to-top moves down into the
+   bottom row directly beside B. Row: music | Chat | mail | T |
+   page-up | B. Chat launcher shrinks to make room. */
+#back-to-top{right:calc(64px + env(safe-area-inset-right,0px))!important;left:auto!important;
+  bottom:calc(6px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important;
+  width:52px!important;max-width:52px!important;height:52px!important;min-height:52px!important;
+  border-radius:999px!important;padding:0!important;font-size:13px!important;font-weight:900!important;
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important;z-index:2147483002!important;
+  align-items:center!important;justify-content:center!important}
+#back-to-top:hover,#back-to-top:focus{max-width:52px!important}
+#font-size-control{right:calc(122px + env(safe-area-inset-right,0px))!important}
+#av-share-cluster{right:calc(180px + env(safe-area-inset-right,0px))!important}
+#av-share-panel.av-open{right:-174px!important}
+#av-chat-launcher{right:calc(238px + env(safe-area-inset-right,0px))!important}
+#av-share-toggle{font-size:23px!important}
+body.av-kb-open #back-to-top{bottom:calc(6px + var(--av-kb,0px) + env(safe-area-inset-bottom,0px))!important}
+body.av-panel-open #back-to-top{right:64px!important;
+  bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 6px)!important}
+body.av-panel-open #font-size-control{right:122px!important}
+@media(max-width:640px){
+  #back-to-top{right:64px!important;bottom:calc(6px + var(--av-kb,0px))!important}
+  #font-size-control{right:122px!important}
+  #av-share-cluster{right:180px!important}
+  #av-chat-launcher{right:238px!important}
+}
+@media(min-width:900px){
+  #av-share-panel.av-open{right:-174px!important}
+}

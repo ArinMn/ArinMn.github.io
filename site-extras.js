@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101tvfix2").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101mailkey1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -758,7 +758,7 @@
   panel.appendChild(note);
   var toggle = document.createElement("button");
   toggle.type = "button"; toggle.id = "av-share-toggle";
-  toggle.textContent = "\u2197"; toggle.title = "Share Agent Vahagn";
+  toggle.textContent = "\u2709"; toggle.title = "Share Agent Vahagn"; /* mail icon (Arin 2027-01-01: arrow unclear) */
   toggle.setAttribute("aria-label", "Share Agent Vahagn");
   toggle.setAttribute("aria-expanded", "false");
   toggle.addEventListener("click", function () {
@@ -844,7 +844,7 @@
     fs.href = star.href; fs.target = "_blank"; fs.rel = "noopener";
     fs.textContent = "\u2605 Star on GitHub";
     var fsh = document.createElement("button");
-    fsh.type = "button"; fsh.textContent = "\u2197 Share";
+    fsh.type = "button"; fsh.textContent = "\u2709 Share";
     fsh.addEventListener("click", function () {
       panel.classList.add("open"); toggle.setAttribute("aria-expanded", "true");
       toggle.focus();
@@ -1069,12 +1069,14 @@
       }
       toggle(d); return;
     }
-    if (d.key === "lang") {
-      if (d.menu && d.menu.contains(t)) return; /* choice reloads */
-      toggle(d); return;
-    }
-    if (d.key === "share") {
-      if (d.menu && d.menu.contains(t)) return; /* link/button acts */
+    if (d.key === "lang" || d.key === "share") {
+      if (d.menu && d.menu.contains(t)) return; /* choice/link acts */
+      /* One click opens (Arin 2027-01-01): on TV the first click
+         focuses the key first, focusin hover-opens the menu, then
+         this click used to toggle it shut — second click needed.
+         Pin a hover/focus-open instead of closing it; a click on
+         the pinned-open key closes. */
+      if (d.open && !d.pinned) { d.pinned = true; paint(d); return; }
       toggle(d); return;
     }
   }, true);
@@ -1099,4 +1101,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101tvfix2";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101mailkey1";s.defer=true;document.body.appendChild(s);})();
