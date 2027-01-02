@@ -283,7 +283,7 @@
     "<button type='button' data-av-prompt='Help me code'>Help me code</button></div>" +
     "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
-    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings <span style='font-size:10px;opacity:.75'>build langlock1</span></div>" +
+    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings <span style='font-size:10px;opacity:.75'>build voicefix1</span></div>" +
     "<div class='av-toolbar'><button type='button' id='av-saved-btn'>Saved chats</button><span>✓ on a message = saved on this device</span></div>" +
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
@@ -1681,18 +1681,28 @@
         voiceTurnDone(gen); return;
       }
     }
-    if (voiceTurnActive) return; /* drop duplicates, never queue */
-    voiceTurnActive = true;
-    voiceFailures = 0;
     var scriptLang = scriptLanguage(clean);
     var detected = normalizeDetectedLang(detectedRaw);
     var chosen = scriptLang || detected;
+    /* Unknown detection (e.g. Armenian heard as Hebrew): never guess
+       English and answer gibberish — ask to repeat instead. */
+    if (!chosen && !voiceLockLang) {
+      voiceFailures++;
+      if (voiceFailures >= 3) { endVoiceMode("Voice mode ended — could not detect language. Tap 🎤 to try again."); return; }
+      setDictStatus("Heard unclear — listening again, please repeat…");
+      voiceTurnDone(gen); return;
+    }
+    if (voiceTurnActive) return; /* drop duplicates, never queue */
+    voiceTurnActive = true;
+    voiceFailures = 0;
     /* No jumping: if locked and neither script nor Worker lock-switch
        confirms a new language, stay locked. Worker only returns a
        different language on a clear-margin switch, so trust it then. */
     if (voiceLockLang && chosen && chosen !== voiceLockLang && !scriptLang && detected === voiceLockLang) chosen = voiceLockLang;
     var lang = setActiveLanguage(chosen || voiceLockLang) || siteLang();
-    voiceLockLang = lang;
+    /* Never hard-lock English: next turn auto-detects again so the
+       user can switch to Armenian/Persian/Russian freely. */
+    voiceLockLang = lang === "en" ? "" : lang;
     warmVoiceServer();
     say(clean, true);
     input.value = "";
@@ -1722,7 +1732,9 @@
     var fd = new FormData();
     fd.append("file", blob, "dictation." + ext);
     fd.append("language", voiceLockLang || "auto");
-    fd.append("preferred", voiceLockLang || normalizeDetectedLang(siteLang()) || "");
+    /* Preferred only from a real non-English lock; English selector
+       default must not bias detection toward English. */
+    fd.append("preferred", voiceLockLang || "");
     fd.append("allow_switch", "1");
     fd.append("task", "transcribe");
     setDictStatus("Transcribing — detecting language…");
@@ -1802,7 +1814,7 @@
         return;
       }
       voiceStream = stream; mediaStream = stream; mediaChunks = [];
-      var mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
+      var mime = ["audio/ogg;codecs=opus", "audio/ogg", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"]
         .filter(function (m) { return !MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(m); })[0] || "";
       try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); }
       catch (e) { mediaRec = new MediaRecorder(stream); }
