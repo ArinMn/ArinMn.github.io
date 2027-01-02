@@ -18,6 +18,8 @@ import os
 import subprocess
 import tempfile
 import threading
+import io
+import wave
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -52,9 +54,36 @@ def ensure_voice(voice_id: str) -> Path:
     return onnx
 
 
+_voice_cache = {}
+
+def _synthesize_warm(model, speaker_id, text):
+    """Keep ONE Piper voice loaded in memory. Reloading the 63 MB
+    model in a fresh subprocess per reply took 11-14 s on Render
+    free 0.1 CPU (measured 2027-01-01); warm synthesis is ~1-3 s."""
+    from piper import PiperVoice
+    key = str(model)
+    voice = _voice_cache.get(key)
+    if voice is None:
+        _voice_cache.clear()
+        voice = PiperVoice.load(key)
+        _voice_cache[key] = voice
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        try:
+            from piper.config import SynthesisConfig
+            cfg = SynthesisConfig(speaker_id=speaker_id) if speaker_id is not None else None
+            voice.synthesize_wav(text, wf, syn_config=cfg)
+        except TypeError:
+            voice.synthesize_wav(text, wf)
+    return buf.getvalue()
+
 def synthesize(language: str, gender: str, text: str) -> tuple[bytes, str]:
     voice_id, speaker_id = pick_voice(language, gender)
     model = ensure_voice(voice_id)
+    try:
+        return _synthesize_warm(model, speaker_id, text), voice_id
+    except Exception:
+        _voice_cache.clear()  # fall through to subprocess path
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as fh:
         out = fh.name
     try:

@@ -1290,7 +1290,7 @@
     }
     setVoiceStatus("Preparing voice…");
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 110000) : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 45000) : null;
     return fetch(VOICE_ENDPOINT + "/tts", {
       method: "POST", headers: { "Content-Type": "application/json" },
       signal: ctrl ? ctrl.signal : undefined,
@@ -1334,7 +1334,7 @@
       var finished = false;
       function done() { if (!finished) { finished = true; resolve(); } }
       /* Safety: never hang the voice loop on a stuck utterance. */
-      setTimeout(done, 120000);
+      setTimeout(done, 60000);
       if (!force && !talkBox.checked) { done(); return; }
       var lang = langOverride || siteLang(), want = genderSel.value;
       /* Translate first, but never let a slow/blocked translator make
@@ -1568,7 +1568,7 @@
     if (typeof fillVoices === "function") fillVoices();
     return code;
   }
-  var voiceMode = false, voiceFailures = 0, voiceGen = 0;
+  var voiceMode = false, voiceFailures = 0, voiceGen = 0, voiceTurnActive = false;
   var micBtn = panel.querySelector("#av-mic");
   function paintMic() {
     micBtn.textContent = voiceMode ? "⏹" : "🎤";
@@ -1578,7 +1578,7 @@
   }
   function endVoiceMode(msg) {
     if (!voiceMode) return;
-    voiceMode = false; voiceGen++;
+    voiceMode = false; voiceGen++; voiceTurnActive = false;
     if (mediaRec && mediaRec.state !== "inactive") { try { mediaRec.stop(); } catch (e) {} }
     if (browserRec) { try { browserRec.stop(); } catch (e) {} browserRec = null; }
     try { if (serverAudio) serverAudio.pause(); } catch (e) {}
@@ -1588,11 +1588,13 @@
     setDictStatus(msg || "Voice mode ended.");
   }
   function voiceTurnDone(gen) {
-    /* After answer speech ends (or an error): keep listening. */
+    /* Single-flight: next listen starts ONLY after this turn fully
+       ends (STT+chat+TTS), so questions can never stack in a queue. */
+    voiceTurnActive = false;
     if (!voiceMode || gen !== voiceGen) return;
     setTimeout(function () {
-      if (voiceMode && gen === voiceGen) listenOnce(gen);
-    }, 350);
+      if (voiceMode && gen === voiceGen && !voiceTurnActive) listenOnce(gen);
+    }, 250);
   }
   function scriptLanguage(t) {
     t = String(t || "");
@@ -1611,11 +1613,14 @@
     var clean = String(text || "").trim();
     if (!voiceMode || gen !== voiceGen) return;
     if (!clean) {
+      voiceTurnActive = false;
       voiceFailures++;
       if (voiceFailures >= 3) { endVoiceMode("Voice mode ended — no speech heard. Tap 🎤 to try again."); return; }
       setDictStatus("Heard no words. Listening again — speak any language…");
       voiceTurnDone(gen); return;
     }
+    if (voiceTurnActive) return; /* drop duplicates, never queue */
+    voiceTurnActive = true;
     voiceFailures = 0;
     var lang = setActiveLanguage(scriptLanguage(clean) || detectedRaw) || siteLang();
     warmVoiceServer();
@@ -1623,13 +1628,14 @@
     input.value = "";
     try { sessionStorage.removeItem("av-chat-draft"); } catch (e) {}
     refreshPanelSize();
-    setDictStatus("Heard (" + lang + ") — answering…");
+    setDictStatus("Heard (" + lang + ") — answering, please wait…");
     /* sendMessage is defined below; hoisted function declaration. */
     Promise.resolve(sendMessage(clean, false, false, { lang: lang, voiceLoop: true }))
       .catch(function () {})
       .then(function () { voiceTurnDone(gen); });
   }
   function onVoiceError(msg, gen, fatal) {
+    voiceTurnActive = false;
     if (!voiceMode || gen !== voiceGen) return;
     voiceFailures++;
     if (fatal || voiceFailures >= 3) { endVoiceMode(msg); return; }
@@ -1649,7 +1655,7 @@
     fd.append("task", "transcribe");
     setDictStatus("Transcribing — detecting language…");
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var fetchTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 90000) : null;
+    var fetchTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
     fetch(VOICE_ENDPOINT + "/stt", { method: "POST", body: fd,
       signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
@@ -1707,7 +1713,7 @@
     }
   }
   function listenOnce(gen) {
-    if (!voiceMode || gen !== voiceGen) return;
+    if (!voiceMode || gen !== voiceGen || voiceTurnActive) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
         typeof MediaRecorder === "undefined") {
       startBrowserVoice(gen); return;
@@ -1720,7 +1726,7 @@
       mediaStream = stream; mediaChunks = [];
       var mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
         .filter(function (m) { return !MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(m); })[0] || "";
-      try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); }
+      try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); }
       catch (e) { mediaRec = new MediaRecorder(stream); }
       var usedMime = mediaRec.mimeType || mime || "audio/webm";
       mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) mediaChunks.push(e.data); };
@@ -1766,7 +1772,7 @@
         }
         var rms = Math.sqrt(sum / levelData.length);
         if (rms > 0.018) { speechAt = now; quietSince = 0; }
-        else if (speechAt && now - speechAt > 2200 && now - startedAt > 2500) { mediaRec.stop(); }
+        else if (speechAt && now - speechAt > 1100 && now - startedAt > 1600) { mediaRec.stop(); }
         else if (!speechAt && now - startedAt > 20000) { mediaRec.stop(); }
       }, 120);
       mediaTimer = setTimeout(function () {
@@ -2013,25 +2019,31 @@
       (j.choices&&j.choices[0]&&((j.choices[0].message&&j.choices[0].message.content)||(j.choices[0].delta&&j.choices[0].delta.content)))||"";
   }
 
+  var sendInFlight=false;
   function sendMessage(text,isRegen,actApproved,opts){ opts=opts||{}; var replyLang=opts.lang||siteLang();
+    if(sendInFlight&&!actApproved){ setStatus("Answering — please wait, one question at a time."); return Promise.resolve(); }
+    sendInFlight=true;
+    var _done=function(){sendInFlight=false;};
+    return sendMessageInner(text,isRegen,actApproved,opts).then(_done,_done); }
+  function sendMessageInner(text,isRegen,actApproved,opts){ opts=opts||{}; var replyLang=opts.lang||siteLang();
     if(genPoll){ genPoll.cancelled=true; if(genPoll._wake) genPoll._wake(); }
     if(text&&!isRegen) lastUserText=text;
-    var searchOn=panel.querySelector("#av-search").checked;
-    var deep=panel.querySelector("#av-deep").checked;
+    var searchOn=!opts.voiceLoop&&panel.querySelector("#av-search").checked;
+    var deep=!opts.voiceLoop&&panel.querySelector("#av-deep").checked;
     /* Preconfigured server-side only: Worker /chat or /generate. */
     var isGen=!!genKindOf(modelSel.value); var url=isGen?(VOICE_ENDPOINT+"/generate"):(VOICE_ENDPOINT+"/chat");
     if(mode==="Act"&&!actApproved){
       return themedConfirm("Approve sending this Act request to the server?").then(function(ok){
-        if(ok) return sendMessage(text,isRegen,true,opts);
+        if(ok) return sendMessageInner(text,isRegen,true,opts);
         setStatus("Act cancelled by you. Nothing sent.");
       });
     }
-    var msgs=history.slice(-20).map(function(h){return {role:h.me?"user":"assistant",content:h.t};});
+    var msgs=history.slice(opts.voiceLoop?-6:-20).map(function(h){return {role:h.me?"user":"assistant",content:h.t};});
     if(text&&(!msgs.length||msgs[msgs.length-1].content!==text||msgs[msgs.length-1].role!=="user"))
       msgs.push({role:"user",content:text});
     var payload={
       mode:mode, model:modelSel.value, message:text, messages:msgs, stream:true,
-      language:replyLang, thinking:thinking,
+      language:replyLang, thinking:opts.voiceLoop?"off":thinking, voice_fast:!!opts.voiceLoop,
       web_search:searchOn||undefined,
       deep_research:deep||undefined,
       generate:isGen?{kind:genKindOf(modelSel.value),prompt:text}:undefined,
@@ -2122,7 +2134,7 @@
       if(finalJson){
         hadMedia=appendMedia(out,finalJson)||renderMedia(finalJson); }
       if(hadMedia) setStatus("Generated "+mediaKind(finalJson)+" ready.");
-      return speak(hadMedia?("Generated "+mediaKind(finalJson)+" ready."):acc.slice(0,600),
+      return speak(hadMedia?("Generated "+mediaKind(finalJson)+" ready."):(opts.voiceLoop?acc.split(/(?<=[.!?。！？])\s+/).slice(0,2).join(" ").slice(0,240):acc.slice(0,600)),
         !!opts.voiceLoop, replyLang);
     })
     .catch(function(err){
