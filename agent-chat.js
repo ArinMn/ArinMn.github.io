@@ -283,7 +283,7 @@
     "<button type='button' data-av-prompt='Help me code'>Help me code</button></div>" +
     "<div id='av-attach'></div>" +
     "<div id='av-canvas'><strong>Canvas / artifact</strong> <button type='button' id='av-canvas-close'>✕</button><div id='av-canvas-body'></div></div>" +
-    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings <span style='font-size:10px;opacity:.75'>build sharesqueeze2</span></div>" +
+    "<div id='av-settings' role='group' aria-label='Settings'><div class='av-set-title'>Settings <span style='font-size:10px;opacity:.75'>build voicediag1</span></div>" +
     "<div class='av-toolbar'><button type='button' id='av-saved-btn'>Saved chats</button><span>✓ on a message = saved on this device</span></div>" +
     "<div class='av-row'><label><input type='checkbox' id='av-search' checked> Online search</label><label><input type='checkbox' id='av-deep'> Deep research</label>" +
     "<span id='av-thinking-wrap'><button type='button' id='av-thinking-btn' aria-haspopup='menu' aria-expanded='false'>Thinking: Off ▾</button>" +
@@ -1267,8 +1267,8 @@
      with listening, so the first talk-back does not wait 7-14s for
      the voice model to load/switch on the free server. */
   var lastTtsWarm = 0, lastTtsWarmLang = "";
-  function warmTtsVoice() {
-    var lang = String(siteLang() || "en").toLowerCase().split("-")[0];
+  function warmTtsVoice(langOverride) {
+    var lang = String(langOverride || siteLang() || "en").toLowerCase().split("-")[0];
     if (lang === "en" || lang === "es") return; /* Aura is already fast */
     var now = Date.now();
     if (lang === lastTtsWarmLang && now - lastTtsWarm < 240000) return;
@@ -1371,10 +1371,22 @@
           ]).catch(function () { return clean; });
       translated.then(function (spoken) {
         if (!force && !talkBox.checked) { done(); return; }
-        speakServer(spoken || clean, lang, want, force, done).then(function (played) {
-          if (played) return;
-          speakBrowser(spoken || clean, lang, want, force, done);
-        });
+        /* Sentence chunks: first short chunk reaches Piper first, so
+           first audio starts sooner on the slow free server instead
+           of waiting for the whole reply to synthesize. */
+        var chunks = String(spoken || clean).split(/(?<=[.!?。！？])\s+/)
+          .filter(Boolean);
+        if (!chunks.length) chunks = [spoken || clean];
+        var ci = 0;
+        (function nextChunk() {
+          if (ci >= chunks.length) { done(); return; }
+          var chunk = chunks[ci++];
+          var chunkDone = ci >= chunks.length ? done : nextChunk;
+          speakServer(chunk, lang, want, force, chunkDone).then(function (played) {
+            if (played) return;
+            speakBrowser(chunk, lang, want, force, chunkDone);
+          });
+        })();
       });
     });
   }
@@ -1612,6 +1624,7 @@
     return code;
   }
   var voiceMode = false, voiceFailures = 0, voiceGen = 0, voiceTurnActive = false;
+  var voiceTiming = {}; /* diagnostic readout per turn (Arin 2027-01-01) */
   /* Session language lock: selector language at mic start (if not
      English) or first detected language locks the session; turns
      transcribe forced in it so detection cannot jump ja/ru/fa/en
@@ -1663,7 +1676,7 @@
     if (!clean) {
       voiceTurnActive = false;
       voiceFailures++;
-      if (voiceFailures >= 3) { endVoiceMode("Voice mode ended — no speech heard. Tap 🎤 to try again."); return; }
+      if (voiceFailures >= 6) { endVoiceMode("Voice mode ended — no speech heard. Tap 🎤 to try again."); return; }
       setDictStatus("Heard no words. Listening again — speak any language…");
       voiceTurnDone(gen); return;
     }
@@ -1676,7 +1689,7 @@
       var inScript = scriptRe ? (clean.match(scriptRe) || []).length : 0;
       if (letters.length >= 4 && inScript / letters.length < 0.5) {
         voiceFailures++;
-        if (voiceFailures >= 3) { endVoiceMode("Voice mode ended — could not hear clearly. Tap 🎤 to try again."); return; }
+        if (voiceFailures >= 6) { endVoiceMode("Voice mode ended — could not hear clearly. Tap 🎤 to try again."); return; }
         setDictStatus("Heard unclear — listening again, please repeat…");
         voiceTurnDone(gen); return;
       }
@@ -1688,7 +1701,7 @@
        English and answer gibberish — ask to repeat instead. */
     if (!chosen && !voiceLockLang) {
       voiceFailures++;
-      if (voiceFailures >= 3) { endVoiceMode("Voice mode ended — could not detect language. Tap 🎤 to try again."); return; }
+      if (voiceFailures >= 6) { endVoiceMode("Voice mode ended — could not detect language. Tap 🎤 to try again."); return; }
       setDictStatus("Heard unclear — listening again, please repeat…");
       voiceTurnDone(gen); return;
     }
@@ -1703,12 +1716,12 @@
     /* Never hard-lock English: next turn auto-detects again so the
        user can switch to Armenian/Persian/Russian freely. */
     voiceLockLang = lang === "en" ? "" : lang;
-    warmVoiceServer();
+    warmVoiceServer(); warmTtsVoice(lang); /* Piper loads while chat answers */
     say(clean, true);
     input.value = "";
     try { sessionStorage.removeItem("av-chat-draft"); } catch (e) {}
     refreshPanelSize();
-    setDictStatus("Heard (" + lang + ") — answering, please wait…");
+    setDictStatus("Heard (" + lang + (voiceTiming.stt ? ", detect " + voiceTiming.stt + "s" : "") + ") — answering, please wait…");
     /* sendMessage is defined below; hoisted function declaration. */
     Promise.resolve(sendMessage(clean, false, false, { lang: lang, voiceLoop: true }))
       .catch(function () {})
@@ -1718,7 +1731,7 @@
     voiceTurnActive = false;
     if (!voiceMode || gen !== voiceGen) return;
     voiceFailures++;
-    if (fatal || voiceFailures >= 3) { endVoiceMode(msg); return; }
+    if (fatal || voiceFailures >= 6) { endVoiceMode(msg); return; }
     setDictStatus(msg + " Listening again…");
     voiceTurnDone(gen);
   }
@@ -1737,6 +1750,7 @@
     fd.append("preferred", voiceLockLang || "");
     fd.append("allow_switch", "1");
     fd.append("task", "transcribe");
+    voiceTiming.sttStart = Date.now();
     setDictStatus("Transcribing — detecting language…");
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var fetchTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
@@ -1744,6 +1758,8 @@
       signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (r.ok && data && data.ok) {
+          voiceTiming.stt = ((Date.now() - voiceTiming.sttStart) / 1000).toFixed(1);
+          voiceTiming.provider = data.provider || "";
           onVoiceTranscript(data.text, data.language || data.detected_language, gen);
           return;
         }
@@ -1852,15 +1868,16 @@
          exactly 0, suspended context) caps the turn at 10s instead
          of silently recording the full window. */
       var startedAt = Date.now(), speechAt = 0, loudTicks = 0;
-      var floor = 0.004, flatSince = 0;
+      voiceTiming.recordStart = startedAt;
+      var floor = 0.002, flatSince = 0;
       var levelData = analyser ? new Uint8Array(analyser.fftSize) : null;
       var tick = setInterval(function () {
         if (!mediaRec || mediaRec.state === "inactive" || !voiceMode || gen !== voiceGen) {
           clearInterval(tick); return;
         }
         var now = Date.now(), elapsed = now - startedAt;
-        if (elapsed > 30000) { mediaRec.stop(); return; }
-        if (!analyser) { if (elapsed > 12000) mediaRec.stop(); return; }
+        if (elapsed > 25000) { mediaRec.stop(); return; }
+        if (!analyser) { if (elapsed > 8000) mediaRec.stop(); return; }
         if (voiceCtx && voiceCtx.state === "suspended" && voiceCtx.resume) voiceCtx.resume();
         analyser.getByteTimeDomainData(levelData);
         var sum = 0;
@@ -1868,24 +1885,34 @@
           var v = (levelData[i] - 128) / 128; sum += v * v;
         }
         var rms = Math.sqrt(sum / levelData.length);
-        if (rms === 0) {
+        var peak = 0;
+        for (var j = 0; j < levelData.length; j += 8) {
+          var pv = Math.abs(levelData[j] - 128) / 128; if (pv > peak) peak = pv;
+        }
+        if (rms === 0 && peak === 0) {
+          /* Analyser flat (suspended context) but recorder may still
+             capture: stop at 5s and transcribe, never hold 10-12s
+             while the user repeats into one recording. */
           if (!flatSince) flatSince = now;
-          if (now - flatSince > 10000) { mediaRec.stop(); return; }
+          if (now - flatSince > 5000) { mediaRec.stop(); return; }
         } else flatSince = 0;
-        var threshold = Math.max(0.010, Math.min(0.028, floor * 3));
-        if (rms > threshold) {
+        /* Sensitive VAD (diagnostic 2027-01-01): old 0.010 RMS floor
+           missed quiet/far speech (TV/phone), so turns ran the full
+           12s no-speech window with repeats inside one recording. */
+        var threshold = Math.max(0.0035, Math.min(0.016, floor * 2.2));
+        if (rms > threshold || peak > 0.07) {
           if (++loudTicks >= 2) speechAt = now;
         } else {
           loudTicks = 0;
           if (rms > 0 && rms < floor) floor = rms;
           else if (rms > 0) floor = floor * 0.98 + rms * 0.02;
-          if (speechAt && now - speechAt > 900 && elapsed > 1400) { mediaRec.stop(); return; }
-          if (!speechAt && elapsed > 12000) { mediaRec.stop(); return; }
+          if (speechAt && now - speechAt > 750 && elapsed > 1100) { mediaRec.stop(); return; }
+          if (!speechAt && elapsed > 8000) { mediaRec.stop(); return; }
         }
       }, 100);
       mediaTimer = setTimeout(function () {
         if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
-      }, 32000);
+      }, 27000);
     }).catch(function (e) {
       var name = (e && e.name) || "";
       var fatal = name === "NotAllowedError" || name === "SecurityError" || name === "NotFoundError";
@@ -2247,7 +2274,7 @@
       if(finalJson){
         hadMedia=appendMedia(out,finalJson)||renderMedia(finalJson); }
       if(hadMedia) setStatus("Generated "+mediaKind(finalJson)+" ready.");
-      return speak(hadMedia?("Generated "+mediaKind(finalJson)+" ready."):(opts.voiceLoop?acc.split(/(?<=[.!?。！？])\s+/).slice(0,2).join(" ").slice(0,240):acc.slice(0,600)),
+      return speak(hadMedia?("Generated "+mediaKind(finalJson)+" ready."):(opts.voiceLoop?acc.split(/(?<=[.!?。！？])\s+/).slice(0,2).join(" ").slice(0,170):acc.slice(0,600)),
         !!opts.voiceLoop, replyLang);
     })
     .catch(function(err){

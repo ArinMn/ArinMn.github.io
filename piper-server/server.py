@@ -12,6 +12,11 @@ use per voice (~63 MB each, cached in VOICE_DIR). Nothing is logged
 except status lines without user text. One synthesis at a time (free-tier
 512 MB hosts cannot parallel-load medium voices safely).
 """
+import os as _os
+# Render free is 0.1 CPU: many onnxruntime threads thrash and warm
+# synthesis measured 11-17 s (diagnostic 2027-01-01). One thread.
+for _v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","ORT_NUM_THREADS"):
+    _os.environ.setdefault(_v, "1")
 import hmac
 import json
 import os
@@ -71,7 +76,7 @@ def _synthesize_warm(model, speaker_id, text):
     with wave.open(buf, "wb") as wf:
         try:
             from piper.config import SynthesisConfig
-            cfg = SynthesisConfig(speaker_id=speaker_id, length_scale=0.9)
+            cfg = SynthesisConfig(speaker_id=speaker_id, length_scale=0.85)
             voice.synthesize_wav(text, wf, syn_config=cfg)
         except TypeError:
             voice.synthesize_wav(text, wf)
@@ -113,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             cached = sorted(p.stem for p in VOICE_DIR.glob("*.onnx")) if VOICE_DIR.exists() else []
-            self._json(200, {"ok": True, "languages": sorted(VOICES), "voices_cached": cached})
+            self._json(200, {"ok": True, "version": "threads1", "languages": sorted(VOICES), "voices_cached": cached})
         else:
             self._json(404, {"error": "not_found"})
 
