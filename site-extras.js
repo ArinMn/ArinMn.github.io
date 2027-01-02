@@ -4,7 +4,7 @@
      <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_ME"></script> */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20270101mailkey1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20270101sharecompact1").then(function(r){r.update(); if(navigator.serviceWorker.controller){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload();});}}).catch(function () {});
     });
   }
   /* Translate: persists in localStorage + googtrans cookie, all pages. */
@@ -693,18 +693,18 @@
   var TEXT = "Meet Agent Vahagn \u2014 The Dragon-Slayer. AI Agent by Arin. Try the website chat with voice in 20 languages: https://arinmn.github.io Download: https://arinmn.github.io/downloads.html";
   var T = encodeURIComponent(TEXT), U = encodeURIComponent(SITE + "/");
   var LINKS = [
-    ["Share on X", "https://twitter.com/intent/tweet?text=" + T],
-    ["Share on Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + U + "&quote=" + T],
-    ["Share on LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url=" + U],
-    ["Share on WhatsApp", "https://wa.me/?text=" + T],
-    ["Share on Telegram", "https://t.me/share/url?url=" + U + "&text=" + T],
-    ["Share on Reddit", "https://www.reddit.com/submit?url=" + U + "&title=" + T],
-    ["Pin on Pinterest", "https://pinterest.com/pin/create/button/?url=" + U +
+    ["X", "https://twitter.com/intent/tweet?text=" + T],
+    ["Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + U + "&quote=" + T],
+    ["LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url=" + U],
+    ["WhatsApp", "https://wa.me/?text=" + T],
+    ["Telegram", "https://t.me/share/url?url=" + U + "&text=" + T],
+    ["Reddit", "https://www.reddit.com/submit?url=" + U + "&title=" + T],
+    ["Pinterest", "https://pinterest.com/pin/create/button/?url=" + U +
       "&media=" + encodeURIComponent(SITE + "/globe-dog.webp") + "&description=" + T],
-    ["Share on Threads", "https://www.threads.com/intent/post?text=" + T + "&url=" + U],
-    ["Share on Bluesky", "https://bsky.app/intent/compose?text=" + T],
-    ["Share on Mastodon", "https://share.joinmastodon.org/?text=" + T],
-    ["Share by Email", "mailto:?subject=" + encodeURIComponent("Meet Agent Vahagn \u2014 The Dragon-Slayer. AI Agent by Arin") + "&body=" + T]
+    ["Threads", "https://www.threads.com/intent/post?text=" + T + "&url=" + U],
+    ["Bluesky", "https://bsky.app/intent/compose?text=" + T],
+    ["Mastodon", "https://share.joinmastodon.org/?text=" + T],
+    ["Email", "mailto:?subject=" + encodeURIComponent("Meet Agent Vahagn \u2014 The Dragon-Slayer. AI Agent by Arin") + "&body=" + T]
   ];
   var cluster = document.createElement("div");
   cluster.id = "av-share-cluster";
@@ -727,7 +727,7 @@
   });
   panel.appendChild(copyBtn);
   var discordBtn = document.createElement("button");
-  discordBtn.type = "button"; discordBtn.textContent = "Copy for Discord";
+  discordBtn.type = "button"; discordBtn.textContent = "Discord copy";
   discordBtn.addEventListener("click", function () {
     function done() { discordBtn.textContent = "Copied for Discord \u2713"; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -746,7 +746,7 @@
   var star = document.createElement("a");
   star.href = "https://github.com/ArinMn/ArinMn.github.io";
   star.target = "_blank"; star.rel = "noopener";
-  star.textContent = "\u2605 Star on GitHub";
+  star.textContent = "\u2605 GitHub star";
   panel.appendChild(star);
   var installBtn = document.createElement("button");
   installBtn.type = "button"; installBtn.id = "av-install-btn";
@@ -755,7 +755,7 @@
   var note = document.createElement("div");
   note.className = "av-offline-note";
   note.textContent = "Offline: cached pages open without internet; chat, voice and music need a connection.";
-  panel.appendChild(note);
+  /* offline note removed: compact share menu */
   var toggle = document.createElement("button");
   toggle.type = "button"; toggle.id = "av-share-toggle";
   toggle.textContent = "\u2709"; toggle.title = "Share Agent Vahagn"; /* mail icon (Arin 2027-01-01: arrow unclear) */
@@ -797,10 +797,6 @@
     });
     return b;
   }
-  var scrollUpBtn = makeScrollBtn(-1, "\u25b2 More");
-  var scrollDownBtn = makeScrollBtn(1, "\u25bc More");
-  panel.insertBefore(scrollUpBtn, panel.firstChild);
-  panel.appendChild(scrollDownBtn);
   panel.addEventListener("wheel", function (e) {
     panel.scrollTop += (e.deltaY || 0);
     e.preventDefault();
@@ -815,19 +811,15 @@
   function paint(el, props){ for (var k in props) el.style.setProperty(k, props[k], "important"); }
   paint(cluster, {"z-index":"500","position":"fixed"});
   paint(panel, {"background":"linear-gradient(180deg,#1c2f63 0%,#101f49 55%,#0a1433 100%)",
-    "border":"2px solid rgba(232,185,62,.95)","border-radius":"18px","padding":"10px",
+    "border":"2px solid rgba(232,185,62,.95)","border-radius":"14px","padding":"8px",
     "box-shadow":"inset 0 1px 0 rgba(255,255,255,.35),0 16px 40px rgba(0,0,0,.75)",
     "overflow-y":"auto","scrollbar-width":"none","z-index":"501","opacity":"1"});
   Array.prototype.forEach.call(panel.querySelectorAll("a,button"), function (el) {
     paint(el, {"display":"block","width":"100%","box-sizing":"border-box","text-align":"left",
       "cursor":"pointer","border":"1px solid rgba(232,185,62,.65)","border-radius":"999px",
-      "padding":"8px 13px","background":"rgba(10,20,51,.95)","color":"#ffd97a",
-      "-webkit-text-fill-color":"#ffd97a","font-size":"14px","font-weight":"700",
+      "padding":"6px 10px","background":"rgba(10,20,51,.95)","color":"#ffd97a",
+      "-webkit-text-fill-color":"#ffd97a","font-size":"13px","font-weight":"700",
       "text-decoration":"none","opacity":"1","visibility":"visible"});
-  });
-  [scrollUpBtn, scrollDownBtn].forEach(function (b) {
-    paint(b, {"text-align":"center","background":"linear-gradient(180deg,#2a4488,#16265c)",
-      "font-weight":"900"});
   });
   paint(note, {"color":"#b9c6ee","-webkit-text-fill-color":"#b9c6ee","opacity":"1","background":"transparent","border":"0"});
   paint(toggle, {"background":"linear-gradient(180deg,#1c2f63 0%,#101f49 50%,#0a1433 100%)",
@@ -842,7 +834,7 @@
     row.className = "av-footer-links";
     var fs = document.createElement("a");
     fs.href = star.href; fs.target = "_blank"; fs.rel = "noopener";
-    fs.textContent = "\u2605 Star on GitHub";
+    fs.textContent = "\u2605 GitHub star";
     var fsh = document.createElement("button");
     fsh.type = "button"; fsh.textContent = "\u2709 Share";
     fsh.addEventListener("click", function () {
@@ -878,7 +870,7 @@
         "font-size":"16px","font-weight":"800","opacity":"1","visibility":"visible",
         "box-shadow":"inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.65)"});
       paint(dlInstallNote, {"margin":"10px auto 0","max-width":"560px","color":"#ffd97a",
-        "-webkit-text-fill-color":"#ffd97a","font-size":"14px","font-weight":"700",
+        "-webkit-text-fill-color":"#ffd97a","font-size":"13px","font-weight":"700",
         "opacity":"1","background":"rgba(10,20,51,.92)","border":"1px solid rgba(232,185,62,.65)",
         "border-radius":"14px","padding":"10px 14px"});
       dlWrap.appendChild(dlInstall); dlWrap.appendChild(dlInstallNote);
@@ -1001,7 +993,7 @@
   defs.forEach(function (d) {
     var els = [d.root]; if (d.menu) els.push(d.menu);
     els.forEach(function (el) {
-      if (fineHover) {
+      if (fineHover && d.key !== "share") {
         el.addEventListener("mouseenter", function () {
           if (!d.suppressed && !d.open) open(d, false);
         });
@@ -1015,7 +1007,7 @@
         });
       }
       el.addEventListener("focusin", function () {
-        if (!d.suppressed && !d.open) open(d, false);
+        if (d.key !== "share" && !d.suppressed && !d.open) open(d, false);
       });
       el.addEventListener("focusout", function () {
         setTimeout(function () {
@@ -1101,4 +1093,4 @@
 })();
 
 /* Agent Vahagn chat box loader (Step 1, 2026-12-31) */
-(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101mailkey1";s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="agent-chat.js?v=20270101sharecompact1";s.defer=true;document.body.appendChild(s);})();

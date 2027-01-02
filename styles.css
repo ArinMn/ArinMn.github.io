@@ -1355,3 +1355,35 @@ body.av-panel-open #font-size-control{right:122px!important}
 @media(min-width:900px){
   #av-share-panel.av-open{right:-174px!important}
 }
+
+
+/* Compact share menu, no flicker (Arin 2027-01-01 TV screenshot):
+   huge bright panel, duplicated/ghost text, More buttons and
+   hover-open animation caused TV repaint flicker. Click-only
+   (site-extras.js), no animation/transform/text-shadow, solid
+   navy, short labels, tidy two-column grid, capped size. */
+#av-share-panel.av-open{
+  animation:none!important;transform:none!important;transition:none!important;
+  display:grid!important;grid-template-columns:1fr 1fr!important;
+  width:min(340px,calc(100vw - 16px))!important;
+  max-height:min(420px,calc(100dvh - 84px))!important;
+  overflow-y:auto!important;gap:5px!important;padding:8px!important;
+  background:#0a1433!important;border:2px solid rgba(232,185,62,.95)!important;
+  border-radius:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.7)!important;
+  scrollbar-width:none!important}
+#av-share-panel.av-open::-webkit-scrollbar{display:none!important;width:0!important}
+#av-share-panel a,#av-share-panel button{
+  position:static!important;transform:none!important;animation:none!important;
+  transition:none!important;text-shadow:none!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+  padding:6px 10px!important;font-size:13px!important;line-height:1.25!important;
+  background:#101f49!important;color:#ffd97a!important;
+  -webkit-text-fill-color:#ffd97a!important}
+#av-share-panel a:hover,#av-share-panel button:hover,
+#av-share-panel a:focus,#av-share-panel button:focus{
+  background:#1c2f63!important;color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;text-shadow:none!important}
+#av-share-panel .av-share-scroll,#av-share-panel .av-offline-note{display:none!important}
+@media(max-width:420px){
+  #av-share-panel.av-open{width:min(300px,calc(100vw - 16px))!important}
+}
