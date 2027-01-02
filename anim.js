@@ -360,10 +360,7 @@
   btt.setAttribute("aria-label", "Back to top"); btt.title = "Page up — back to top";
   btt.textContent = "Top";
   document.body.appendChild(btt);
-  btt.style.display = "none";
-  window.addEventListener("scroll", function () {
-    btt.style.display = (window.scrollY > 300 ? "flex" : "none"); /* circle beside B (Arin 2027-01-01) */
-  }, { passive: true });
+  btt.style.display = "flex"; /* Top always visible between T and B (Arin 2027-01-01) */
   btt.addEventListener("click", function () {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });

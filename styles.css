@@ -1418,3 +1418,12 @@ body.av-panel-open #font-size-control{right:122px!important}
   font-size:9px!important;font-weight:800!important;line-height:1.15!important;
   white-space:pre-line!important;text-align:center!important;padding:2px!important}
 #bg-toggle::before{content:""!important;display:none!important}
+
+/* Share squeeze + Top always (Arin 2027-01-01): panel hugs its
+   longest label, no empty right side; Top circle always shown
+   between T (right:122px) and B (right:6px) at right:64px. */
+#back-to-top{display:flex!important;visibility:visible!important;opacity:1!important}
+#av-share-panel.av-open{width:min(204px,calc(100vw - 16px))!important;padding:6px!important;gap:4px!important}
+#av-share-panel .av-share-scrollarea{gap:4px!important;padding-right:0!important}
+#av-share-panel a,#av-share-panel button{padding:6px 10px!important;font-size:13px!important}
+@media(max-width:420px){#av-share-panel.av-open{width:min(196px,calc(100vw - 16px))!important}}
