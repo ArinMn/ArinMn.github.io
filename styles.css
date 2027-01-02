@@ -1441,3 +1441,26 @@ body.av-panel-open #font-size-control{right:122px!important}
 #bg-toggle .bg-toggle-label{display:block!important;font-size:8px!important;
   font-weight:800!important;line-height:1.2!important;white-space:nowrap!important;
   color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+
+/* A idle only + share squish + TV dog pass-through (Arin 2027-01-01):
+   idle circle shows A alone; hover/focus/click swaps to Pause/Resume;
+   mouse away returns to A. Share panel narrower, hugs right edge.
+   Content containers no longer block the dog hover grid on TV:
+   only real text/interactive elements keep pointer events. */
+#bg-toggle .bg-toggle-a{display:block!important;font-size:22px!important}
+#bg-toggle .bg-toggle-label{display:none!important;font-size:10px!important}
+#bg-toggle:hover .bg-toggle-a,#bg-toggle:focus .bg-toggle-a,
+#bg-toggle:focus-visible .bg-toggle-a,#bg-toggle.av-show-label .bg-toggle-a{display:none!important}
+#bg-toggle:hover .bg-toggle-label,#bg-toggle:focus .bg-toggle-label,
+#bg-toggle:focus-visible .bg-toggle-label,#bg-toggle.av-show-label .bg-toggle-label{display:block!important}
+#av-share-panel.av-open{width:min(172px,calc(100vw - 12px))!important;padding:5px!important}
+#av-share-panel a,#av-share-panel button{padding:5px 8px!important;font-size:12px!important;white-space:nowrap!important}
+@media(max-width:420px){#av-share-panel.av-open{width:min(168px,calc(100vw - 12px))!important}}
+main,header,footer,main section,main div,main article,main ul,main ol,
+header div,footer div,footer section{pointer-events:none!important}
+main a,main button,main input,main select,main textarea,main label,
+main h1,main h2,main h3,main h4,main p,main li,main .card,main .step,
+main [tabindex],header a,header button,header nav,footer a,footer button,
+footer p,footer span{pointer-events:auto!important}
+#dog-hover-grid{z-index:1!important}
+.dog-hover-tile{pointer-events:auto!important}

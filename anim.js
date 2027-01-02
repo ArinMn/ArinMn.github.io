@@ -108,7 +108,7 @@
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (Math.abs(cx - mx) > 4 || Math.abs(cy - my) > 4) onMove(cx, cy);
     } catch (e) {}
-  }, 150);
+  }, 80);
   /* TV deep fix (Arin 2027-01-01): TV browsers (LG Magic Remote /
      Samsung pointer) move a system cursor and update CSS :hover,
      but do NOT dispatch continuous mousemove to the page — click
@@ -128,9 +128,9 @@
     grid.id = "dog-hover-grid";
     grid.setAttribute("aria-hidden", "true");
     grid.style.cssText = "position:fixed;inset:0;z-index:0;display:grid;" +
-      "grid-template-columns:repeat(24,1fr);grid-template-rows:repeat(14,1fr);" +
+      "grid-template-columns:repeat(32,1fr);grid-template-rows:repeat(18,1fr);" +
       "overflow:hidden;background:transparent;touch-action:pan-y";
-    for (var i = 0; i < 24 * 14; i++) {
+    for (var i = 0; i < 32 * 18; i++) {
       var tile = document.createElement("div");
       tile.className = "dog-hover-tile";
       tile.style.cssText = "background:transparent";
@@ -143,6 +143,8 @@
         t.addEventListener("pointerenter", hit);
         t.addEventListener("mouseover", hit);
         t.addEventListener("pointerover", hit);
+        t.addEventListener("mousemove", hit);
+        t.addEventListener("pointermove", hit);
       })(tile);
       grid.appendChild(tile);
     }
@@ -350,7 +352,12 @@
         saveLS(LS_BG, "1");
       }
       paintBgBtn();
+      bgBtn.classList.add("av-show-label");
+      clearTimeout(bgBtn._labelT);
+      bgBtn._labelT = setTimeout(function () { bgBtn.classList.remove("av-show-label"); }, 1400);
     });
+    bgBtn.addEventListener("mouseleave", function () { bgBtn.classList.remove("av-show-label"); });
+    bgBtn.addEventListener("blur", function () { bgBtn.classList.remove("av-show-label"); });
   }
 
   /* 3) back-to-top + font-size control */
