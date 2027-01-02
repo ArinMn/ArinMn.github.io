@@ -1262,3 +1262,40 @@ body.av-panel-open #lang-menu{left:64px!important;
   bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 52px)!important}
 body.av-panel-open #music-track-menu{left:64px!important;
   bottom:calc(var(--av-kb,0px) + var(--av-panel-h,300px) + 64px)!important}
+
+/* Retract + white text (Arin 2027-01-01): old :hover/:focus-within
+   rules outranked the collapsed 52px rule, so clicking T/B closed
+   the text but the tall box stayed. Closed = 52px circle always,
+   even while hovered/focused. B Resume is one function: smaller
+   open pill. Revealed site text is white, not light blue. */
+#font-size-control:not(.av-open),#font-size-control:not(.av-open):hover,
+#font-size-control:not(.av-open):focus-within,
+#bg-toggle:not(.av-open),#bg-toggle:not(.av-open):hover,
+#bg-toggle:not(.av-open):focus,
+#music-player:not(.av-open),#music-player:not(.av-open):hover,
+#music-player:not(.av-open):focus-within{
+  width:52px!important;max-width:52px!important;height:52px!important;
+  min-height:52px!important;border-radius:999px!important;
+  flex-direction:row!important;padding:0!important;overflow:hidden!important}
+#bg-toggle.av-open{height:96px!important;min-height:96px!important;
+  padding:8px 2px!important;font-size:12.5px!important;line-height:1.25!important}
+@media(max-height:500px) and (orientation:landscape){
+  #bg-toggle.av-open{height:88px!important;min-height:88px!important}
+}
+:root{--ink:#ffffff!important;--muted:#ffffff!important}
+body,main,footer{color:#ffffff!important}
+.hero:hover .logo,.hero:hover .logo .agent,.hero:hover .eyebrow,.hero:hover .tag,
+.logo:hover,.logo:hover .agent,.eyebrow:hover,.tag:hover,
+main h2:hover,main h3:hover,main p:hover,main li:hover,
+main .card:hover,main .step:hover,main .card:hover *,main .step:hover *,
+footer:hover,footer:hover *,footer *,
+.lead,.tag,.eyebrow,.card p,.step p,details p,.prose p,
+.directory a,footer a,.links a,a{
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+.hero:hover .logo,.hero:hover .eyebrow,.hero:hover .tag,
+main h2:hover,main h3:hover,main p:hover,main li:hover,
+main .card:hover,main .step:hover,footer:hover *{
+  text-shadow:0 0 14px rgba(232,185,62,.95),0 0 34px rgba(232,185,62,.65),0 2px 8px rgba(0,0,0,.85)!important}
+@media (hover:none){
+  .logo,.eyebrow,.tag{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+}

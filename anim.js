@@ -70,12 +70,45 @@
      navigation, or arrow keys instead of desktop mousemove. Listen in
      capture phase on document so overlays cannot swallow the pointer. */
   function onPointer(e) {
-    if (typeof e.clientX === "number" && typeof e.clientY === "number" && (e.clientX || e.clientY)) onMove(e.clientX, e.clientY);
+    /* TV browsers (LG Magic Remote etc.) may report page/screen/offset
+       coords instead of clientX/Y, or fire move only on some targets.
+       Accept every coordinate form so dog follows pointer, not click. */
+    var x = null, y = null;
+    if (typeof e.clientX === "number" && (e.clientX || e.clientY)) { x = e.clientX; y = e.clientY; }
+    else if (typeof e.pageX === "number" && (e.pageX || e.pageY)) {
+      x = e.pageX - (window.scrollX || 0); y = e.pageY - (window.scrollY || 0);
+    } else if (typeof e.x === "number" && (e.x || e.y)) { x = e.x; y = e.y; }
+    else if (typeof e.offsetX === "number" && e.target && e.target.getBoundingClientRect) {
+      var r = e.target.getBoundingClientRect(); x = r.left + e.offsetX; y = r.top + e.offsetY;
+    } else if (typeof e.screenX === "number" && (e.screenX || e.screenY)) {
+      x = Math.min(window.innerWidth, e.screenX); y = Math.min(window.innerHeight, e.screenY);
+    }
+    if (x !== null && isFinite(x) && isFinite(y)) onMove(x, y);
   }
-  ["pointermove","mousemove","pointerover","mouseover","pointerdown","mousedown","click"].forEach(function (type) {
+  ["pointermove","pointerrawupdate","mousemove","pointerover","mouseover",
+   "pointerenter","mouseenter","pointerdown","mousedown","click"].forEach(function (type) {
     document.addEventListener(type, onPointer, { passive: true, capture: true });
     window.addEventListener(type, onPointer, { passive: true, capture: true });
+    document.addEventListener(type, onPointer, { passive: true });
+    if (document.documentElement) document.documentElement.addEventListener(type, onPointer, { passive: true, capture: true });
+    if (document.body) document.body.addEventListener(type, onPointer, { passive: true, capture: true });
   });
+  /* TV fallback: some TV browsers update :hover for the remote pointer
+     without dispatching move events to JS (dog moved only on click).
+     Poll the hovered element; small UI targets pull the dog to them. */
+  setInterval(function () {
+    try {
+      var hov = document.querySelectorAll(":hover");
+      if (!hov.length) return;
+      var el = hov[hov.length - 1];
+      if (!el || el === document.body || el === document.documentElement) return;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (r.width > window.innerWidth * 0.6 && r.height > window.innerHeight * 0.6) return;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (Math.abs(cx - mx) > 4 || Math.abs(cy - my) > 4) onMove(cx, cy);
+    } catch (e) {}
+  }, 150);
   ["touchstart","touchmove"].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
