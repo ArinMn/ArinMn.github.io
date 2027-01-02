@@ -1427,3 +1427,17 @@ body.av-panel-open #font-size-control{right:122px!important}
 #av-share-panel .av-share-scrollarea{gap:4px!important;padding-right:0!important}
 #av-share-panel a,#av-share-panel button{padding:6px 10px!important;font-size:13px!important}
 @media(max-width:420px){#av-share-panel.av-open{width:min(196px,calc(100vw - 16px))!important}}
+
+
+/* A key lettering (Arin 2027-01-01): big A in the middle of the
+   animation circle, Pause/Resume under it, always visible gold.
+   Overrides the old transparent-text collapsed rules. */
+#bg-toggle,#bg-toggle:hover,#bg-toggle:focus,#bg-toggle.av-open{
+  color:#ffd97a!important;-webkit-text-fill-color:#ffd97a!important;
+  opacity:1!important;gap:0!important}
+#bg-toggle .bg-toggle-a{display:block!important;font-size:19px!important;
+  font-weight:900!important;line-height:1!important;color:#ffd97a!important;
+  -webkit-text-fill-color:#ffd97a!important}
+#bg-toggle .bg-toggle-label{display:block!important;font-size:8px!important;
+  font-weight:800!important;line-height:1.2!important;white-space:nowrap!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}

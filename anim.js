@@ -333,7 +333,8 @@
       var paused = window.bgPauseRequested() || vid.paused;
       /* Short label fits the 52px upward pill; full wording stays
          in tooltip + aria-label (Arin 2026-12-31). */
-      bgBtn.textContent = paused ? "▶\nResume" : "⏸\nPause";
+      bgBtn.innerHTML = "<span class='bg-toggle-a' data-no-translate aria-hidden='true'>A</span>" +
+        "<span class='bg-toggle-label'>" + (paused ? "▶ Resume" : "⏸ Pause") + "</span>";
       bgBtn.title = paused ? "Resume background animation" : "Pause background animation";
       bgBtn.setAttribute("aria-label", bgBtn.title);
       bgBtn.setAttribute("aria-pressed", paused ? "true" : "false");
